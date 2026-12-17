@@ -11,7 +11,7 @@ try {
     if (e.type() === "error") console.log(e.text());
   });
   const click = (x) => p.getByText(x, { exact: true }).first().click();
-  await p.goto("http://127.0.0.1:8731/", { waitUntil: "networkidle" });
+  await p.goto("http://127.0.0.1:8732/?payment=1", { waitUntil: "networkidle" });
   await p.screenshot({ path: "home.png" });
   await p.setViewportSize({ width: 390, height: 844 });
   await p.screenshot({ path: "phone.png", fullPage: true });
@@ -28,10 +28,10 @@ try {
   await click("导出底稿");
   await (await dl).saveAs("example.xlsx");
   const pdf = await p.request.get(
-    "http://127.0.0.1:8731" +
+    "http://127.0.0.1:8732" +
       (await p.locator('a[href^="/api/pdf"]').getAttribute("href")),
   );
-  const xl = await p.request.get("http://127.0.0.1:8731/api/template");
+  const xl = await p.request.get("http://127.0.0.1:8732/api/template");
   await click("删除资料");
   await click("删除并返回首页");
   for (const [i, name, resp] of [

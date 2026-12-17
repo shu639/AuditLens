@@ -12,3 +12,4 @@ psycopg[binary]>=3.2
 numpy>=2
 pandas>=2.2
 rank-bm25
+pyzipper==0.4.0

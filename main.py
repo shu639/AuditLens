@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from audit import Plan, run, fields
 from documents import sample, read_pdf, read_xlsx, draft, preview
 from report import workbook
+import carbon
 
 cases = {}
 limits = defaultdict(int)
@@ -21,6 +22,7 @@ SIZE = 20 * 1024 * 1024
 
 
 def clean():
+    carbon.purge()
     with guard:
         for k in list(cases):
             if cases[k]["expires"] <= time.time():
@@ -43,6 +45,8 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(carbon.router)
+pdf_lock = carbon.lock
 
 
 @app.middleware("http")
@@ -54,7 +58,12 @@ async def protect(req, call_next):
     if req.method == "POST":
         length = req.headers.get("content-length", "")
         if not length.isdigit() or int(length) > (
-            2 * SIZE + 4096 if req.url.path == "/api/upload" else 2 * 1024 * 1024
+            83 * 1024 * 1024
+            if req.url.path
+            in ("/api/carbon/upload", "/api/carbon/restore", "/api/carbon/recheck")
+            else 2 * SIZE + 4096
+            if req.url.path == "/api/upload"
+            else 2 * 1024 * 1024
         ):
             return JSONResponse({"detail": "请求过大或缺少长度"}, 413)
     key = (req.client.host, int(time.time() / 60))

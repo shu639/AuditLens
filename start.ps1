@@ -5,6 +5,8 @@ if (!(Test-Path .venv/Scripts/python.exe)) {
     uv pip install -r requirements.txt --system-certs
     if ($LASTEXITCODE) {throw "Dependency installation failed"}
 }
+.venv/Scripts/python.exe -c "import pyzipper"
+if ($LASTEXITCODE) {uv pip install -r requirements.txt --system-certs}
 if (!(Test-Path out/index.html)) {
     npm.cmd ci
     npm.cmd run build
@@ -14,4 +16,4 @@ if ((Test-Path "$env:TEMP/fastembed_cache/models--Qdrant--bge-small-zh-v1.5") -a
     $env:LOCAL_ENCODER="BAAI/bge-small-zh-v1.5"
     $env:HF_HUB_OFFLINE="1"
 }
-.venv/Scripts/python.exe -m uvicorn main:app --host 127.0.0.1 --port 8731
+.venv/Scripts/python.exe -m uvicorn main:app --host 127.0.0.1 --port 8732

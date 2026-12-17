@@ -15,7 +15,8 @@ export function Pdf({ data, index }: { data: any; index: number }) {
       if (stop) return;
       pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       task = pdf.getDocument({
-        url: "/api/pdf?id=" + data.id,
+        url:
+          (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") + data.id,
         cMapUrl: "/cmaps/",
         cMapPacked: true,
         isEvalSupported: false,

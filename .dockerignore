@@ -10,3 +10,5 @@
 !requirements.txt
 !*.py
 !metrics.json
+!carbon_metrics.json
+!public/carbon.svg

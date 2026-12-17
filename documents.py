@@ -213,6 +213,10 @@ def rank(
     for order in orders:
         for k, j in enumerate(order):
             scores[j] += 1 / (60 + k)
+    if mode == "carbon":
+        for i,c in enumerate(chunks):
+            if re.search("排放总量|温室气体排放量|外购电量|碳中和|排放因子|排放.{0,6}下降", c["text"]):
+                scores[i]*=1.3
     if mode == "payment":
         for i, c in enumerate(chunks):
             text = c["text"]

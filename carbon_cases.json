@@ -1,0 +1,902 @@
+[
+  {
+    "company": "澄川精密制造1有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 1,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料2有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 2,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织3有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 3,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造4有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 4,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料5有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 5,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织6有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 6,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造7有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 7,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料8有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 8,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织9有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 9,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "澄川精密制造10有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 10,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料11有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 11,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织12有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 12,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造13有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 13,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料14有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 14,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织15有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 15,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造16有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 16,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料17有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 17,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织18有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 18,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造19有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 19,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料20有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 20,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织21有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 21,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "澄川精密制造22有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 22,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料23有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 23,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织24有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 24,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造25有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 25,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料26有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 26,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织27有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 27,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造28有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 28,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料29有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 29,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织30有限公司",
+    "template": "A",
+    "split": "dev",
+    "seed": 30,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造31有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 31,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料32有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 32,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织33有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 33,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "澄川精密制造34有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 34,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料35有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 35,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织36有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 36,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造37有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 37,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料38有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 38,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织39有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 39,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造40有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 40,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料41有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 41,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织42有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 42,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造43有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 43,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料44有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 44,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织45有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 45,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "澄川精密制造46有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 46,
+    "labels": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料47有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 47,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "栖湖纺织48有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 48,
+    "labels": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "predicted": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "company": "澄川精密制造49有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 49,
+    "labels": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "company": "远洲新材料50有限公司",
+    "template": "B",
+    "split": "test",
+    "seed": 50,
+    "labels": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "predicted": [
+      false,
+      true,
+      false,
+      false
+    ]
+  }
+]

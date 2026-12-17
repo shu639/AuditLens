@@ -1,7 +1,7 @@
 {$SITE} {
     encode gzip zstd
     request_body {
-        max_size 43MB
+        max_size 88MB
     }
     header {
         X-Content-Type-Options nosniff
