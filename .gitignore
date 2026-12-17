@@ -5,8 +5,11 @@ out/
 __pycache__/
 .pytest_cache/
 .env
-public/pdf*
-public/cmaps
+frontend/public/pdf*
+frontend/public/cmaps
+frontend/test-results/
+artifacts/
+backend/benchmarks/results/cloud-results.json
 *.log
 *.tsbuildinfo
 *.png
@@ -20,6 +23,7 @@ quota.db*
 /AuditLens-2.0.zip
 /carbon-dataset.zip
 /test-review.zip
-/next-env.d.ts
+next-env.d.ts
 .env.*
 !.env.example
+frontend/AGENTS.md

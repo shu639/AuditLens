@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "prebuild": "node scripts/prepare.mjs",
+    "predev": "node scripts/prepare.mjs",
+    "test:carbon": "node tests/carbon.mjs",
+    "test:payment": "node tests/payment.mjs",
+    "test:e2e": "npm run test:carbon && npm run test:payment"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4",
+    "echarts": "^6",
+    "lucide-react": "^0.577.0",
+    "next": "^16.2.0",
+    "pdfjs-dist": "5.4.624",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "playwright": "^1.55",
+    "prettier": "^3.10.3",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,35 @@
+# 团队协作指南
+
+## 按任务找到代码
+
+| 任务 | 前端 | 后端 |
+| --- | --- | --- |
+| 碳审计 | frontend/features/carbon | backend/carbon |
+| 合同付款 | frontend/features/payment | backend/payment |
+| 两个业务都用的能力 | frontend/shared | backend/shared |
+| 路由、布局、全局配置 | frontend/app | backend/main.py |
+| 流程和规则回归 | frontend/tests | backend/tests |
+
+前端通过 app/Workspace.tsx 选择工作台，各业务的图表和状态留在自己的目录。后端每个业务的 api.py 管理路由及会话，rules.py 负责确定性计算。碳报告的解析与导出分别在 data.py 和 output.py，付款业务对应 documents.py 和 report.py。跨业务能力包括检索、表格解析、模型调用额度和文件路径。
+
+两个业务可以分别开发。涉及共享模块或 /api 接口时，先在任务中明确调用方、请求示例和响应变化，随代码同步更新 [接口文档](api.md) 和测试。评测脚本按 Python 模块运行，避免依赖某位成员机器上的绝对路径。
+
+## 建议的提交方式
+
+1. 从最新 main 建立任务分支，例如 feat/carbon-evidence 或 fix/payment-export。一个分支只处理一项可独立验收的改动。
+2. 使用 [根目录说明](../README.md) 启动需要的服务。合并前运行受影响的检查，跨业务改动需验证两个工作台。
+3. 在 PR 中说明变更、影响模块、验证命令和结果。界面调整可附模拟数据截图。共享接口调整建议由调用方一起复核。
+
+## 常用检查
+
+    .venv\Scripts\python.exe -m pytest -q
+    npm.cmd --prefix frontend run build
+    npm.cmd --prefix frontend run test:e2e
+
+前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon 或 test:payment。测试产物进入 frontend/test-results，不提交到仓库。
+
+从旧目录升级时重新运行 npm.cmd --prefix frontend ci。根目录旧 node_modules、out、.next 和旧启动方式不再使用。Python 继续使用根目录 .venv。
+
+## 数据与配置
+
+环境变量示例在根目录 .env.example。Compose 读取根目录 .env，本地直接运行 Uvicorn 时在终端设置环境变量。真实报告、会话数据、密钥、截图、复核包和导出文件留在本地。新增测试优先用生成器创建模拟资料，避免提交真实审计数据。
