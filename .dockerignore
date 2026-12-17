@@ -1,0 +1,12 @@
+**
+!app/
+!app/**
+!public/
+!public/hero.svg
+!package*.json
+!prepare.mjs
+!tsconfig.json
+!*.config.mjs
+!requirements.txt
+!*.py
+!metrics.json

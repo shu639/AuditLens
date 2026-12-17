@@ -1,0 +1,55 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://audit:${DB_PASSWORD:?set DB_PASSWORD}@db/audit
+      TZ: Asia/Shanghai
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - state:/state
+    tmpfs:
+      - /tmp:size=160m,mode=1777
+    mem_limit: 1250m
+    networks: [front,back]
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U audit -d audit"]
+      interval: 5s
+      retries: 20
+    networks: [back]
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80","443:443"]
+    environment:
+      SITE: ${SITE:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks:
+      front:
+        ipv4_address: 172.29.48.2
+networks:
+  front:
+    ipam:
+      config:
+        - subnet: 172.29.48.0/24
+  back:
+    internal: true
+volumes:
+  state:
+  database:
+  certificates:
