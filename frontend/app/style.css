@@ -1,12 +1,11 @@
 @import "tailwindcss";
 :root {
-  --ink: #152f3a;
-  --muted: #607582;
-  --line: #dfe8eb;
-  --action: #087867;
-  --rail: clamp(194px, 12.5vw, 238px);
-  --space: clamp(20px, 2.2vw, 44px);
-  --gap: clamp(16px, 1.35vw, 26px);
+  --ink: #191b20;
+  --muted: #6a6e77;
+  --line: #e4e5e8;
+  --action: #202228;
+  --nav: 60px;
+
   font-variant-numeric: tabular-nums;
 }
 * {
@@ -19,7 +18,7 @@ body {
     "Microsoft YaHei",
     sans-serif;
   color: var(--ink);
-  background: #f3f6f8;
+  background: #fff;
   min-height: 100vh;
 }
 button,
@@ -54,7 +53,7 @@ a {
 }
 button:hover,
 a:hover {
-  color: #055d51;
+  color: #0b0c10;
 }
 button:disabled {
   opacity: 0.4;
@@ -85,14 +84,13 @@ h4 {
   margin: 8px 0;
 }
 p {
-  color: #506672;
+  color: #555962;
   margin: 10px 0 16px;
   line-height: 1.8;
 }
 .card {
   border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 3px 10px #25495805;
+  border-radius: 9px;
   background: white;
 }
 .between,
@@ -131,9 +129,9 @@ td small,
 }
 .pick,
 .outline {
-  color: #38545f;
+  color: #373940;
   background: white;
-  border: 1px solid #d2dfe2;
+  border: 1px solid #d6d8dc;
   font-weight: 500;
   border-radius: 7px;
   font-size: 13px;
@@ -144,13 +142,13 @@ td small,
   color: white;
   padding: 12px 26px;
   border-radius: 8px;
-  box-shadow: 0 3px 5px #08786712;
+
   font-weight: 600;
   min-width: 146px;
   gap: 14px;
 }
 .primary:hover {
-  background: #056859;
+  background: #35383e;
   color: white;
 }
 .workspace {
@@ -227,7 +225,7 @@ canvas {
 }
 .quote {
   background: #f6f6f6;
-  color: #056859;
+  color: #35383e;
   margin: 0;
   padding: 16px;
   overflow-wrap: anywhere;
@@ -248,7 +246,7 @@ select,
 textarea {
   display: block;
   background: white;
-  border: 1px solid #d2dfe2;
+  border: 1px solid #d6d8dc;
   color: #323232;
   border-radius: 6px;
   padding: 8px 10px;
@@ -420,119 +418,50 @@ html:has(.knowledge-dialog[open]) {
   margin: 9px 0;
 }
 
-/* Desktop navigation */
-.rail {
-  width: var(--rail);
-  position: fixed;
-  inset: 0 auto 0 0;
-  background: linear-gradient(168deg, #102f3b 0%, #102935 62%, #123942);
-  color: white;
-  z-index: 5;
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
 }
-.rail.compact {
-  --rail: 70px;
+nav {
+  height: calc(var(--nav) - 1px);
+  padding: 0 clamp(24px, 3vw, 64px);
+  gap: 32px;
 }
-.rail + main {
-  margin-left: var(--rail);
-}
-.rail.compact + main {
-  margin-left: 70px;
-}
-.rail nav,
-.links,
-.nav-tools {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-.rail nav {
-  height: 100%;
-  overflow: auto;
-  padding: 0 14px 16px;
-}
-.rail :is(button, a) {
-  color: #c3d4dc;
-  justify-content: flex-start;
-  padding: 0 16px;
-  min-height: 46px;
-  border-radius: 8px;
-  gap: 13px;
-  font-size: 15px;
-  white-space: nowrap;
-}
-.rail .brand {
-  font-size: 19px;
-  color: white;
-  font-weight: bold;
-  gap: 8px;
-  min-height: 86px;
-  padding: 0 8px;
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 .brand b {
-  letter-spacing: -0.4px;
-  font-size: 15px;
-}
-.rail small {
-  font-size: 12px;
-  color: #8aa7b2;
-  margin: 24px 0 6px;
-  padding-left: 16px;
-  letter-spacing: 1px;
-}
-.rail button:not(.brand) svg,
-.rail a svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.8;
-}
-.rail :is(button:not(.brand), a):hover {
-  background: #ffffff10;
-  color: white;
-}
-.rail .links .active {
-  color: white;
-  background: #0a796e;
+  font-size: 16px;
   font-weight: 600;
 }
-.rail .active svg {
-  color: #a4f6da;
+.links {
+  margin-left: 20px;
+  gap: 32px;
+  height: 100%;
 }
-.nav-tools {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid #ffffff1c;
+.links > * {
+  height: 100%;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding-top: 2px;
 }
-.rail .danger {
-  color: #ffc5b8;
+.links .active {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
 }
-.rail :focus-visible {
-  outline-color: #85e9cc;
+.help {
+  margin-left: auto;
 }
-.compact nav {
-  padding-inline: 10px;
-}
-.compact :is(a, button) {
-  padding: 0;
-  justify-content: center;
-}
-.compact span,
-.compact small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-}
-.compact .links + .links,
-.compact .links ~ .links {
-  margin-top: 14px;
+.danger {
+  color: #a53f32;
 }
 .outline:not(:focus-visible) {
   outline: none;
 }
 .outline:hover {
-  background: #eff9f7;
-  color: var(--action);
-  border-color: #8abbaf;
+  border-color: #989ca3;
+  background: #fafafa;
 }

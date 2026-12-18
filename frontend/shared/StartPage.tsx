@@ -1,28 +1,6 @@
 import "./start.css";
 import { useState, type ReactNode } from "react";
-import {
-  ArchiveRestore,
-  ArrowRight,
-  ArrowUpFromLine,
-  CheckCircle2,
-  ChevronRight,
-  Download,
-  FileText,
-  Sheet,
-  ShieldCheck,
-  X,
-  ChartSpline,
-  Zap,
-  Activity,
-  Cpu,
-  Armchair,
-  Microscope,
-  FileSearch,
-  ClipboardCheck,
-  ScanLine,
-  FileOutput,
-} from "lucide-react";
-import { Landscape } from "./Landscape";
+import { ChevronRight, Download, X } from "lucide-react";
 
 type Picker = (file?: File) => void;
 
@@ -43,7 +21,7 @@ function Drop({
   const [over, setOver] = useState(false);
   const max = carbon && pdf ? 50 : 20;
   const ext = pdf ? "pdf" : "xlsx";
-  const Icon = pdf ? FileText : Sheet;
+
   const description = pdf
     ? "文本型 PDF · 最多 " + (carbon ? 300 : 100) + " 页"
     : carbon
@@ -91,9 +69,7 @@ function Drop({
             e.target.value = "";
           }}
         />
-        <span className={"file-icon " + ext}>
-          {file ? <CheckCircle2 /> : <Icon />}
-        </span>
+
         <div>
           <strong title={file?.name}>{file?.name || title}</strong>
           {carbon && !pdf && !file && <em>选填</em>}
@@ -104,8 +80,7 @@ function Drop({
             : description + " / " + max + " MB"}
         </small>
         <span className="pick">
-          <ArrowUpFromLine size={16} />
-          {over ? "松开上传" : file ? "更换文件" : "选择文件"}
+          {over ? "松开上传" : file ? "更换文件" : "选择或拖入文件"}
         </span>
         {error && <small role="alert">{error}</small>}
       </label>
@@ -149,28 +124,16 @@ export function StartPage({
   children?: ReactNode;
 }) {
   const carbon = !!restore;
-  const icons = carbon
-    ? [ChartSpline, Zap, Activity]
-    : [Cpu, Armchair, Microscope];
-  const steps = carbon
-    ? ["提取报告指标", "确认审计计划", "核查风险与证据", "导出底稿与复核"]
-    : ["提取合同条款", "确认付款依据", "核对付款明细", "复核并导出底稿"];
   return (
     <main className="home">
-      <section className="hero">
-        <Landscape carbon={carbon} />
-        <div>
-          <div className="eyebrow">
-            {carbon ? "CARBON AUDIT" : "PAYMENT AUDIT"}
-          </div>
-          <h1>{carbon ? "碳排放报告智能审计" : "合同付款核查"}</h1>
-          <p>
-            {carbon
-              ? "从绿色声明到排放数据，让每一项审计发现都有证据可循。"
-              : "对照合同条款与付款明细，核实付款条件、金额及收款方。"}
-          </p>
-        </div>
-      </section>
+      <div className="intro">
+        <h1>{carbon ? "碳排放报告智能审计" : "合同付款核查"}</h1>
+        <p>
+          {carbon
+            ? "上传报告即可开始核查。添加月度台账后，可复算排放量并核对能耗与产量。"
+            : "上传采购合同和付款明细，核对付款条件、金额及收款方。"}
+        </p>
+      </div>
       {children}
       <div className="start-grid">
         <section className="card upload">
@@ -198,10 +161,7 @@ export function StartPage({
           </div>
           <div className="between submit">
             {restore ? (
-              <button className="outline" onClick={restore}>
-                <ArchiveRestore size={17} />
-                导入复核包
-              </button>
+              <button onClick={restore}>导入复核包</button>
             ) : (
               <small>合同与付款明细均为必填</small>
             )}
@@ -218,7 +178,6 @@ export function StartPage({
               )}
               <button className="primary" onClick={start}>
                 {carbon ? "开始智能审计" : "开始核查"}
-                <ArrowRight size={17} />
               </button>
             </div>
           </div>
@@ -229,12 +188,8 @@ export function StartPage({
             <small>内置模拟资料</small>
           </div>
           {samples.map(([name, description], i) => {
-            const Icon = icons[i];
             return (
               <button className="sample" key={name} onClick={() => demo(i)}>
-                <span>
-                  <Icon size={22} />
-                </span>
                 <div>
                   <strong>{name}</strong>
                   <small>{description}</small>
@@ -245,20 +200,7 @@ export function StartPage({
           })}
         </section>
       </div>
-      <ol className="process card" aria-label="核查流程">
-        {[ScanLine, ClipboardCheck, FileSearch, FileOutput].map((Icon, i) => (
-          <li key={i}>
-            <Icon />
-            <div>
-              <small>STEP 0{i + 1}</small>
-              {steps[i]}
-            </div>
-            {i < 3 && <ChevronRight size={16} />}
-          </li>
-        ))}
-      </ol>
       <footer>
-        <ShieldCheck size={16} />
         资料在本站服务器解析，2
         小时后自动清理。仅在您确认后向云端模型发送选定的脱敏片段。
       </footer>
