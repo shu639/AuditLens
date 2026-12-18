@@ -6,9 +6,9 @@ import {
   ChevronRight,
   LoaderCircle,
   X,
-  ArchiveRestore,
   Plus,
 } from "lucide-react";
+import { StartPage } from "../../shared/StartPage";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
@@ -37,46 +37,6 @@ const money = (v: any) =>
     ? "—"
     : Number(v).toLocaleString("zh-CN", { maximumFractionDigits: 6 });
 const statuses = ["待补证", "整改中", "待复核", "已关闭"];
-function Drop({ type, file, pick }: any) {
-  return (
-    <label
-      className="drop"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        pick(e.dataTransfer.files[0]);
-      }}
-    >
-      <input
-        type="file"
-        className="file-picker"
-        accept={"." + type}
-        onChange={(e) => {
-          pick(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      <div>
-        <strong>
-          {file
-            ? file.name
-            : type === "pdf"
-              ? "ESG / 碳排放报告"
-              : "能耗与产量台账"}
-        </strong>
-        {!file && type !== "pdf" && <em>选填</em>}
-        <small>
-          {file
-            ? "点击更换 · " + Math.ceil(file.size / 1024) + " KB"
-            : type === "pdf"
-              ? "文本型 PDF · 最多 300 页 / 50 MB"
-              : "月度明细 XLSX · 最多 20 MB"}
-        </small>
-      </div>
-      <span className="pick">{file ? "重新选择" : "选择文件"}</span>
-    </label>
-  );
-}
 function Entry({ title, value, set, options, type = "text" }: any) {
   return (
     <label>
@@ -355,8 +315,19 @@ export default function CarbonWorkspace() {
         onDelete={c ? () => M("删除资料") : undefined}
       />
       {onHome ? (
-        <main className="home">
-          <h1>碳排放报告智能审计</h1>
+        <StartPage
+          pdf={pdf}
+          sheet={ledger}
+          setPdf={A}
+          setSheet={B}
+          template={base + "template"}
+          restore={() => M("导入复核包")}
+          start={() => upload()}
+          samples={cases}
+          demo={(i) =>
+            job("核查模拟资料", async () => accept(await api("demo/" + i)))
+          }
+        >
           {c && (
             <div className="between quote">
               <button onClick={() => H(false)}>
@@ -365,67 +336,7 @@ export default function CarbonWorkspace() {
               <small>打开新资料将替换当前会话</small>
             </div>
           )}
-          <section className="upload">
-            <div className="between">
-              <h2>上传核查资料</h2>
-              <a href={base + "template"}>
-                <Download size={16} />
-                下载台账模板
-              </a>
-            </div>
-            <div className="drops">
-              <Drop type="pdf" file={pdf} pick={A} />
-              <Drop type="xlsx" file={ledger} pick={B} />
-            </div>
-            <div className="between submit">
-              <button onClick={() => M("导入复核包")}>
-                <ArchiveRestore size={17} />
-                导入复核包
-              </button>
-              <div className="actions">
-                {(ledger || pdf) && (
-                  <button
-                    onClick={() => {
-                      A(undefined);
-                      B(undefined);
-                    }}
-                  >
-                    清空文件
-                  </button>
-                )}
-                <button className="primary" onClick={() => upload()}>
-                  开始智能审计
-                </button>
-              </div>
-            </div>
-          </section>
-          <div className="examples">
-            <h2>体验示例</h2>
-          </div>
-          <section className="samples">
-            {cases.map(([name, h], i) => (
-              <button
-                key={i}
-                className="sample"
-                onClick={() =>
-                  job("核查模拟资料", async () =>
-                    accept(await api("demo/" + i)),
-                  )
-                }
-              >
-                <div>
-                  <strong>{name}</strong>
-                  <small>{h}</small>
-                </div>
-                <ChevronRight size={17} />
-              </button>
-            ))}
-          </section>
-          <footer>
-            资料在本站服务器解析，2
-            小时后自动清理。只有经确认的脱敏片段会发送至云端模型。
-          </footer>
-        </main>
+        </StartPage>
       ) : (
         <main className="workspace">
           <div className="between heading">

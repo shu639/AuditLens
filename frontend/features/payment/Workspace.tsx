@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   Settings2,
 } from "lucide-react";
+import { StartPage } from "../../shared/StartPage";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
@@ -23,48 +24,6 @@ const samples = [
   ["办公家具采购", "重复付款与收款方疑点"],
   ["检测仪器采购", "正常履约与分期付款"],
 ] as const;
-function Drop({ pdf, file, change }: any) {
-  function select(f: File) {
-    if (!f) return;
-    if (
-      !f.name.toLowerCase().endsWith(pdf ? ".pdf" : ".xlsx") ||
-      f.size > 20971520
-    )
-      return alert("请检查文件类型和大小");
-    change(f);
-  }
-  return (
-    <label
-      className="drop"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        select(e.dataTransfer.files[0]);
-      }}
-    >
-      <input
-        type="file"
-        className="file-picker"
-        accept={pdf ? ".pdf" : ".xlsx"}
-        onChange={(e) => {
-          select(e.target.files![0]);
-          e.target.value = "";
-        }}
-      />
-      <div>
-        <strong>{file ? file.name : pdf ? "采购合同" : "付款明细"}</strong>
-        <small>
-          {file
-            ? Math.ceil(file.size / 1024) + " KB · 点击更换"
-            : pdf
-              ? "文本型 PDF · 最多 100 页"
-              : "Excel (.xlsx) · 最多 5,000 行"}
-        </small>
-      </div>
-      <span className="pick">{file ? "已选择" : "选择文件"}</span>
-    </label>
-  );
-}
 function Stat({ label, value, hot }: any) {
   return (
     <div>
@@ -236,53 +195,18 @@ export default function Home() {
         onDelete={data ? () => M("删除资料") : undefined}
       />
       {base ? (
-        <main className="home">
-          <h1>合同付款核查</h1>
-          <section className="upload">
-            <div className="between">
-              <h2>上传核查资料</h2>
-              <a href="/api/template">
-                <Download size={16} />
-                下载付款明细模板
-              </a>
-            </div>
-            <div className="drops">
-              <Drop pdf file={a} change={A} />
-              <Drop file={b} change={B} />
-            </div>
-            <div className="between submit">
-              <small>单个文件 ≤ 20 MB，支持拖放上传</small>
-              <button
-                className="primary"
-                onClick={() =>
-                  a && b
-                    ? open()
-                    : fail("请先选择采购合同 PDF 和付款明细 Excel")
-                }
-              >
-                开始核查
-              </button>
-            </div>
-          </section>
-          <div className="examples">
-            <h2>体验示例</h2>
-          </div>
-          <section className="samples">
-            {samples.map(([title, desc], i) => (
-              <button className="sample" key={i} onClick={() => open(i)}>
-                <div>
-                  <strong>{title}</strong>
-                  <small>{desc}</small>
-                </div>
-                <ChevronRight size={18} />
-              </button>
-            ))}
-          </section>
-          <footer>
-            文件在本站服务器解析，2
-            小时后自动清理。仅在您确认后向模型发送选定条款。
-          </footer>
-        </main>
+        <StartPage
+          pdf={a}
+          sheet={b}
+          setPdf={A}
+          setSheet={B}
+          template="/api/template"
+          start={() =>
+            a && b ? open() : fail("请先选择采购合同 PDF 和付款明细 Excel")
+          }
+          samples={samples}
+          demo={(i) => open(i)}
+        />
       ) : (
         <main className="workspace">
           <div className="between heading">
