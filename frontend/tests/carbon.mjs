@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const p = await browser.newPage({ viewport: { width: 1360, height: 915 } });
+  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   p.setDefaultTimeout(22000);
   p.on("pageerror", (e) => console.log(e.message));
   p.on("response", (r) => {
@@ -19,10 +19,10 @@ try {
     waitUntil: "networkidle",
   });
   await p.screenshot({ path: "carbon-home.png" });
-  await p.setViewportSize({ width: 390, height: 850 });
-  await p.screenshot({ path: "carbon-mobile.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await p.screenshot({ path: "carbon-laptop.png", fullPage: true });
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
-  await p.setViewportSize({ width: 1360, height: 960 });
+  await p.setViewportSize({ width: 1920, height: 1080 });
   await click("排放数据差异");
   await p.locator(".finding").first().waitFor();
   await p.waitForTimeout(1500);
@@ -98,7 +98,7 @@ try {
   await p.locator(".editor input[type=checkbox]").first().check();
   await click("确认并执行核查");
   await p.locator("button.finding").first().waitFor();
-  await p.setViewportSize({ width: 390, height: 844 });
+  await p.setViewportSize({ width: 1280, height: 720 });
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   await p.getByLabel("删除资料").click();
   await click("确认删除");

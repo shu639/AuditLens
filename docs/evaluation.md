@@ -21,6 +21,6 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
     .venv\Scripts\python -m backend.benchmarks.evaluate
     npm.cmd --prefix frontend run test:payment
 
-浏览器测试需本机 Chrome 与 8732 服务，生成 home.png、phone.png、work.png 及 example.xlsx。evaluate.py 重新生成 metrics.json，包含 50 份合成条款集、150 条目标条款和 200 组付款记录。Recall@5 衡量前五条覆盖的目标条款比例，F1 按每组流水的发现标题集合做微平均。模板和付款条件重排均在同一开发集上迭代，不能当作独立真实测评。
+浏览器测试需本机 Chrome 与 8732 服务，生成 home.png、payment-laptop.png、work.png 及 example.xlsx。evaluate.py 重新生成 metrics.json，包含 50 份合成条款集、150 条目标条款和 200 组付款记录。Recall@5 衡量前五条覆盖的目标条款比例，F1 按每组流水的发现标题集合做微平均。模板和付款条件重排均在同一开发集上迭代，不能当作独立真实测评。
 
 仅在明确配置且愿意产生调用费用时运行 .venv\Scripts\python -m backend.benchmarks.compare_models。脚本只发送内置模拟资料，对比全文单次、检索单次和带引文校验的提取，记录耗时、调用次数、令牌及估算成本至 cloud-results.json。当前交付不含云模型实测成绩。

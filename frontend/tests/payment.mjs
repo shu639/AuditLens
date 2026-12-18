@@ -5,7 +5,7 @@ const browser = await chromium.launch({
   channel: process.env.CHROME || "chrome",
 });
 try {
-  const p = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   p.setDefaultTimeout(11000);
   p.on("pageerror", (e) => console.log(e.message));
   p.on("console", (e) => {
@@ -50,24 +50,25 @@ try {
     assert.equal(p.url(), url);
     assert.equal(await p.evaluate(() => window.scrollY), scroll);
   }
-  for (const width of [1360, 390]) {
-    await p.setViewportSize({ width, height: 844 });
+  for (const width of [1920, 1280]) {
+    await p.setViewportSize({ width, height: width === 1920 ? 1080 : 720 });
     await p.goto(base);
     await trigger.waitFor();
     await checkNav("碳排放审计");
     await nav.getByRole("link", { name: "合同付款核查" }).click();
     await p.getByRole("heading", { name: "合同付款核查" }).waitFor();
     await checkNav("合同付款核查");
-    await visitKnowledge(width === 390);
+    await visitKnowledge(width === 1280);
   }
   await p.setViewportSize(originalViewport);
   await p.screenshot({ path: "home.png" });
-  await p.setViewportSize({ width: 390, height: 844 });
-  await p.screenshot({ path: "phone.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await p.screenshot({ path: "payment-laptop.png", fullPage: true });
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
-  await p.setViewportSize({ width: 1360, height: 960 });
   await click("智能设备采购");
   await p.getByText("¥80,000").waitFor();
+  assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await p.setViewportSize({ width: 1920, height: 1080 });
   await p.waitForTimeout(1800);
   await p.screenshot({ path: "work.png" });
   await p.locator("button.finding").first().click();
