@@ -1,24 +1,13 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import {
-  ScanLine,
-  ShieldCheck,
-  FileText,
-  FileSpreadsheet,
   Download,
-  UploadCloud,
-  ArrowRight,
   ArrowLeft,
   ChevronRight,
-  Leaf,
-  Activity,
-  Calculator,
   LoaderCircle,
   X,
   Trash2,
-  BookOpen,
   ArchiveRestore,
-  ClipboardCheck,
   Plus,
 } from "lucide-react";
 import { Pdf } from "../../shared/Pdf";
@@ -26,9 +15,9 @@ import Plot from "./Chart";
 import "./carbon.css";
 
 const cases = [
-  ["减排声明核实", "总量与单位产品强度背离", Leaf],
-  ["排放数据差异", "外购电力排放独立复算", Calculator],
-  ["异常能耗模式", "月度波动与重复数据", Activity],
+  ["减排声明核实", "总量与单位产品强度背离"],
+  ["排放数据差异", "外购电力排放独立复算"],
+  ["异常能耗模式", "月度波动与重复数据"],
 ] as const;
 const stages = ["审计计划", "审计实施", "审计报告", "整改复核"];
 const infoLabels: any = {
@@ -48,10 +37,9 @@ const money = (v: any) =>
     : Number(v).toLocaleString("zh-CN", { maximumFractionDigits: 6 });
 const statuses = ["待补证", "整改中", "待复核", "已关闭"];
 function Drop({ type, file, pick }: any) {
-  const Icon = type === "pdf" ? FileText : FileSpreadsheet;
   return (
     <label
-      className={"drop " + type}
+      className="drop"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -60,17 +48,13 @@ function Drop({ type, file, pick }: any) {
     >
       <input
         type="file"
-        hidden
+        className="file-picker"
         accept={"." + type}
         onChange={(e) => {
           pick(e.target.files?.[0]);
           e.target.value = "";
         }}
       />
-      <span className="fileicon">
-        <Icon size={33} />
-        <b>{type === "pdf" ? "PDF" : "XLS"}</b>
-      </span>
       <div>
         <strong>
           {file
@@ -88,10 +72,7 @@ function Drop({ type, file, pick }: any) {
               : "月度明细 XLSX · 最多 20 MB"}
         </small>
       </div>
-      <span className="pick">
-        <UploadCloud size={16} />
-        {file ? "重新选择" : "选择文件"}
-      </span>
+      <span className="pick">{file ? "重新选择" : "选择文件"}</span>
     </label>
   );
 }
@@ -382,9 +363,6 @@ export default function CarbonWorkspace() {
       <header>
         <nav>
           <button className="brand" onClick={() => H(true)}>
-            <span>
-              <ScanLine size={25} />
-            </span>
             审迹 <b>AuditLens</b>
           </button>
           <div className="links">
@@ -396,7 +374,7 @@ export default function CarbonWorkspace() {
             <button onClick={() => M("技术评测")}>技术评测</button>
           </div>
           <button className="help" onClick={() => M("使用指南")}>
-            <BookOpen size={16} /> 使用指南
+            使用指南
           </button>
           {c && (
             <button
@@ -412,16 +390,7 @@ export default function CarbonWorkspace() {
       </header>
       {onHome ? (
         <main className="home">
-          <section className="hero">
-            <div>
-              <div className="eyebrow">
-                <span /> AUDITLENS　/　碳审计
-              </div>
-              <h1>碳排放报告智能审计</h1>
-              <p>从绿色声明到排放数据，让每一项审计发现都有证据可循。</p>
-            </div>
-            <img src="/carbon.svg" alt="" />
-          </section>
+          <h1>碳排放报告智能审计</h1>
           {c && (
             <div className="between quote">
               <button onClick={() => H(false)}>
@@ -430,7 +399,7 @@ export default function CarbonWorkspace() {
               <small>打开新资料将替换当前会话</small>
             </div>
           )}
-          <section className="upload card">
+          <section className="upload">
             <div className="between">
               <h2>上传核查资料</h2>
               <a href={base + "template"}>
@@ -459,29 +428,25 @@ export default function CarbonWorkspace() {
                   </button>
                 )}
                 <button className="primary" onClick={() => upload()}>
-                  开始智能审计 <ArrowRight size={17} />
+                  开始智能审计
                 </button>
               </div>
             </div>
           </section>
           <div className="examples">
             <h2>体验示例</h2>
-            <small>使用模拟企业资料，查看核查结果与整改过程</small>
           </div>
           <section className="samples">
-            {cases.map(([name, h, Icon], i) => (
+            {cases.map(([name, h], i) => (
               <button
                 key={i}
-                className="card sample"
+                className="sample"
                 onClick={() =>
                   job("核查模拟资料", async () =>
                     accept(await api("demo/" + i)),
                   )
                 }
               >
-                <span>
-                  <Icon size={24} />
-                </span>
                 <div>
                   <strong>{name}</strong>
                   <small>{h}</small>
@@ -491,7 +456,6 @@ export default function CarbonWorkspace() {
             ))}
           </section>
           <footer>
-            <ShieldCheck size={16} />
             资料在本站服务器解析，2
             小时后自动清理。只有经确认的脱敏片段会发送至云端模型。
           </footer>
@@ -517,7 +481,10 @@ export default function CarbonWorkspace() {
                   <button className="outline" onClick={() => M("下载复核包")}>
                     下载复核包
                   </button>
-                  <button className="primary" onClick={() => download("xlsx")}>
+                  <button
+                    className={stage === 1 ? "primary" : "outline"}
+                    onClick={() => download("xlsx")}
+                  >
                     <Download size={16} />
                     导出底稿
                   </button>

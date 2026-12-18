@@ -1,26 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
 import {
-  ScanLine,
-  ShieldCheck,
-  ArrowRight,
   Download,
-  FileText,
-  FileSpreadsheet,
   Trash2,
   ChevronRight,
-  Factory,
-  Armchair,
-  Microscope,
   Plus,
   ArrowLeft,
-  LockKeyhole,
-  CheckCircle2,
   X,
   Layers,
-  UploadCloud,
   LoaderCircle,
-  CircleHelp,
   Settings2,
 } from "lucide-react";
 import { Pdf } from "../../shared/Pdf";
@@ -29,12 +17,11 @@ import { Chart } from "./Chart";
 const money = (v: any) =>
   Number(v).toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 const samples = [
-  ["智能设备采购", "超额付款与质保金核实", Factory],
-  ["办公家具采购", "重复付款与收款方疑点", Armchair],
-  ["检测仪器采购", "正常履约与分期付款", Microscope],
+  ["智能设备采购", "超额付款与质保金核实"],
+  ["办公家具采购", "重复付款与收款方疑点"],
+  ["检测仪器采购", "正常履约与分期付款"],
 ] as const;
 function Drop({ pdf, file, change }: any) {
-  const Icon = pdf ? FileText : FileSpreadsheet;
   function select(f: File) {
     if (!f) return;
     if (
@@ -46,7 +33,7 @@ function Drop({ pdf, file, change }: any) {
   }
   return (
     <label
-      className={"drop " + (pdf ? "pdf" : "xls")}
+      className="drop"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -55,17 +42,13 @@ function Drop({ pdf, file, change }: any) {
     >
       <input
         type="file"
-        hidden
+        className="file-picker"
         accept={pdf ? ".pdf" : ".xlsx"}
         onChange={(e) => {
           select(e.target.files![0]);
           e.target.value = "";
         }}
       />
-      <span className="fileicon">
-        <Icon size={32} strokeWidth={1.6} />
-        <b>{pdf ? "PDF" : "XLS"}</b>
-      </span>
       <div>
         <strong>{file ? file.name : pdf ? "采购合同" : "付款明细"}</strong>
         <small>
@@ -76,10 +59,7 @@ function Drop({ pdf, file, change }: any) {
               : "Excel (.xlsx) · 最多 5,000 行"}
         </small>
       </div>
-      <span className="pick">
-        {file ? <CheckCircle2 size={17} /> : <UploadCloud size={17} />}
-        {file ? "已选择" : "选择文件"}
-      </span>
+      <span className="pick">{file ? "已选择" : "选择文件"}</span>
     </label>
   );
 }
@@ -250,9 +230,6 @@ export default function Home() {
             className="brand"
             onClick={() => (data ? M("删除资料") : go("home"))}
           >
-            <span>
-              <ScanLine size={25} />
-            </span>
             审迹 <b>AuditLens</b>
           </button>
           <div className="links">
@@ -263,7 +240,6 @@ export default function Home() {
             <button onClick={() => M("技术与评测")}>技术与评测</button>
           </div>
           <button className="help" onClick={() => M("使用指南")}>
-            <CircleHelp size={17} />
             使用指南
           </button>
           {data && (
@@ -276,17 +252,8 @@ export default function Home() {
       </header>
       {base ? (
         <main className="home">
-          <section className="hero">
-            <div>
-              <div className="eyebrow">
-                <span /> AUDITLENS &nbsp; / &nbsp; 付款审计
-              </div>
-              <h1>合同付款核查</h1>
-              <p>逐笔核对付款约定，追溯异常证据，生成可复核的审计底稿。</p>
-            </div>
-            <img src="/hero.svg" alt="" />
-          </section>
-          <section className="upload card">
+          <h1>合同付款核查</h1>
+          <section className="upload">
             <div className="between">
               <h2>上传核查资料</h2>
               <a href="/api/template">
@@ -299,10 +266,7 @@ export default function Home() {
               <Drop file={b} change={B} />
             </div>
             <div className="between submit">
-              <small>
-                <LockKeyhole size={15} />
-                单个文件 ≤ 20 MB，支持拖放上传
-              </small>
+              <small>单个文件 ≤ 20 MB，支持拖放上传</small>
               <button
                 className="primary"
                 onClick={() =>
@@ -311,20 +275,16 @@ export default function Home() {
                     : fail("请先选择采购合同 PDF 和付款明细 Excel")
                 }
               >
-                开始核查 <ArrowRight size={19} />
+                开始核查
               </button>
             </div>
           </section>
           <div className="examples">
             <h2>体验示例</h2>
-            <small>无需上传文件，直接查看核查结果</small>
           </div>
           <section className="samples">
-            {samples.map(([title, desc, Icon], i) => (
-              <button className="card sample" key={i} onClick={() => open(i)}>
-                <span>
-                  <Icon size={23} />
-                </span>
+            {samples.map(([title, desc], i) => (
+              <button className="sample" key={i} onClick={() => open(i)}>
                 <div>
                   <strong>{title}</strong>
                   <small>{desc}</small>
@@ -334,7 +294,6 @@ export default function Home() {
             ))}
           </section>
           <footer>
-            <ShieldCheck size={17} />
             文件在本站服务器解析，2
             小时后自动清理。仅在您确认后向模型发送选定条款。
           </footer>
@@ -352,11 +311,7 @@ export default function Home() {
                 <small>{edit ? "确认核查依据" : "付款核查底稿"}</small>
               </h2>
             </div>
-            {edit ? (
-              <button className="primary" onClick={check}>
-                确认并核查 <ArrowRight size={17} />
-              </button>
-            ) : (
+            {!edit && (
               <div className="actions">
                 <button className="outline" onClick={() => go("edit")}>
                   <Settings2 size={16} />
@@ -678,45 +633,47 @@ export default function Home() {
                         <strong>付款计划与实际付款</strong>
                         <small>单位 · 元</small>
                       </div>
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>阶段</th>
-                            <th>约定</th>
-                            <th>已分配</th>
-                            <th>差异</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {result.summary.map((s: any, i: number) => (
-                            <tr key={i}>
-                              <td>
-                                <button
-                                  onClick={() => {
-                                    I(plan.stages[i].evidence);
-                                    R(
-                                      result.rows
-                                        .filter(
-                                          (x: any) =>
-                                            x.stage === s.name && !x.why,
-                                        )
-                                        .map((x: any) => x.row),
-                                    );
-                                    L(0);
-                                  }}
-                                >
-                                  {s.name}
-                                </button>
-                              </td>
-                              <td>{money(s.cap)}</td>
-                              <td>{money(s.paid)}</td>
-                              <td className={s.diff > 0 ? "hot" : ""}>
-                                {money(s.diff)}
-                              </td>
+                      <div className="scroll">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>阶段</th>
+                              <th>约定</th>
+                              <th>已分配</th>
+                              <th>差异</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {result.summary.map((s: any, i: number) => (
+                              <tr key={i}>
+                                <td>
+                                  <button
+                                    onClick={() => {
+                                      I(plan.stages[i].evidence);
+                                      R(
+                                        result.rows
+                                          .filter(
+                                            (x: any) =>
+                                              x.stage === s.name && !x.why,
+                                          )
+                                          .map((x: any) => x.row),
+                                      );
+                                      L(0);
+                                    }}
+                                  >
+                                    {s.name}
+                                  </button>
+                                </td>
+                                <td>{money(s.cap)}</td>
+                                <td>{money(s.paid)}</td>
+                                <td className={s.diff > 0 ? "hot" : ""}>
+                                  {money(s.diff)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                       <h3>
                         累计净付款 <small>虚线为合同总额</small>
                       </h3>

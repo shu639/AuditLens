@@ -25,7 +25,7 @@ export function Chart({ result }: { result: any }) {
           {
             name: "累计净付款",
             type: "line",
-            color: "#078575",
+            color: "#343434",
             areaStyle: { opacity: 0.09 },
             data: dates.map((r: any) => +(sum += Number(r.net)).toFixed(2)),
           },
@@ -33,7 +33,7 @@ export function Chart({ result }: { result: any }) {
             name: "合同总额",
             type: "line",
             symbol: "none",
-            color: "#df9237",
+            color: "#888888",
             lineStyle: { type: "dashed" },
             data: dates.map(() =>
               result.summary.reduce(

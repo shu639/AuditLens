@@ -1,13 +1,9 @@
-.carbon .hero img {
-  width: 42%;
-  margin: 0;
-}
 .carbon .links a {
-  color: #526967;
+  color: #606060;
 }
 .carbon .drop em {
-  background: #e3f3ed;
-  color: #237e6c;
+  background: #efefef;
+  color: #696969;
   margin-left: 10px;
 }
 .carbon .steps {
@@ -21,24 +17,24 @@
 .chips button {
   padding: 10px;
   border-radius: 8px;
-  color: #536b71;
+  color: #666666;
 }
 .steps b {
   width: 22px;
   line-height: 22px;
-  border: 1px solid #cee0dd;
+  border: 1px solid #dcdcdc;
   border-radius: 50%;
   font-size: 12px;
 }
 .steps .on,
 .chips .on {
-  background: #e0f4ef;
-  color: #006f5f;
+  background: #efefef;
+  color: #565656;
   font-weight: 650;
 }
 .steps .on b {
   color: white;
-  background: #008572;
+  background: #424242;
 }
 .carbon .modal {
   width: min(630px, 95vw);
@@ -48,8 +44,8 @@
   margin: 12px 0;
 }
 .carbon input[type="file"] {
-  border: 1px dashed #87b3ad !important;
-  background: #f7faf8;
+  border: 1px dashed #a9a9a9 !important;
+  background: #f9f9f9;
 }
 .carbon .modal .inline {
   display: flex;
@@ -77,7 +73,7 @@
 .carbon .chips button {
   font-size: 13px;
   padding: 6px 10px;
-  border: 1px solid #dce9e5;
+  border: 1px solid #e6e6e6;
 }
 .carbon .metric {
   display: grid;
@@ -97,11 +93,11 @@
 }
 .carbon summary {
   cursor: pointer;
-  color: #156555;
+  color: #535353;
 }
 .carbon input[type="checkbox"],
 .carbon progress {
-  accent-color: #007967;
+  accent-color: #5e5e5e;
 }
 .carbon progress {
   width: 100%;
@@ -137,15 +133,6 @@
     margin-left: 14px;
     font-size: 13px;
   }
-  .carbon .hero img {
-    width: 32%;
-  }
-  .carbon .hero h1 {
-    font-size: 31px;
-  }
-  .carbon .hero p {
-    font-size: 14px;
-  }
 }
 @media (max-width: 720px) {
   .carbon nav {
@@ -167,32 +154,6 @@
   }
   .carbon .help {
     margin-left: auto;
-  }
-  .carbon .hero img {
-    width: 29%;
-    right: -9px;
-    top: 16px;
-  }
-  .carbon .hero h1 {
-    font-size: clamp(20px, 6vw, 27px);
-  }
-  .carbon .hero p {
-    font-size: 13px;
-    max-width: 91%;
-  }
-  .carbon .hero {
-    min-height: 145px;
-  }
-  .carbon .examples {
-    gap: 8px;
-  }
-  .carbon .examples small {
-    font-size: 11px;
-  }
-  .carbon .submit {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
   }
   .carbon .primary {
     min-width: 0;

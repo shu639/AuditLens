@@ -49,7 +49,7 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
         return;
       }
       chart.setOption({
-        color: ["#0e8b78", "#dc9c37", "#73c4ac"],
+        color: ["#393939", "#808080", "#b8b8b8"],
         tooltip: { trigger: "axis" },
         legend: { bottom: 0 },
         grid: { left: 12, right: 16, bottom: 40, top: 15, containLabel: true },
