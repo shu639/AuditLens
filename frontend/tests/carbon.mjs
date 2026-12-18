@@ -28,6 +28,30 @@ try {
   await p.waitForTimeout(1500);
   await p.screenshot({ path: "carbon-work.png" });
   await p.locator("button.finding").first().click();
+  const article = p
+    .locator("article")
+    .filter({ hasText: "风险机理与应对" })
+    .first();
+  const id = await article.getAttribute("id");
+  const audit = await (
+    await p.request.get(base + "/api/carbon/current")
+  ).json();
+  const program = audit.result.items.find((item) => item.id === id).program;
+  const riskButton = article.getByRole("button", { name: "风险机理与应对" });
+  await riskButton.click();
+  const dialog = p.getByRole("dialog", { name: "碳排放风险知识库" });
+  await dialog.locator("article").waitFor();
+  assert.equal(await dialog.locator("article").count(), 1);
+  assert(
+    (await dialog.locator("article strong").innerText()).startsWith(
+      "CA-" + String(program).padStart(2, "0"),
+    ),
+  );
+  await dialog.getByRole("button", { name: /显示全部/ }).click();
+  assert((await dialog.locator("article").count()) > 1);
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await riskButton.evaluate((el) => el === document.activeElement));
   await p.locator("article .chips button").first().click();
   await p.waitForTimeout(600);
   await dl("导出底稿", "carbon-example.xlsx");

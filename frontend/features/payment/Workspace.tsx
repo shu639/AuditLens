@@ -11,6 +11,8 @@ import {
   LoaderCircle,
   Settings2,
 } from "lucide-react";
+import { WorkspaceNav } from "../../shared/WorkspaceNav";
+import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
 import { Chart } from "./Chart";
 
@@ -224,32 +226,15 @@ export default function Home() {
     result?.rows.filter((x: any) => !rows.length || rows.includes(x.row)) || [];
   return (
     <>
-      <header>
-        <nav>
-          <button
-            className="brand"
-            onClick={() => (data ? M("删除资料") : go("home"))}
-          >
-            审迹 <b>AuditLens</b>
-          </button>
-          <div className="links">
-            <a href="/">碳排放审计</a>
-            <button className="active" onClick={() => window.scrollTo(0, 0)}>
-              付款核查
-            </button>
-            <button onClick={() => M("技术与评测")}>技术与评测</button>
-          </div>
-          <button className="help" onClick={() => M("使用指南")}>
-            使用指南
-          </button>
-          {data && (
-            <button className="danger" onClick={() => M("删除资料")}>
-              <Trash2 size={16} />
-              删除资料
-            </button>
-          )}
-        </nav>
-      </header>
+      <WorkspaceNav
+        workspace="payment"
+        onBrand={() => (data ? M("删除资料") : go("home"))}
+        onCurrent={() => window.scrollTo(0, 0)}
+        onKnowledge={() => M("风险知识库")}
+        onEvaluation={() => M("技术评测")}
+        onGuide={() => M("使用指南")}
+        onDelete={data ? () => M("删除资料") : undefined}
+      />
       {base ? (
         <main className="home">
           <h1>合同付款核查</h1>
@@ -760,112 +745,117 @@ export default function Home() {
           </div>
         </main>
       )}
-      {modal && (
-        <div className="overlay">
-          <section className="card modal">
-            <div className="between">
-              <h2>{modal}</h2>
-              <button onClick={() => M("")}>
-                <X />
-              </button>
-            </div>
-            {modal === "删除资料" ? (
-              <>
-                <p>
-                  本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。
-                </p>
-                <button className="primary" onClick={reset}>
-                  删除并返回首页
+      {modal === "风险知识库" ? (
+        <KnowledgeDialog onDismiss={() => M("")} />
+      ) : (
+        modal && (
+          <div className="overlay">
+            <section className="card modal">
+              <div className="between">
+                <h2>{modal}</h2>
+                <button onClick={() => M("")}>
+                  <X />
                 </button>
-              </>
-            ) : modal === "云端条款提取" ? (
-              <>
-                <p>
-                  仅下列片段及编号发送给模型。请手动检查敏感信息，可删减文字或用
-                  █ 遮挡。提取结果将覆盖阶段草稿。
-                </p>
-                {parts.map((x, i) => (
-                  <textarea
-                    key={i}
-                    value={x.text}
-                    onChange={(e) =>
-                      P(
-                        parts.map((v, j) =>
-                          j === i ? { ...v, text: e.target.value } : v,
-                        ),
-                      )
-                    }
-                  />
-                ))}
-                {data.cloud ? (
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      job("正在提取条款", async () => {
-                        const r = await api("extract", {
-                          confirmed: true,
-                          parts,
-                        });
-                        patch(
-                          "stages",
-                          r.stages.map((s: any) => ({
-                            ...s,
-                            source: "",
-                            earliest: null,
-                            cap:
-                              s.cap || +((plan.total * s.pct) / 100).toFixed(2),
-                          })),
-                        );
-                        M("");
-                      })
-                    }
-                  >
-                    确认并发送
+              </div>
+              {modal === "删除资料" ? (
+                <>
+                  <p>
+                    本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。
+                  </p>
+                  <button className="primary" onClick={reset}>
+                    删除并返回首页
                   </button>
-                ) : (
-                  <p>本站未启用云端模型，当前使用本地规则与人工核对。</p>
-                )}
-              </>
-            ) : modal === "使用指南" ? (
-              <>
-                <h3>01　准备资料</h3>
-                <p>
-                  上传一份人民币采购合同及其付款明细。首个工作表以第一行为表头，每笔付款占一行。请将公式粘贴为值，退款填负数或标明退款状态。
-                </p>
-                <h3>02　确认条款</h3>
-                <p>
-                  检查合同总额、收款方和字段映射。录入每阶段可支付的最早日期及来源。摘要包含唯一阶段名称时自动分配，否则在流水中手动指定。
-                </p>
-                <h3>03　复核与导出</h3>
-                <p>
-                  查看原始证据，填写复核意见。核查仅覆盖提供的文件，疑似重复记录不会自动扣除。请在两小时内导出，刷新页面将离开工作台。
-                </p>
-              </>
-            ) : (
-              <>
-                <h3>从条款到核查底稿</h3>
-                <p>
-                  文本 PDF 分块与坐标定位 → BM25 和向量融合召回 →
-                  可选模型提取与引文检查 → 人工确认 → Decimal 金额核算 → 六表
-                  Excel 导出。
-                </p>
-                <h3>合成案例回归测试</h3>
-                {Object.entries(metrics).map(([k, v]) => (
-                  <div className="between finding" key={k}>
-                    {k
-                      .replace("payment ", "付款条件重排 ")
-                      .replace("hybrid ", "混合检索 ")
-                      .replace("vector ", "向量检索 ")}
-                    <b>{String(v)}</b>
-                  </div>
-                ))}
-                <p>
-                  固定随机种子生成的模板样本，含相似干扰条款。付款条件重排优先考虑含金额和触发条件的片段。以上是开发集结果，不能推断真实合同准确率。未计入云端模型表现。
-                </p>
-              </>
-            )}
-          </section>
-        </div>
+                </>
+              ) : modal === "云端条款提取" ? (
+                <>
+                  <p>
+                    仅下列片段及编号发送给模型。请手动检查敏感信息，可删减文字或用
+                    █ 遮挡。提取结果将覆盖阶段草稿。
+                  </p>
+                  {parts.map((x, i) => (
+                    <textarea
+                      key={i}
+                      value={x.text}
+                      onChange={(e) =>
+                        P(
+                          parts.map((v, j) =>
+                            j === i ? { ...v, text: e.target.value } : v,
+                          ),
+                        )
+                      }
+                    />
+                  ))}
+                  {data.cloud ? (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        job("正在提取条款", async () => {
+                          const r = await api("extract", {
+                            confirmed: true,
+                            parts,
+                          });
+                          patch(
+                            "stages",
+                            r.stages.map((s: any) => ({
+                              ...s,
+                              source: "",
+                              earliest: null,
+                              cap:
+                                s.cap ||
+                                +((plan.total * s.pct) / 100).toFixed(2),
+                            })),
+                          );
+                          M("");
+                        })
+                      }
+                    >
+                      确认并发送
+                    </button>
+                  ) : (
+                    <p>本站未启用云端模型，当前使用本地规则与人工核对。</p>
+                  )}
+                </>
+              ) : modal === "使用指南" ? (
+                <>
+                  <h3>01　准备资料</h3>
+                  <p>
+                    上传一份人民币采购合同及其付款明细。首个工作表以第一行为表头，每笔付款占一行。请将公式粘贴为值，退款填负数或标明退款状态。
+                  </p>
+                  <h3>02　确认条款</h3>
+                  <p>
+                    检查合同总额、收款方和字段映射。录入每阶段可支付的最早日期及来源。摘要包含唯一阶段名称时自动分配，否则在流水中手动指定。
+                  </p>
+                  <h3>03　复核与导出</h3>
+                  <p>
+                    查看原始证据，填写复核意见。核查仅覆盖提供的文件，疑似重复记录不会自动扣除。请在两小时内导出，刷新页面将离开工作台。
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>从条款到核查底稿</h3>
+                  <p>
+                    文本 PDF 分块与坐标定位 → BM25 和向量融合召回 →
+                    可选模型提取与引文检查 → 人工确认 → Decimal 金额核算 → 六表
+                    Excel 导出。
+                  </p>
+                  <h3>合成案例回归测试</h3>
+                  {Object.entries(metrics).map(([k, v]) => (
+                    <div className="between finding" key={k}>
+                      {k
+                        .replace("payment ", "付款条件重排 ")
+                        .replace("hybrid ", "混合检索 ")
+                        .replace("vector ", "向量检索 ")}
+                      <b>{String(v)}</b>
+                    </div>
+                  ))}
+                  <p>
+                    固定随机种子生成的模板样本，含相似干扰条款。付款条件重排优先考虑含金额和触发条件的片段。以上是开发集结果，不能推断真实合同准确率。未计入云端模型表现。
+                  </p>
+                </>
+              )}
+            </section>
+          </div>
+        )
       )}
       {error && (
         <button className="toast" onClick={() => fail("")}>

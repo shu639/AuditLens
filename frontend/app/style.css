@@ -79,10 +79,14 @@ nav {
   gap: 28px;
   margin-left: 40px;
 }
-.links button,
+.links > *,
 .help {
   height: 100%;
   color: #636363;
+}
+nav :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .links .active {
   border-bottom: 3px solid var(--action);
@@ -517,8 +521,9 @@ article {
 }
 @media (max-width: 700px) {
   nav {
-    height: 60px;
-    padding: 0 15px;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 15px 0;
   }
   .brand {
     font-size: 17px;
@@ -528,18 +533,24 @@ article {
     font-size: 16px;
   }
   .links {
-    margin-left: auto;
-    font-size: 12px;
+    order: 1;
+    width: 100%;
+    margin: 0;
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    font-size: 13px;
   }
-  .links .active {
-    display: none;
+  .links > * {
+    min-height: 40px;
   }
   .help {
-    margin-left: 7px;
+    margin-left: auto;
     font-size: 12px;
   }
   .danger {
-    margin-left: auto;
+    margin-left: 4px;
     font-size: 0;
     gap: 0;
   }
@@ -653,4 +664,22 @@ article {
 }
 .examples h2 {
   font-size: 15px;
+}
+
+dialog.knowledge-dialog {
+  margin: auto;
+  width: min(630px, calc(100% - 32px));
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.knowledge-dialog::backdrop {
+  background: #29292970;
+}
+html:has(.knowledge-dialog[open]) {
+  overflow: hidden;
+}
+.knowledge {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  margin: 9px 0;
 }
