@@ -151,87 +151,263 @@ td small,
   background: #35383e;
   color: white;
 }
-.workspace {
-  margin: auto;
 
-  padding: 24px 3vw;
+.workspace {
+  --pad: clamp(16px, 1.3vw, 26px);
+  height: calc(100dvh - var(--nav));
+  min-height: 520px;
+  padding: clamp(12px, 1.8vh, 24px) clamp(20px, 2vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vh, 18px);
+  background: #f6f7f8;
+}
+.heading > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
 }
 .heading h2 {
-  margin-top: 7px;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .heading small,
 h3 small {
   margin-left: 10px;
 }
+.heading button {
+  flex: none;
+}
+.heading .primary,
+.heading .outline {
+  min-width: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  min-height: 39px;
+}
+.heading > div:first-child button {
+  color: var(--muted);
+  border-right: 1px solid #d7d8da;
+  padding-right: 18px;
+}
+.heading > div:first-child button:hover {
+  color: var(--ink);
+}
 .stats {
-  margin: 18px 0;
-  padding: 18px 3vw;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: clamp(10px, 1.6vh, 20px) 0;
+}
+.stats > div {
+  padding-inline: clamp(15px, 1.6vw, 32px);
+}
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+.stats small {
+  margin: 0;
 }
 .stats b {
   display: block;
-  font-size: 23px;
+  font-size: clamp(20px, 1.4vw, 27px);
   font-weight: 600;
+  line-height: 1.3;
   margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 .hot {
-  color: #cf5337;
+  color: #b84328;
 }
 .split {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: start;
-  margin-top: 20px;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
 }
-.pane {
+.divider {
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  color: #a8aaae;
+  user-select: none;
+}
+.divider:hover,
+.divider:active {
+  color: var(--ink);
+  background: #eceef0;
+  border-radius: 6px;
+}
+.split > section,
+.pane > .pad,
+.scroll,
+.paper {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c1c4c9 transparent;
+}
+.split > .pane {
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
-.evidence {
-  position: sticky;
-  top: 12px;
+.pane > :is(.tabs, .pager, .quote, .between, .outline, .row-search) {
+  flex: none;
+}
+.pane > .pad:not(.between),
+.evidence > .scroll,
+.ledger > .scroll {
+  flex: 1;
+  min-height: 0;
+}
+.evidence > .between.pad {
+  padding-block: 12px;
+}
+.ledger {
+  display: flex;
+  flex-direction: column;
+}
+.ledger button,
+.evidence .between button {
+  white-space: nowrap;
+}
+.ledger .scroll {
+  margin-top: 10px;
+}
+.row-search {
+  padding: 0 var(--pad) 10px;
+}
+.evidence > .outline.pad {
+  margin: 12px;
+  padding: 10px;
 }
 .tabs {
   border-bottom: 1px solid var(--line);
-  gap: 23px;
-  padding: 0 21px;
+  gap: clamp(14px, 1.4vw, 32px);
+  padding: 0 var(--pad);
 }
 .tabs button {
-  color: #606060;
-  padding: 17px 0;
+  color: var(--muted);
+  padding: 13px 0;
+  border-bottom: 2px solid transparent;
 }
 .tabs .selected {
-  color: var(--action);
-  border-bottom: 2px solid;
-  font-weight: bold;
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.tabs button:hover {
+  color: var(--ink);
 }
 .tabs a {
   margin-left: auto;
   font-size: 13px;
 }
+.tabs a:hover,
+.evidence button:not(.selected):hover,
+article button:not(.outline):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .pager {
   justify-content: center;
-  padding: 10px;
-  background: #f8f8f8;
-  gap: 22px;
+  padding: 6px 8px;
+  background: #fafafa;
   font-size: 13px;
+  gap: 9px;
+}
+.pager button {
+  padding: 3px 4px;
+}
+.pager button:nth-last-child(3) {
+  margin-left: 10px;
+}
+.pager button:nth-last-child(2) {
+  width: 45px;
+}
+.pager input:not([type="checkbox"]) {
+  margin: 0;
+  width: 42px;
+  text-align: center;
+  padding: 2px 4px;
 }
 .paper {
-  background: #f1f1f1;
-  padding: 16px;
-  max-height: 65vh;
-  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  background: #e9eaec;
+  padding: 12px;
 }
-canvas {
-  width: 100%;
+.paper canvas {
+  max-width: none;
+  margin: 0 auto;
+  box-shadow: 0 1px 5px #0001;
 }
 .quote {
   background: #f6f6f6;
   color: #35383e;
   margin: 0;
-  padding: 16px;
+  padding: 12px var(--pad, 16px);
   overflow-wrap: anywhere;
 }
+.evidence .quote {
+  font-size: 13px;
+  max-height: min(12vh, 114px);
+  overflow: auto;
+  background: white;
+  border-top: 1px solid var(--line);
+}
 .pad {
-  padding: 22px;
+  padding: var(--pad);
+}
+.editor-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--pad));
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin-bottom: calc(-1 * var(--pad));
+}
+.editor {
+  scroll-padding-bottom: 86px;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: calc(-1 * var(--pad));
+  background: white;
+  z-index: 1;
+  padding: 12px 0;
+  margin-top: calc(-1 * var(--pad));
+  border-bottom: 1px solid var(--line);
+}
+.filters label {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.filters svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+}
+.filters label input[type="search"] {
+  padding-left: 32px;
+  margin: 0;
+}
+.filters select {
+  width: auto;
+  font-size: 13px;
+  margin: 0;
+}
+.filters small {
+  white-space: nowrap;
 }
 .fields {
   gap: 13px;
@@ -273,14 +449,11 @@ select:focus {
 .inline {
   margin-top: 8px;
 }
-.scroll {
-  max-height: 60vh;
-  overflow: auto;
-}
+
 table {
   width: 100%;
   font-size: 13px;
-  margin: 14px 0;
+  margin: 0;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -291,13 +464,17 @@ td {
   text-align: right;
 }
 th {
-  color: #767676;
+  white-space: nowrap;
+  color: #575a62;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   background: #f6f6f6;
   font-weight: 500;
 }
 th:first-child,
 td:first-child,
-.scroll td {
+.evidence:has(.row-search) :is(th, td) {
   text-align: left;
 }
 .scroll select {
@@ -307,9 +484,22 @@ td:first-child,
   padding: 13px 0;
   border-top: 1px solid var(--line);
   width: 100%;
+  text-align: left;
   justify-content: flex-start;
   color: var(--ink);
   gap: 13px;
+}
+.scroll tbody tr:hover,
+.finding:hover {
+  background: #f6f7f8;
+}
+.finding em,
+article em {
+  white-space: nowrap;
+}
+.pane:not(.evidence) .scroll {
+  max-height: 48vh;
+  margin-top: 12px;
 }
 .finding svg,
 .finding b {
@@ -348,13 +538,19 @@ article {
   padding: 18px;
 }
 .modal {
-  width: min(540px, 95vw);
+  width: min(640px, 90vw);
   max-height: 88vh;
   overflow: auto;
   padding: 28px;
 }
-.modal .between {
-  margin-bottom: 20px;
+.modal > .between:first-child {
+  position: sticky;
+  top: -28px;
+  z-index: 2;
+  background: white;
+  padding: 20px 0 16px;
+  margin: -28px 0 16px;
+  border-bottom: 1px solid var(--line);
 }
 .toast {
   position: fixed;
@@ -402,14 +598,14 @@ article {
 
 dialog.knowledge-dialog {
   margin: auto;
-  width: min(630px, calc(100% - 32px));
+  width: min(1100px, 85vw);
   color: var(--ink);
   overscroll-behavior: contain;
 }
 .knowledge-dialog::backdrop {
   background: #29292970;
 }
-html:has(.knowledge-dialog[open]) {
+html:has(.knowledge-dialog[open], .overlay) {
   overflow: hidden;
 }
 .knowledge {
@@ -464,4 +660,53 @@ nav {
 .outline:hover {
   border-color: #989ca3;
   background: #fafafa;
+}
+
+.knowledge-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+}
+.knowledge-results article:only-child {
+  grid-column: 1/-1;
+}
+.knowledge-dialog .filters {
+  margin: 0;
+  top: 38px;
+}
+.knowledge-dialog .filters input[type="search"] {
+  margin: 0;
+}
+.knowledge-dialog .filters button {
+  flex: none;
+}
+.knowledge-dialog > a {
+  justify-content: flex-start;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 13px;
+}
+@media (max-height: 810px) {
+  :root {
+    --nav: 52px;
+  }
+  .workspace {
+    padding-block: 10px;
+    gap: 9px;
+  }
+  .stats {
+    padding-block: 8px;
+  }
+  .stats b {
+    font-size: 20px;
+    margin: 0;
+  }
+  .tabs button {
+    padding: 9px 0;
+  }
+  .heading .outline,
+  .heading .primary {
+    min-height: 34px;
+    padding: 6px 14px;
+  }
 }

@@ -1,37 +1,42 @@
 .carbon .steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 7px;
-  gap: 6px;
-  margin-top: 18px;
+  border: none;
+  background: none;
 }
-.steps button,
-.chips button {
-  padding: 10px;
-  border-radius: 8px;
-  color: #666666;
+.steps button {
+  color: var(--muted);
+  border-bottom: 1px solid #ddd;
+  padding: 6px 0 10px;
 }
 .steps b {
-  width: 22px;
-  line-height: 22px;
-  border: 1px solid #dcdcdc;
-  border-radius: 50%;
-  font-size: 12px;
+  font-weight: 500;
 }
-.steps .on,
+.steps .on {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--ink);
+  box-shadow: 0 1px var(--ink);
+}
+.steps button:not(:disabled):hover {
+  color: var(--ink);
+}
+.chips button {
+  border-radius: 5px;
+  color: #535353;
+}
+.chips button:hover,
 .chips .on {
-  background: #efefef;
-  color: #565656;
-  font-weight: 650;
+  background: #f3f4f5;
+  color: var(--ink);
 }
-.steps .on b {
-  color: white;
-  background: #424242;
+.carbon .chips .on {
+  border-color: #98999c;
 }
-.carbon .modal {
+.carbon .modal:not(.knowledge-dialog) {
   width: min(630px, 95vw);
 }
-.carbon .modal label {
+.carbon .modal:not(.knowledge-dialog) label {
   display: block;
   margin: 12px 0;
 }
@@ -96,11 +101,9 @@
 .carbon .finding {
   text-align: left;
 }
-.carbon .quote {
+.carbon .quote.between {
   max-height: 145px;
   overflow: auto;
-}
-.carbon .quote.between {
   margin-bottom: 12px;
   border-radius: 10px;
 }

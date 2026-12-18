@@ -5,16 +5,17 @@ export function Chart({ result }: { result: any }) {
   useEffect(() => {
     let chart: any,
       stop = false;
-    const resize = () => chart?.resize();
+    const observer = new ResizeObserver(() => chart?.resize());
     import("echarts").then((e) => {
       if (stop) return;
       chart = e.init(ref.current!);
+      observer.observe(ref.current!);
       const dates = result.rows
         .filter((x: any) => !x.why)
         .sort((a: any, b: any) => a.day.localeCompare(b.day));
       let sum = 0;
       chart.setOption({
-        tooltip: { trigger: "axis" },
+        tooltip: { trigger: "axis", confine: true },
         grid: { left: 65, right: 24, top: 20, bottom: 30 },
         xAxis: { type: "category", data: dates.map((r: any) => r.day) },
         yAxis: {
@@ -44,13 +45,12 @@ export function Chart({ result }: { result: any }) {
           },
         ],
       });
-      window.addEventListener("resize", resize);
     });
     return () => {
       stop = true;
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
       chart?.dispose();
     };
   }, [result]);
-  return <div ref={ref} style={{ height: 177 }} />;
+  return <div ref={ref} style={{ height: "clamp(145px,20vh,265px)" }} />;
 }

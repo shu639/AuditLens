@@ -9,6 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { StartPage } from "../../shared/StartPage";
+import { Split, Findings, Modal } from "../../shared/Desk";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
@@ -91,29 +92,33 @@ export default function CarbonWorkspace() {
     [stage, S] = useState(0),
     [tab, T] = useState(0),
     [left, L] = useState(0),
-    [index, I] = useState(-1),
+    [index, setIndex] = useState(-1),
+    [jump, signal] = useState(0),
     [rows, R] = useState<number[]>([]);
   const [parts, P] = useState<any[]>([]),
     [selected, Y] = useState(0),
     [review, E] = useState<any>({}),
     [limit, more] = useState(30),
     [home, H] = useState(false);
+  const I = useCallback((n: number) => {
+    setIndex(n);
+    signal((x) => x + 1);
+  }, []);
   const base = "/api/carbon/";
   const r = c?.result,
     m = p?.meta;
-  const focus = useCallback((x: any) => {
-    if (x.refs?.length) {
-      L(0);
-      I(x.refs[0]);
-    } else {
-      L(1);
-      R(x.rows || []);
-    }
-    if (window.innerWidth < 901)
-      document
-        .getElementById("evidence")
-        ?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+  const focus = useCallback(
+    (x: any) => {
+      if (x.refs?.length) {
+        L(0);
+        I(x.refs[0]);
+      } else {
+        L(1);
+        R(x.rows || []);
+      }
+    },
+    [I],
+  );
   function accept(v: any, s?: number) {
     set(v);
     plan(v?.draft || v?.plan);
@@ -276,7 +281,9 @@ export default function CarbonWorkspace() {
             </button>
           ))}
           {x.rows.length > 0 && (
-            <button onClick={() => focus(x)}>台账 · {x.rows.length} 行</button>
+            <button onClick={() => focus({ rows: x.rows })}>
+              台账 · {x.rows.length} 行
+            </button>
           )}
         </div>
         <p>
@@ -409,12 +416,14 @@ export default function CarbonWorkspace() {
               ].map(([k, v]) => (
                 <div key={k}>
                   <small>{k}</small>
-                  <b>{v}</b>
+                  <b className={k === "风险发现" && Number(v) > 0 ? "hot" : ""}>
+                    {v}
+                  </b>
                 </div>
               ))}
             </section>
           )}
-          <div className="split">
+          <Split>
             <section className="card pane evidence" id="evidence">
               <div className="tabs">
                 {["报告原文", "台账", "指标表"].map((x, i) => (
@@ -439,9 +448,9 @@ export default function CarbonWorkspace() {
                 </a>
               </div>
               {left === 0 ? (
-                <Pdf data={c} index={index} />
+                <Pdf data={c} index={index} jump={jump} key={c.id} />
               ) : left === 1 ? (
-                <div className="pad">
+                <div className="pad ledger" key={rows.join(",")}>
                   <div className="between">
                     <small>月份 · 电量 kWh · 产量 t · 排放 tCO₂e</small>
                     <button onClick={() => R([])}>全部记录</button>
@@ -670,7 +679,7 @@ export default function CarbonWorkspace() {
                   本地规则复算，云端模型{c.cloud ? "可选" : "未配置"}
                   。请复核图像、未识别的表格和跨期数据。已有结果时，重新执行前导出仍为上次版本。
                 </p>
-                <div className="between">
+                <div className="between editor-actions">
                   <button
                     onClick={() =>
                       job("保存计划", async () => {
@@ -708,7 +717,7 @@ export default function CarbonWorkspace() {
                     ),
                   )}
                 </div>
-                <div className="pad">
+                <div className="pad" key={tab}>
                   {!r.comparable && (
                     <p className="quote">
                       边界、期间或核算方法尚待核实，已限制跨口径比较。请在审计计划确认。
@@ -773,7 +782,12 @@ export default function CarbonWorkspace() {
                       ))}
                     </>
                   ) : tab === 1 ? (
-                    findings.map(card)
+                    <Findings
+                      items={findings}
+                      category={(x) => x.level + "风险"}
+                    >
+                      {card}
+                    </Findings>
                   ) : (
                     <>
                       {findings.map((x: any) => (
@@ -805,7 +819,7 @@ export default function CarbonWorkspace() {
                 </div>
               </section>
             ) : stage === 2 ? (
-              <section className="card pad">
+              <section key={stage} className="card pad">
                 <h2>碳排放报告风险核查报告</h2>
                 <p>
                   已识别 {findings.length}{" "}
@@ -823,7 +837,7 @@ export default function CarbonWorkspace() {
                 </p>
               </section>
             ) : (
-              <section className="card pad">
+              <section key={stage} className="card pad">
                 <h2>整改复核 · V{c.version}</h2>
                 <progress
                   max={all.length || 1}
@@ -881,7 +895,7 @@ export default function CarbonWorkspace() {
                 ))}
               </section>
             )}
-          </div>
+          </Split>
         </main>
       )}
       {modal === "风险知识库" ? (
@@ -892,209 +906,201 @@ export default function CarbonWorkspace() {
         />
       ) : (
         modal && (
-          <div className="overlay">
-            <section className="card modal">
-              <div className="between">
-                <h2>{modal}</h2>
-                <button onClick={() => M("")}>
-                  <X />
+          <Modal title={modal} dismiss={() => M("")} busy={!!busy}>
+            {modal === "导入复核包" ? (
+              <>
+                <p>
+                  选择导出时的原报告、原台账（如有）以及加密
+                  ZIP。上传不同版本需明确勾选。
+                </p>
+                <FileField
+                  title={pdf?.name || "原始报告"}
+                  ext=".pdf"
+                  pick={A}
+                />
+                <FileField
+                  title={ledger?.name || "原始台账（如有）"}
+                  ext=".xlsx"
+                  pick={B}
+                />
+                <FileField title="复核包" ext=".zip" pick={C} />
+                <Entry
+                  title="复核包密码"
+                  type="password"
+                  value={password}
+                  set={pw}
+                />
+                <label className="inline">
+                  <input
+                    type="checkbox"
+                    checked={next}
+                    onChange={(e) => V(e.target.checked)}
+                  />
+                  资料变更时作为新整改版本导入
+                </label>
+                <button className="primary" onClick={() => upload("restore")}>
+                  恢复核查
                 </button>
-              </div>
-              {modal === "导入复核包" ? (
-                <>
-                  <p>
-                    选择导出时的原报告、原台账（如有）以及加密
-                    ZIP。上传不同版本需明确勾选。
-                  </p>
-                  <FileField
-                    title={pdf?.name || "原始报告"}
-                    ext=".pdf"
-                    pick={A}
-                  />
-                  <FileField
-                    title={ledger?.name || "原始台账（如有）"}
-                    ext=".xlsx"
-                    pick={B}
-                  />
-                  <FileField title="复核包" ext=".zip" pick={C} />
+              </>
+            ) : modal === "下载复核包" ? (
+              <>
+                <p>
+                  请先下载原报告与台账，恢复时须使用相同文件。加密 ZIP
+                  仅包含已执行版本的数据、证据索引和复核历史。请自行保管密码。
+                </p>
+                <div className="actions">
+                  <a href={original}>原报告</a>
+                  {c.ledger.length > 0 && (
+                    <a href={original + "&kind=xlsx"}>原台账</a>
+                  )}
+                </div>
+                <Entry
+                  title="设置密码（至少 8 个字符）"
+                  type="password"
+                  value={password}
+                  set={pw}
+                />
+                <button className="primary" onClick={() => download("zip")}>
+                  加密下载
+                </button>
+              </>
+            ) : modal === "追加整改资料" ? (
+              <>
+                <FileField
+                  title="新版报告（可选，替换后需重新确认指标）"
+                  ext=".pdf"
+                  pick={A}
+                />
+                <FileField title="新版台账（可选）" ext=".xlsx" pick={B} />
+                <button className="primary" onClick={() => upload("recheck")}>
+                  作为新版本核查
+                </button>
+              </>
+            ) : modal === "记录整改与复核" ? (
+              <>
+                {Object.entries({
+                  reply: "企业解释",
+                  owner: "责任人",
+                  action: "整改措施",
+                  due: "计划完成日",
+                  opinion: "复核意见",
+                  status: "状态",
+                }).map(([k, v]) => (
                   <Entry
-                    title="复核包密码"
-                    type="password"
-                    value={password}
-                    set={pw}
+                    key={k}
+                    title={v}
+                    value={review[k]}
+                    type={k === "due" ? "date" : "text"}
+                    set={(x: string) => E({ ...review, [k]: x })}
+                    options={
+                      k === "status" ? statuses.map((x) => [x, x]) : null
+                    }
                   />
-                  <label className="inline">
-                    <input
-                      type="checkbox"
-                      checked={next}
-                      onChange={(e) => V(e.target.checked)}
-                    />
-                    资料变更时作为新整改版本导入
-                  </label>
-                  <button className="primary" onClick={() => upload("restore")}>
-                    恢复核查
-                  </button>
-                </>
-              ) : modal === "下载复核包" ? (
-                <>
-                  <p>
-                    请先下载原报告与台账，恢复时须使用相同文件。加密 ZIP
-                    仅包含已执行版本的数据、证据索引和复核历史。请自行保管密码。
+                ))}
+                <button
+                  className="primary"
+                  onClick={() =>
+                    job("保存复核", async () => {
+                      set(await api("review", review));
+                      M("");
+                    })
+                  }
+                >
+                  保存复核记录
+                </button>
+              </>
+            ) : modal === "检索与声明拆解" ? (
+              <>
+                <p>
+                  仅发送下列片段和索引。请删除敏感信息或使用 █
+                  遮挡。台账不发送。
+                  {!c.cloud && "未配置云端模型，仅展示本地检索结果。"}
+                </p>
+                {c.ai.map((x: any, i: number) => (
+                  <p key={i}>
+                    {x.quote} · {x.question}
                   </p>
-                  <div className="actions">
-                    <a href={original}>原报告</a>
-                    {c.ledger.length > 0 && (
-                      <a href={original + "&kind=xlsx"}>原台账</a>
-                    )}
-                  </div>
-                  <Entry
-                    title="设置密码（至少 8 个字符）"
-                    type="password"
-                    value={password}
-                    set={pw}
+                ))}
+                {parts.map((x, i) => (
+                  <textarea
+                    key={i}
+                    value={x.text}
+                    onChange={(e) =>
+                      P(
+                        parts.map((v, j) =>
+                          j === i ? { ...v, text: e.target.value } : v,
+                        ),
+                      )
+                    }
                   />
-                  <button className="primary" onClick={() => download("zip")}>
-                    加密下载
-                  </button>
-                </>
-              ) : modal === "追加整改资料" ? (
-                <>
-                  <FileField
-                    title="新版报告（可选，替换后需重新确认指标）"
-                    ext=".pdf"
-                    pick={A}
-                  />
-                  <FileField title="新版台账（可选）" ext=".xlsx" pick={B} />
-                  <button className="primary" onClick={() => upload("recheck")}>
-                    作为新版本核查
-                  </button>
-                </>
-              ) : modal === "记录整改与复核" ? (
-                <>
-                  {Object.entries({
-                    reply: "企业解释",
-                    owner: "责任人",
-                    action: "整改措施",
-                    due: "计划完成日",
-                    opinion: "复核意见",
-                    status: "状态",
-                  }).map(([k, v]) => (
-                    <Entry
-                      key={k}
-                      title={v}
-                      value={review[k]}
-                      type={k === "due" ? "date" : "text"}
-                      set={(x: string) => E({ ...review, [k]: x })}
-                      options={
-                        k === "status" ? statuses.map((x) => [x, x]) : null
-                      }
-                    />
-                  ))}
+                ))}
+                {c.cloud && (
                   <button
                     className="primary"
                     onClick={() =>
-                      job("保存复核", async () => {
-                        set(await api("review", review));
-                        M("");
+                      job("验证引文", async () => {
+                        const ai = await api("extract", {
+                          parts,
+                          confirmed: true,
+                        });
+                        set({ ...c, ai });
                       })
                     }
                   >
-                    保存复核记录
+                    确认发送并拆解声明
                   </button>
-                </>
-              ) : modal === "检索与声明拆解" ? (
-                <>
-                  <p>
-                    仅发送下列片段和索引。请删除敏感信息或使用 █
-                    遮挡。台账不发送。
-                    {!c.cloud && "未配置云端模型，仅展示本地检索结果。"}
-                  </p>
-                  {c.ai.map((x: any, i: number) => (
-                    <p key={i}>
-                      {x.quote} · {x.question}
-                    </p>
-                  ))}
-                  {parts.map((x, i) => (
-                    <textarea
-                      key={i}
-                      value={x.text}
-                      onChange={(e) =>
-                        P(
-                          parts.map((v, j) =>
-                            j === i ? { ...v, text: e.target.value } : v,
-                          ),
-                        )
-                      }
-                    />
-                  ))}
-                  {c.cloud && (
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        job("验证引文", async () => {
-                          const ai = await api("extract", {
-                            parts,
-                            confirmed: true,
-                          });
-                          set({ ...c, ai });
-                        })
-                      }
-                    >
-                      确认发送并拆解声明
-                    </button>
-                  )}
-                </>
-              ) : modal === "补录指标" ? (
-                <Add
-                  c={c}
-                  info={info}
-                  save={(x: any) => {
-                    plan({ ...p, metrics: [x, ...p.metrics] });
-                    M("");
-                  }}
-                />
-              ) : modal === "删除资料" ? (
-                <>
-                  <p>当前碳审计资料和未导出的处理记录将被清除。</p>
-                  <button className="primary" onClick={remove}>
-                    确认删除
-                  </button>
-                </>
-              ) : modal === "技术评测" ? (
-                <>
-                  <p>
-                    当前编码方式 · {info.encoder}。文本块与表格定位、BM25
-                    和向量检索、领域重排、人工确认、Decimal
-                    复算。下列结果来自独立合成测试集，不能推断真实报告表现。
-                  </p>
-                  {Object.entries(info.metrics).map(([k, v]) => (
-                    <div key={k} className="between finding">
-                      {k}
-                      <b>{String(v)}</b>
-                    </div>
-                  ))}
-                </>
-              ) : modal === "计划已保存" ? (
-                <p>当前会话内保留草稿。请在两小时内执行核查并下载复核包。</p>
-              ) : (
-                <>
-                  <h3>01　准备资料</h3>
-                  <p>
-                    上传文字报告，或下载模板追加月度台账。每月一行，公式粘贴为值。报告无法识别的扫描页需先做
-                    OCR。
-                  </p>
-                  <h3>02　确认口径</h3>
-                  <p>
-                    检查范围、地点法或市场法、报告期和因子来源。仅在可比时勾选确认。请排除不同单位、边界或不适用的条目。
-                  </p>
-                  <h3>03　复核与导出</h3>
-                  <p>
-                    查看风险线索和证据索引，导出底稿与辅助报告。请保留原文件和加密复核包，本站两小时后清理会话。仅上传获授权的资料。
-                  </p>
-                </>
-              )}
-            </section>
-          </div>
+                )}
+              </>
+            ) : modal === "补录指标" ? (
+              <Add
+                c={c}
+                info={info}
+                save={(x: any) => {
+                  plan({ ...p, metrics: [x, ...p.metrics] });
+                  M("");
+                }}
+              />
+            ) : modal === "删除资料" ? (
+              <>
+                <p>当前碳审计资料和未导出的处理记录将被清除。</p>
+                <button className="primary" onClick={remove}>
+                  确认删除
+                </button>
+              </>
+            ) : modal === "技术评测" ? (
+              <>
+                <p>
+                  当前编码方式 · {info.encoder}。文本块与表格定位、BM25
+                  和向量检索、领域重排、人工确认、Decimal
+                  复算。下列结果来自独立合成测试集，不能推断真实报告表现。
+                </p>
+                {Object.entries(info.metrics).map(([k, v]) => (
+                  <div key={k} className="between finding">
+                    {k}
+                    <b>{String(v)}</b>
+                  </div>
+                ))}
+              </>
+            ) : modal === "计划已保存" ? (
+              <p>当前会话内保留草稿。请在两小时内执行核查并下载复核包。</p>
+            ) : (
+              <>
+                <h3>01　准备资料</h3>
+                <p>
+                  上传文字报告，或下载模板追加月度台账。每月一行，公式粘贴为值。报告无法识别的扫描页需先做
+                  OCR。
+                </p>
+                <h3>02　确认口径</h3>
+                <p>
+                  检查范围、地点法或市场法、报告期和因子来源。仅在可比时勾选确认。请排除不同单位、边界或不适用的条目。
+                </p>
+                <h3>03　复核与导出</h3>
+                <p>
+                  查看风险线索和证据索引，导出底稿与辅助报告。请保留原文件和加密复核包，本站两小时后清理会话。仅上传获授权的资料。
+                </p>
+              </>
+            )}
+          </Modal>
         )
       )}
       {busy && (

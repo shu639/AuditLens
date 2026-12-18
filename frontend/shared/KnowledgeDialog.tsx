@@ -46,7 +46,16 @@ export function KnowledgeDialog({
   const [selected, select] = useState(program);
   const [loaded, setLoaded] = useState<RiskEntry[]>();
   const [failed, setFailed] = useState(false);
+  const [search, query] = useState("");
   const entries = library?.length ? library : loaded;
+  const matches = entries?.filter(
+    (entry, i) =>
+      (!selected || i + 1 === selected) &&
+      Object.values(entry)
+        .join(" ")
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -76,6 +85,12 @@ export function KnowledgeDialog({
       ref={ref}
       className="card modal knowledge-dialog"
       aria-labelledby="knowledge-title"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          onDismiss();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onDismiss();
@@ -99,18 +114,34 @@ export function KnowledgeDialog({
       >
         查看生态环境部原始通报 ↗
       </a>
-      <p>
-        仅核对单一报告容易漏掉跨页矛盾、来源差异和时序异常。按风险选择独立证据，逐项追加验证。
-      </p>
-      {selected > 0 && entries && (
-        <button onClick={() => select(0)}>
-          显示全部 {entries.length} 类风险
-        </button>
-      )}
-      {entries ? (
-        entries
-          .filter((_, i) => !selected || i + 1 === selected)
-          .map((a) => <RiskArticle key={a.code} a={a} />)
+      <div className="filters">
+        <input
+          type="search"
+          aria-label="搜索风险知识库"
+          placeholder="搜索风险编号、异常特征或审计程序"
+          value={search}
+          onChange={(e) => query(e.target.value)}
+        />
+        {matches && <small>{matches.length} 类风险</small>}
+        {selected > 0 && entries && (
+          <button
+            onClick={() => {
+              select(0);
+              query("");
+            }}
+          >
+            显示全部 {entries.length} 类风险
+          </button>
+        )}
+      </div>
+      {matches ? (
+        <div className="knowledge-results">
+          {matches.length ? (
+            matches.map((a) => <RiskArticle key={a.code} a={a} />)
+          ) : (
+            <p>未找到匹配的风险，请更换关键词。</p>
+          )}
+        </div>
       ) : (
         <p role="status">
           {failed ? "知识库加载失败，请关闭后重试。" : "正在加载知识库…"}

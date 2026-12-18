@@ -21,13 +21,59 @@ try {
   await p.screenshot({ path: "carbon-home.png" });
   await p.setViewportSize({ width: 1280, height: 720 });
   await p.screenshot({ path: "carbon-laptop.png", fullPage: true });
+  await click("技术评测");
+  await p.getByRole("dialog", { name: "技术评测" }).waitFor();
+  await p.keyboard.press("Escape");
+  await p.getByRole("dialog").waitFor({ state: "hidden" });
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   await p.setViewportSize({ width: 1920, height: 1080 });
   await click("排放数据差异");
   await p.locator(".finding").first().waitFor();
   await p.waitForTimeout(1500);
   await p.screenshot({ path: "carbon-work.png" });
+  await p.setViewportSize({ width: 1280, height: 720 });
+  const divider = p.getByRole("separator", { name: "调整证据栏宽度" });
+  const pane = p.locator(".evidence");
+  const width = async () => (await pane.boundingBox()).width;
+  const initial = await width();
+  await divider.press("ArrowRight");
+  assert((await width()) > initial);
+  const handle = await divider.boundingBox();
+  await p.mouse.move(handle.x + 9, handle.y + 30);
+  await p.mouse.down();
+  await p.mouse.move(handle.x - 95, handle.y + 30);
+  await p.mouse.up();
+  assert((await width()) < initial);
+  await divider.dblclick();
+  assert.equal(await width(), initial);
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollHeight <= innerHeight,
+    ),
+  );
+  const jump = p.getByLabel("跳转到页");
+  await jump.fill("2");
+  await jump.press("Enter");
+  await p.getByLabel("放大", { exact: true }).click();
+  assert(
+    await p.locator(".paper").evaluate((el) => el.scrollWidth > el.clientWidth),
+  );
+  await click("125%");
+  await click("上一页");
+  assert.equal(await jump.inputValue(), "1");
   await p.locator("button.finding").first().click();
+  const search = p.getByLabel("搜索审计发现");
+  await search.fill("no-such-finding");
+  await click("清空筛选");
+  await p.getByLabel("筛选审计发现").selectOption({ index: 1 });
+  await p.getByLabel("筛选审计发现").selectOption({ index: 0 });
+  await p
+    .locator("article")
+    .getByRole("button", { name: /台账 ·/ })
+    .first()
+    .click();
+  await p.locator(".ledger tbody tr").first().waitFor();
+  await p.setViewportSize({ width: 1920, height: 1080 });
   const article = p
     .locator("article")
     .filter({ hasText: "风险机理与应对" })
@@ -49,6 +95,8 @@ try {
   );
   await dialog.getByRole("button", { name: /显示全部/ }).click();
   assert((await dialog.locator("article").count()) > 1);
+  await p.getByLabel("搜索风险知识库").fill("CA-01");
+  assert.equal(await dialog.locator("article").count(), 1);
   await p.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert(await riskButton.evaluate((el) => el === document.activeElement));

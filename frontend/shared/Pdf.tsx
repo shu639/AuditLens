@@ -1,73 +1,183 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-export function Pdf({ data, index }: { data: any; index: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [page, setPage] = useState(1),
-    [pages, count] = useState(0),
-    [error, err] = useState(false);
+import type {
+  PDFDocumentProxy,
+  PDFDocumentLoadingTask,
+  RenderTask,
+} from "pdfjs-dist";
+import { Minus, Plus } from "lucide-react";
+
+export function Pdf({
+  data,
+  index,
+  jump,
+}: {
+  data: any;
+  index: number;
+  jump: number;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [doc, loaded] = useState<PDFDocumentProxy>();
+  const [error, fail] = useState(false);
+  const [page, go] = useState(1);
+  const [zoom, setZoom] = useState(100);
+  const [target, setTarget] = useState("");
   const c = data.chunks[index];
-  useEffect(() => setPage(c?.page || 1), [index, c]);
+  const url =
+    (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") + data.id;
+  const pages = doc?.numPages || 0;
   useEffect(() => {
     let stop = false,
-      task: any;
-    async function paint() {
+      task: PDFDocumentLoadingTask | undefined;
+    async function load() {
       const pdf = await import("pdfjs-dist");
       if (stop) return;
       pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       task = pdf.getDocument({
-        url:
-          (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") + data.id,
+        url,
         cMapUrl: "/cmaps/",
         cMapPacked: true,
         isEvalSupported: false,
       });
-      const doc = await task.promise;
-      if (stop) return;
-      count(doc.numPages);
-      const p = await doc.getPage(page);
-      if (stop) return;
-      const vp = p.getViewport({ scale: 1.8 }),
-        canvas = ref.current!;
-      canvas.width = vp.width;
-      canvas.height = vp.height;
-      const ctx = canvas.getContext("2d")!;
-      await p.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
-      if (!stop && c?.page === page) {
-        const [x, y, r, b] = c.box;
-        ctx.fillStyle = "#ffbf2255";
-        ctx.fillRect(x * 1.8, y * 1.8, (r - x) * 1.8, (b - y) * 1.8);
-        canvas.parentElement!.scrollTop = Math.max(
-          0,
-          (y * canvas.clientWidth) / (vp.width / 1.8) - 110,
-        );
-      }
+      const document = await task.promise;
+      if (!stop) loaded(document);
     }
-    paint().catch(() => {
-      if (!stop) err(true);
+    load().catch(() => {
+      if (!stop) fail(true);
     });
     return () => {
       stop = true;
       task?.destroy();
     };
-  }, [page, c, data.id]);
+  }, [url]);
+
+  useEffect(() => {
+    go(c?.page || 1);
+  }, [c, index, jump]);
+  useEffect(() => {
+    setTarget(String(page));
+  }, [page]);
+  useEffect(() => {
+    if (!doc) return;
+    let stop = false,
+      task: RenderTask | undefined;
+    async function paint(document: PDFDocumentProxy) {
+      fail(false);
+      const pdfPage = await document.getPage(page);
+      if (stop) return;
+      const el = canvas.current!;
+      const area = el.parentElement!;
+      const base = pdfPage.getViewport({ scale: 1 });
+      const scale = Math.min(3, Math.sqrt(12e6 / (base.width * base.height)));
+      const viewport = pdfPage.getViewport({ scale });
+      el.width = viewport.width;
+      el.height = viewport.height;
+      const ctx = el.getContext("2d")!;
+      task = pdfPage.render({ canvas: el, canvasContext: ctx, viewport });
+      await task.promise;
+      if (stop) return;
+      area.scrollTo(0, 0);
+      if (c?.page === page && c.box) {
+        const [x, y, r, b] = c.box;
+        ctx.fillStyle = "#ffbf2255";
+        ctx.fillRect(x * scale, y * scale, (r - x) * scale, (b - y) * scale);
+        const ratio = el.clientWidth / base.width;
+        area.scrollTo(Math.max(0, x * ratio - 36), Math.max(0, y * ratio - 70));
+      }
+    }
+    paint(doc).catch(() => {
+      if (!stop) fail(true);
+    });
+    return () => {
+      stop = true;
+      task?.cancel();
+    };
+  }, [doc, page, c, jump]);
+
+  function navigate() {
+    const n = Number(target);
+    const next = Number.isInteger(n) && n > 0 && n <= pages ? n : page;
+    go(next);
+    setTarget(String(next));
+  }
+  function zoomTo(n: number) {
+    const el = canvas.current!;
+    const area = el.parentElement!;
+    const x = (area.scrollLeft + area.clientWidth / 2) / el.clientWidth;
+    const y = (area.scrollTop + area.clientHeight / 2) / el.clientWidth;
+    setZoom(n);
+    requestAnimationFrame(() => {
+      area.scrollTo(
+        x * el.clientWidth - area.clientWidth / 2,
+        y * el.clientWidth - area.clientHeight / 2,
+      );
+    });
+  }
   return (
     <>
       <div className="pager">
-        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+        <button disabled={page <= 1} onClick={() => go(page - 1)}>
           上一页
         </button>
-        {page} / {pages || "…"}
-        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>
+        <input
+          aria-label="跳转到页"
+          inputMode="numeric"
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          onBlur={navigate}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+        />
+        <span>/ {pages || "…"}</span>
+        <button disabled={page >= pages} onClick={() => go(page + 1)}>
           下一页
+        </button>
+        <button
+          aria-label="缩小"
+          disabled={!pages || zoom <= 75}
+          onClick={() => zoomTo(zoom - 25)}
+        >
+          <Minus size={14} />
+        </button>
+        <button
+          onClick={() => zoomTo(100)}
+          title="恢复适合宽度"
+          disabled={!pages}
+        >
+          {zoom}%
+        </button>
+        <button
+          aria-label="放大"
+          disabled={!pages || zoom >= 250}
+          onClick={() => zoomTo(zoom + 25)}
+        >
+          <Plus size={14} />
         </button>
       </div>
       <div className="paper">
-        {error && "预览失败，请重新打开案例"}
-        <canvas ref={ref} />
+        {error ? (
+          <p role="alert">预览失败，请下载原件查看。</p>
+        ) : (
+          !pages && <small>正在加载原文…</small>
+        )}
+        <canvas
+          ref={canvas}
+          hidden={error || !pages}
+          style={{ width: zoom + "%" }}
+        />
       </div>
       {c && (
         <p className="quote">
-          第 {c.page} 页 · {c.text}
+          {c.page !== page ? (
+            <button onClick={() => go(c.page)}>
+              返回证据 · 第 {c.page} 页
+            </button>
+          ) : (
+            "第 " + c.page + " 页 · "
+          )}
+          {c.text}
         </p>
       )}
     </>

@@ -72,6 +72,14 @@ try {
   await p.waitForTimeout(1800);
   await p.screenshot({ path: "work.png" });
   await p.locator("button.finding").first().click();
+  await p
+    .getByRole("button", { name: /关联流水/ })
+    .first()
+    .click();
+  await p.getByLabel("筛选付款流水").fill("no-such-transaction");
+  assert.equal(await p.locator(".evidence tbody tr").count(), 0);
+  await click("显示全部");
+  await p.locator(".evidence tbody tr").first().waitFor();
   await click("查看合同依据");
   await p.getByPlaceholder("填写复核意见，随底稿导出").first().fill("复核样本");
   await visitKnowledge(false);

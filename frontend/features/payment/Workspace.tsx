@@ -12,6 +12,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { StartPage } from "../../shared/StartPage";
+import { Split, Findings, Modal } from "../../shared/Desk";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
@@ -47,6 +48,12 @@ function Field({ name, value, set, type = "text" }: any) {
 }
 
 export default function Home() {
+  const [search, lookup] = useState("");
+  function I(n: number) {
+    lookup("");
+    setIndex(n);
+    signal((x) => x + 1);
+  }
   const [page, go] = useState("home"),
     [data, set] = useState<any>(),
     [plan, update] = useState<any>(),
@@ -57,7 +64,8 @@ export default function Home() {
     [busy, wait] = useState(""),
     [error, fail] = useState("");
   const [tab, T] = useState(0),
-    [index, I] = useState(-1),
+    [index, setIndex] = useState(-1),
+    [jump, signal] = useState(0),
     [rows, R] = useState<number[]>([]),
     [left, L] = useState(0),
     [parts, P] = useState<any[]>([]),
@@ -182,7 +190,14 @@ export default function Home() {
   const base = page === "home",
     edit = page === "edit";
   const listing =
-    result?.rows.filter((x: any) => !rows.length || rows.includes(x.row)) || [];
+    result?.rows.filter(
+      (x: any) =>
+        (!rows.length || rows.includes(x.row)) &&
+        [x.id, x.name, x.day, x.memo, x.net, x.row]
+          .join(" ")
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()),
+    ) || [];
   return (
     <>
       <WorkspaceNav
@@ -260,7 +275,7 @@ export default function Home() {
               />
             </div>
           )}
-          <div className="split">
+          <Split>
             <section className="card pane evidence">
               <div className="tabs">
                 <button
@@ -280,16 +295,35 @@ export default function Home() {
                 <a href={"/api/pdf?id=" + data.id}>下载合同</a>
               </div>
               {!left || edit ? (
-                <Pdf data={data} index={index} />
+                <Pdf data={data} index={index} jump={jump} key={data.id} />
               ) : (
                 <>
                   <div className="between pad">
                     <small>
                       {data.sheet} · {listing.length} 条
                     </small>
-                    <button onClick={() => R([])}>显示全部</button>
+                    <button
+                      onClick={() => {
+                        R([]);
+                        lookup("");
+                      }}
+                    >
+                      显示全部
+                    </button>
                   </div>
-                  <div className="scroll">
+                  <div className="row-search">
+                    <input
+                      type="search"
+                      aria-label="筛选付款流水"
+                      placeholder="搜索流水号、收款方、日期或金额"
+                      value={search}
+                      onChange={(e) => {
+                        lookup(e.target.value);
+                        more(40);
+                      }}
+                    />
+                  </div>
+                  <div className="scroll" key={search}>
                     <table>
                       <thead>
                         <tr>
@@ -492,7 +526,7 @@ export default function Home() {
                     </label>
                   </div>
                 ))}
-                <div className="between">
+                <div className="between editor-actions">
                   <button
                     onClick={() =>
                       patch("stages", [
@@ -535,7 +569,7 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
-                <div className="pad">
+                <div className="pad" key={tab}>
                   {tab === 0 && (
                     <>
                       <div className="between">
@@ -595,69 +629,77 @@ export default function Home() {
                       核查通过 · 提供的记录中未发现上述六类异常。
                     </p>
                   )}
-                  {result.items.map((x: any, i: number) =>
-                    tab === 0 ? (
-                      <button
-                        className="finding"
-                        key={i}
-                        onClick={() => {
-                          T(1);
-                          focus(x);
-                          setTimeout(
-                            () =>
-                              document
-                                .getElementById(x.id)
-                                ?.scrollIntoView({ block: "center" }),
-                            50,
-                          );
-                        }}
-                      >
-                        <em className={x.status === "发现异常" ? "red" : ""}>
-                          {x.status}
-                        </em>
-                        {x.title}
-                        <ChevronRight size={15} />
-                      </button>
-                    ) : tab === 2 ? (
-                      <article key={i}>
-                        <small>
-                          PBC-{i + 1} · {x.id} · 优先级
-                          {x.status === "发现异常" ? "高" : "中"}
-                        </small>
-                        <h4>{x.title}</h4>
-                        {x.need}
-                      </article>
-                    ) : (
-                      <article id={x.id} key={i}>
-                        <em className={x.status === "发现异常" ? "red" : ""}>
-                          {x.status}
-                        </em>
-                        <h4>
-                          {x.id}　{x.title}
-                        </h4>
-                        <p>{x.fact}</p>
-                        <div className="actions">
-                          <button onClick={() => focus(x)}>查看合同依据</button>
-                          <button
-                            onClick={() => {
-                              focus(x);
-                              L(1);
-                            }}
-                          >
-                            关联流水 · {x.rows.length} 笔
-                          </button>
-                        </div>
-                        <p>潜在影响　{x.impact}</p>
-                        <p>追加程序　{x.need}</p>
-                        <input
-                          placeholder="填写复核意见，随底稿导出"
-                          value={review[x.id] || ""}
-                          onChange={(e) =>
-                            comment({ ...review, [x.id]: e.target.value })
-                          }
-                        />
-                      </article>
-                    ),
+                  {tab === 1 ? (
+                    <Findings items={result.items} category={(x) => x.status}>
+                      {(x) => (
+                        <article id={x.id} key={x.id}>
+                          <em className={x.status === "发现异常" ? "red" : ""}>
+                            {x.status}
+                          </em>
+                          <h4>
+                            {x.id}　{x.title}
+                          </h4>
+                          <p>{x.fact}</p>
+                          <div className="actions">
+                            <button onClick={() => focus(x)}>
+                              查看合同依据
+                            </button>
+                            <button
+                              onClick={() => {
+                                focus(x);
+                                L(1);
+                              }}
+                            >
+                              关联流水 · {x.rows.length} 笔
+                            </button>
+                          </div>
+                          <p>潜在影响　{x.impact}</p>
+                          <p>追加程序　{x.need}</p>
+                          <input
+                            placeholder="填写复核意见，随底稿导出"
+                            value={review[x.id] || ""}
+                            onChange={(e) =>
+                              comment({ ...review, [x.id]: e.target.value })
+                            }
+                          />
+                        </article>
+                      )}
+                    </Findings>
+                  ) : (
+                    result.items.map((x: any, i: number) =>
+                      tab === 0 ? (
+                        <button
+                          className="finding"
+                          key={i}
+                          onClick={() => {
+                            T(1);
+                            focus(x);
+                            setTimeout(
+                              () =>
+                                document
+                                  .getElementById(x.id)
+                                  ?.scrollIntoView({ block: "center" }),
+                              50,
+                            );
+                          }}
+                        >
+                          <em className={x.status === "发现异常" ? "red" : ""}>
+                            {x.status}
+                          </em>
+                          {x.title}
+                          <ChevronRight size={15} />
+                        </button>
+                      ) : (
+                        <article key={i}>
+                          <small>
+                            PBC-{i + 1} · {x.id} · 优先级
+                            {x.status === "发现异常" ? "高" : "中"}
+                          </small>
+                          <h4>{x.title}</h4>
+                          {x.need}
+                        </article>
+                      ),
+                    )
                   )}
                   <small className="note">
                     截至 {plan.cutoff} ·
@@ -666,119 +708,110 @@ export default function Home() {
                 </div>
               </section>
             )}
-          </div>
+          </Split>
         </main>
       )}
       {modal === "风险知识库" ? (
         <KnowledgeDialog onDismiss={() => M("")} />
       ) : (
         modal && (
-          <div className="overlay">
-            <section className="card modal">
-              <div className="between">
-                <h2>{modal}</h2>
-                <button onClick={() => M("")}>
-                  <X />
+          <Modal title={modal} dismiss={() => M("")} busy={!!busy}>
+            {modal === "删除资料" ? (
+              <>
+                <p>
+                  本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。
+                </p>
+                <button className="primary" onClick={reset}>
+                  删除并返回首页
                 </button>
-              </div>
-              {modal === "删除资料" ? (
-                <>
-                  <p>
-                    本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。
-                  </p>
-                  <button className="primary" onClick={reset}>
-                    删除并返回首页
+              </>
+            ) : modal === "云端条款提取" ? (
+              <>
+                <p>
+                  仅下列片段及编号发送给模型。请手动检查敏感信息，可删减文字或用
+                  █ 遮挡。提取结果将覆盖阶段草稿。
+                </p>
+                {parts.map((x, i) => (
+                  <textarea
+                    key={i}
+                    value={x.text}
+                    onChange={(e) =>
+                      P(
+                        parts.map((v, j) =>
+                          j === i ? { ...v, text: e.target.value } : v,
+                        ),
+                      )
+                    }
+                  />
+                ))}
+                {data.cloud ? (
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      job("正在提取条款", async () => {
+                        const r = await api("extract", {
+                          confirmed: true,
+                          parts,
+                        });
+                        patch(
+                          "stages",
+                          r.stages.map((s: any) => ({
+                            ...s,
+                            source: "",
+                            earliest: null,
+                            cap:
+                              s.cap || +((plan.total * s.pct) / 100).toFixed(2),
+                          })),
+                        );
+                        M("");
+                      })
+                    }
+                  >
+                    确认并发送
                   </button>
-                </>
-              ) : modal === "云端条款提取" ? (
-                <>
-                  <p>
-                    仅下列片段及编号发送给模型。请手动检查敏感信息，可删减文字或用
-                    █ 遮挡。提取结果将覆盖阶段草稿。
-                  </p>
-                  {parts.map((x, i) => (
-                    <textarea
-                      key={i}
-                      value={x.text}
-                      onChange={(e) =>
-                        P(
-                          parts.map((v, j) =>
-                            j === i ? { ...v, text: e.target.value } : v,
-                          ),
-                        )
-                      }
-                    />
-                  ))}
-                  {data.cloud ? (
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        job("正在提取条款", async () => {
-                          const r = await api("extract", {
-                            confirmed: true,
-                            parts,
-                          });
-                          patch(
-                            "stages",
-                            r.stages.map((s: any) => ({
-                              ...s,
-                              source: "",
-                              earliest: null,
-                              cap:
-                                s.cap ||
-                                +((plan.total * s.pct) / 100).toFixed(2),
-                            })),
-                          );
-                          M("");
-                        })
-                      }
-                    >
-                      确认并发送
-                    </button>
-                  ) : (
-                    <p>本站未启用云端模型，当前使用本地规则与人工核对。</p>
-                  )}
-                </>
-              ) : modal === "使用指南" ? (
-                <>
-                  <h3>01　准备资料</h3>
-                  <p>
-                    上传一份人民币采购合同及其付款明细。首个工作表以第一行为表头，每笔付款占一行。请将公式粘贴为值，退款填负数或标明退款状态。
-                  </p>
-                  <h3>02　确认条款</h3>
-                  <p>
-                    检查合同总额、收款方和字段映射。录入每阶段可支付的最早日期及来源。摘要包含唯一阶段名称时自动分配，否则在流水中手动指定。
-                  </p>
-                  <h3>03　复核与导出</h3>
-                  <p>
-                    查看原始证据，填写复核意见。核查仅覆盖提供的文件，疑似重复记录不会自动扣除。请在两小时内导出，刷新页面将离开工作台。
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3>从条款到核查底稿</h3>
-                  <p>
-                    文本 PDF 分块与坐标定位 → BM25 和向量融合召回 →
-                    可选模型提取与引文检查 → 人工确认 → Decimal 金额核算 → 六表
-                    Excel 导出。
-                  </p>
-                  <h3>合成案例回归测试</h3>
-                  {Object.entries(metrics).map(([k, v]) => (
-                    <div className="between finding" key={k}>
-                      {k
-                        .replace("payment ", "付款条件重排 ")
-                        .replace("hybrid ", "混合检索 ")
-                        .replace("vector ", "向量检索 ")}
-                      <b>{String(v)}</b>
-                    </div>
-                  ))}
-                  <p>
-                    固定随机种子生成的模板样本，含相似干扰条款。付款条件重排优先考虑含金额和触发条件的片段。以上是开发集结果，不能推断真实合同准确率。未计入云端模型表现。
-                  </p>
-                </>
-              )}
-            </section>
-          </div>
+                ) : (
+                  <p>本站未启用云端模型，当前使用本地规则与人工核对。</p>
+                )}
+              </>
+            ) : modal === "使用指南" ? (
+              <>
+                <h3>01　准备资料</h3>
+                <p>
+                  上传一份人民币采购合同及其付款明细。首个工作表以第一行为表头，每笔付款占一行。请将公式粘贴为值，退款填负数或标明退款状态。
+                </p>
+                <h3>02　确认条款</h3>
+                <p>
+                  检查合同总额、收款方和字段映射。录入每阶段可支付的最早日期及来源。摘要包含唯一阶段名称时自动分配，否则在流水中手动指定。
+                </p>
+                <h3>03　复核与导出</h3>
+                <p>
+                  查看原始证据，填写复核意见。核查仅覆盖提供的文件，疑似重复记录不会自动扣除。请在两小时内导出，刷新页面将离开工作台。
+                </p>
+              </>
+            ) : (
+              <>
+                <h3>从条款到核查底稿</h3>
+                <p>
+                  文本 PDF 分块与坐标定位 → BM25 和向量融合召回 →
+                  可选模型提取与引文检查 → 人工确认 → Decimal 金额核算 → 六表
+                  Excel 导出。
+                </p>
+                <h3>合成案例回归测试</h3>
+                {Object.entries(metrics).map(([k, v]) => (
+                  <div className="between finding" key={k}>
+                    {k
+                      .replace("payment ", "付款条件重排 ")
+                      .replace("hybrid ", "混合检索 ")
+                      .replace("vector ", "向量检索 ")}
+                    <b>{String(v)}</b>
+                  </div>
+                ))}
+                <p>
+                  固定随机种子生成的模板样本，含相似干扰条款。付款条件重排优先考虑含金额和触发条件的片段。以上是开发集结果，不能推断真实合同准确率。未计入云端模型表现。
+                </p>
+              </>
+            )}
+          </Modal>
         )
       )}
       {error && (

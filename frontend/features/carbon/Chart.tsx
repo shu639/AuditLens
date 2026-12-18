@@ -9,10 +9,11 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
   useEffect(() => {
     let stop = false,
       chart: any;
-    const size = () => chart?.resize();
+    const observer = new ResizeObserver(() => chart?.resize());
     import("echarts").then((e) => {
       if (stop) return;
       chart = e.init(ref.current!);
+      observer.observe(ref.current!);
       const monthly = n >= 2;
       const cats = monthly ? r.rows.map((x: any) => x.month) : years;
       const abnormal = new Set(
@@ -50,7 +51,7 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
       }
       chart.setOption({
         color: ["#393939", "#808080", "#b8b8b8"],
-        tooltip: { trigger: "axis" },
+        tooltip: { trigger: "axis", confine: true },
         legend: { bottom: 0 },
         grid: { left: 12, right: 16, bottom: 40, top: 15, containLabel: true },
         xAxis: { type: "category", data: cats },
@@ -78,12 +79,11 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
         const v = point(keys[x.seriesIndex], x.dataIndex);
         if (v) focus(monthly ? { rows: [v.row] } : { refs: [v.ref] });
       });
-      window.addEventListener("resize", size);
     });
     return () => {
       stop = true;
       chart?.dispose();
-      window.removeEventListener("resize", size);
+      observer.disconnect();
     };
   }, [n, r, focus]);
   return (
@@ -99,7 +99,7 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
           </button>
         ))}
       </div>
-      <div ref={ref} style={{ height: 227 }} />
+      <div ref={ref} style={{ height: "clamp(165px,25vh,340px)" }} />
       <small>点击图形定位证据 · 橙红色标注异常月份 · 未提供的数值留空</small>
     </>
   );
