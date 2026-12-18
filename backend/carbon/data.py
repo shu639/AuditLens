@@ -101,6 +101,8 @@ def read_report(raw):
                             box=list(box),
                             heading=heading,
                             kind=kind,
+                            height=page.rect.height,
+                            block=block_map.get(tuple(box)) if kind == "文本" else None,
                         )
                     )
 
@@ -110,6 +112,11 @@ def read_report(raw):
                     flags=pdf.TEXTFLAGS_DICT & ~pdf.TEXT_PRESERVE_IMAGES,
                     sort=True,
                 )["blocks"]
+                block_map = {
+                    tuple(l["bbox"]): i
+                    for i, b in enumerate(blocks)
+                    for l in b.get("lines", [])
+                }
                 lines = [
                     ("".join(s["text"] for s in l["spans"]), l["bbox"])
                     for b in blocks
