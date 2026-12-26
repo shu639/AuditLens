@@ -114,3 +114,55 @@
 .carbon .editor {
   min-width: 0;
 }
+
+.statement-filter {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1.4fr 1.2fr 0.9fr 0.9fr 1fr;
+  margin: 8px 0;
+}
+.statement-filter select,
+.statement-filter input[type="search"] {
+  font-size: 13px;
+  padding: 7px 4px;
+}
+.statements > .summary {
+  margin-bottom: 8px;
+}
+.statement-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 36px minmax(0, 1fr) 50px 64px;
+  text-align: left;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.statement-row:hover,
+.statement-row[aria-expanded="true"] {
+  background: #f6f6f6;
+}
+.statement-detail {
+  padding: 14px;
+  border-left: 2px solid #bbb;
+  background: #fafafa;
+  overflow-wrap: anywhere;
+}
+.statement-detail textarea {
+  margin: 10px 0;
+}
+.statement-detail h4 {
+  margin: 16px 0 6px;
+}
+.statement-detail p {
+  margin: 6px 0 10px;
+}
+.statement-row b,
+.statement-row span:last-child {
+  text-align: right;
+}
+.carbon .pane:not(.evidence) .tabs {
+  gap: clamp(8px, 1.2vw, 20px);
+  white-space: nowrap;
+}

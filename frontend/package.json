@@ -7,7 +7,7 @@
     "predev": "node scripts/prepare.mjs",
     "test:carbon": "node tests/carbon.mjs",
     "test:payment": "node tests/payment.mjs",
-    "test:e2e": "npm run test:carbon && npm run test:payment"
+    "test:e2e": "npm run test:carbon && npm run test:payment && node tests/statements.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4",

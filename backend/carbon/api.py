@@ -9,6 +9,15 @@ from backend.carbon.output import package, unpack, excel, report
 from backend.shared.quota import reserve
 from backend.shared.runtime import pdf_lock as lock, read_metrics
 import httpx
+from .statements import (
+    Decision,
+    decision,
+    get_statement,
+    matches,
+    page_data,
+    run_statements,
+)
+from fastapi import Query
 
 router = APIRouter(prefix="/api/carbon")
 
@@ -28,7 +37,11 @@ def digest(v):
 
 
 def public(c):
-    return {k: v for k, v in c.items() if k not in ("pdf", "xlsx", "expires", "mutex")}
+    return {
+        k: v
+        for k, v in c.items()
+        if not k.startswith("_") and k not in ("pdf", "xlsx", "expires", "mutex")
+    }
 
 
 def current(req):
@@ -117,6 +130,7 @@ def build(a, b, name):
         reviews={},
         history=[],
         log=[],
+        _decisions=[],
         cloud=all(os.getenv(k) for k in ("MODEL_URL", "MODEL_NAME", "MODEL_KEY")),
         ai=[],
     )
@@ -133,6 +147,7 @@ def execute(c, p, archive=True):
     if archive and c.get("result"):
         snapshot(c)
     c.update(plan=p, result=result)
+    run_statements(c)
     for x in result["items"]:
         if c["reviews"].get(x["id"], {}).get("status") == "已关闭" and archive:
             c["reviews"][x["id"]]["status"] = "待复核"
@@ -323,7 +338,7 @@ def recheck(
             a = read(report, "pdf", 50) or old["pdf"]
             b = read(ledger, "xlsx", 20) or old["xlsx"]
         c = build(a, b, report.filename if report else old["name"])
-        for k in ("version", "reviews", "history", "log", "demo"):
+        for k in ("version", "reviews", "history", "log", "demo", "_decisions"):
             if k in old:
                 c[k] = copy.deepcopy(old[k])
         c["result"] = old["result"]
@@ -459,3 +474,53 @@ def enrich(req: Request, body: dict):
         raise ValueError("模型未返回可验证引文，已保留本地结果")
     c["ai"] = valid
     return valid
+
+
+def statement_case(req):
+    c = current(req)
+    if req.headers.get("x-case", c["id"]) != c["id"]:
+        raise HTTPException(409, "会话已切换，请刷新")
+    if not c.get("result"):
+        raise ValueError("请先执行核查")
+    return c
+
+
+@router.get("/statements")
+def list_statements(
+    req: Request,
+    page: int = Query(1, ge=1),
+    size: int = Query(15, ge=1, le=100),
+    q: str = "",
+    category: str = "",
+    level: str = "",
+    outcome: str = "",
+    heading: str = "",
+    sort: str = "risk",
+):
+    c = statement_case(req)
+    with c["mutex"]:
+        return page_data(c, page, size, q, category, level, outcome, heading, sort)
+
+
+@router.get("/statements/{id}")
+def statement(req: Request, id: str):
+    c = statement_case(req)
+    with c["mutex"]:
+        s = get_statement(c, id)
+        return dict(
+            s,
+            matches=matches(c, s),
+            history=[
+                x
+                for x in c["_decisions"]
+                if x["version"] == c["version"] and x["id"] == id
+            ],
+        )
+
+
+@router.post("/statements/review")
+def review_statement(req: Request, d: Decision):
+    c = statement_case(req)
+    with c["mutex"]:
+        decision(c, d)
+        return public(c)
