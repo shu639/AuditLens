@@ -1,0 +1,30 @@
+name: Issue linkage
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  issues: read
+  contents: read
+jobs:
+  issue-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify branch and open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, re, urllib.request
+          with open(os.environ["GITHUB_EVENT_PATH"]) as stream:
+              pr = json.load(stream)["pull_request"]
+          match = re.fullmatch(r"codex/([1-9]\d*)-[a-z0-9][a-z0-9-]*", pr["head"]["ref"])
+          if not match or not re.search(r"(?im)^Closes #"+match[1]+r"[ \t]*\r?$",pr["body"] or ""):
+              raise SystemExit("请使用 codex/编号-短名 分支，并在 PR 正文单独一行写 Closes #编号")
+          url = os.environ["GITHUB_API_URL"] + "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/issues/" + match[1]
+          request = urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]})
+          with urllib.request.urlopen(request,timeout=15) as response:
+              issue = json.load(response)
+          if "pull_request" in issue or issue["state"] != "open":
+              raise SystemExit("请关联当前仓库的开放 Issue")
+          PY

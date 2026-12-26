@@ -2,6 +2,10 @@
 
 面向电脑端的碳排放披露与合同付款核查工具。支持原文定位、数据复算、风险复核和工作底稿导出。
 
+## 团队协作
+
+请先阅读 [协作规范](AGENTS.md)。问题和设计需求统一登记到 [GitHub Issues](https://github.com/shu639/AuditLens/issues)，从最新 main 建立对应分支，完成验证后通过 PR 合并。
+
 ## 本地启动
 
 ### Windows 一键开发
