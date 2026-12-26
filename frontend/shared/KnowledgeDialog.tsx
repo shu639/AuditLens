@@ -34,10 +34,12 @@ function RiskArticle({ a }: { a: RiskEntry }) {
 }
 
 export function KnowledgeDialog({
+  children,
   library,
   program = 0,
   onDismiss,
 }: {
+  children?: React.ReactNode;
   library?: RiskEntry[];
   program?: number;
   onDismiss: () => void;
@@ -114,6 +116,7 @@ export function KnowledgeDialog({
       >
         查看生态环境部原始通报 ↗
       </a>
+      {children}
       <div className="filters">
         <input
           type="search"

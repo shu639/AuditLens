@@ -509,6 +509,41 @@ def audit(case, plan):
             [el[1]],
             [r["row"] for r in calc],
         )
+    breakdown = []
+    if (
+        len(calc) == 12
+        and len({r["month"] for r in calc}) == 12
+        and pw
+        and f
+        and el
+        and f[0]
+        and m.get("source")
+        and m.get("factorYear") == y
+    ):
+        quantity = sum(dec(r["power"]) for r in calc)
+        breakdown = [
+            dict(
+                label="报告复算与披露差",
+                value=str(pw[0] * f[0] / 1000 - el[0]),
+                refs=[pw[1], f[1], el[1]],
+                rows=[],
+            ),
+            dict(
+                label="电量差 × 报告因子",
+                value=str((quantity - pw[0]) * f[0] / 1000),
+                refs=[pw[1], f[1]],
+                rows=[r["row"] for r in calc],
+            ),
+            dict(
+                label="各月电量 × 因子差合计",
+                value=str(
+                    sum(dec(r["power"]) * (dec(r["factor"]) - f[0]) for r in calc)
+                    / 1000
+                ),
+                refs=[f[1]],
+                rows=[r["row"] for r in calc],
+            ),
+        ]
     if len(months) == 12:
         for key, u, tag in [
             ("power", "kWh", "P"),
@@ -592,6 +627,7 @@ def audit(case, plan):
         items=items,
         rows=rows,
         comparisons=comparisons,
+        breakdown=breakdown,
         comparable=bool(agreed),
         total=str(total[0]) if total else None,
     )

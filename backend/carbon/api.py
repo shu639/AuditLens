@@ -9,6 +9,7 @@ from backend.carbon.output import package, unpack, excel, report
 from backend.shared.quota import reserve
 from backend.shared.runtime import pdf_lock as lock, read_metrics
 import httpx
+from .greenwashing import DEFAULTS, configure, version
 from .statements import (
     Decision,
     decision,
@@ -185,6 +186,7 @@ def file(data, suffix):
         data,
         media_type={
             "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "zip": "application/zip",
             "pdf": "application/pdf",
         }[suffix],
@@ -338,7 +340,16 @@ def recheck(
             a = read(report, "pdf", 50) or old["pdf"]
             b = read(ledger, "xlsx", 20) or old["xlsx"]
         c = build(a, b, report.filename if report else old["name"])
-        for k in ("version", "reviews", "history", "log", "demo", "_decisions"):
+        for k in (
+            "version",
+            "reviews",
+            "history",
+            "log",
+            "demo",
+            "_decisions",
+            "_rules",
+            "_versions",
+        ):
             if k in old:
                 c[k] = copy.deepcopy(old[k])
         c["result"] = old["result"]
@@ -373,6 +384,8 @@ def export(req: Request, body: dict):
             )
         if kind == "xlsx":
             return file(excel(c), "xlsx")
+        if kind == "docx":
+            return file(report(c, word=True), "docx")
         if kind == "pdf":
             with lock:
                 return file(report(c), "pdf")
@@ -395,6 +408,11 @@ def restore(
         for k in ("version", "reviews", "history", "log"):
             c[k] = o[k]
         p = Plan.model_validate(o["plan"]).model_dump()
+        c["_rules"] = configure(o.get("rules", DEFAULTS))
+        c["_versions"] = {version(r): r for r in map(configure, o.get("versions", []))}
+        c["_decisions"] = o.get("decisions", [])
+        for entry in c["_decisions"]:
+            Decision.model_validate(entry)
         if o["hashes"] != c["hashes"]:
             if not newVersion:
                 raise HTTPException(
@@ -414,6 +432,13 @@ def restore(
             c["version"] += 1
         else:
             execute(c, p, False)
+            latest = {
+                d["id"]: d
+                for d in c["_decisions"]
+                if d["version"] == c["version"] and d["ruleVersion"] == c["ruleVersion"]
+            }
+            for entry in latest.values():
+                decision(c, Decision.model_validate(entry), restore=True)
     except HTTPException:
         raise
     except Exception:
@@ -483,6 +508,45 @@ def statement_case(req):
     if not c.get("result"):
         raise ValueError("请先执行核查")
     return c
+
+
+@router.get("/rules")
+def rules(req: Request):
+    c = statement_case(req)
+    with c["mutex"]:
+        return dict(
+            rules=c.get("_rules", DEFAULTS),
+            defaults=DEFAULTS,
+            ruleVersion=c["ruleVersion"],
+            version=c["version"],
+        )
+
+
+@router.post("/rules")
+def update_rules(req: Request, body: dict):
+    c = statement_case(req)
+    with c["mutex"]:
+        if (body.get("version"), body.get("ruleVersion")) != (
+            c["version"],
+            c["ruleVersion"],
+        ):
+            raise HTTPException(409, "版本已变更，请刷新")
+        new = configure(body.get("rules"))
+        if version(new) == c["ruleVersion"]:
+            return public(c)
+        staged = dict(
+            c,
+            _rules=new,
+            history=list(c["history"]),
+            reviews=copy.deepcopy(c["reviews"]),
+        )
+        staged["_versions"] = {
+            **c.get("_versions", {}),
+            c["ruleVersion"]: c.get("_rules", DEFAULTS),
+        }
+        execute(staged, c["plan"])
+        c.update(staged)
+        return public(c)
 
 
 @router.get("/statements")

@@ -1,7 +1,7 @@
-import { base } from "./setup.mjs";
+import { base, browserOptions } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch(browserOptions);
 try {
   const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   p.setDefaultTimeout(22000);
@@ -105,6 +105,8 @@ try {
   await dl("导出底稿", "carbon-example.xlsx");
   await p.locator(".steps button").nth(2).click();
   await dl("导出 PDF 报告", "carbon-example.pdf");
+  await dl("导出 Word 报告", "carbon-example.docx");
+  await dl("下载十二表底稿", "carbon-example.xlsx");
   await click("下载复核包");
   await dl("原报告", "carbon-report.pdf");
   await dl("原台账", "carbon-ledger.xlsx");

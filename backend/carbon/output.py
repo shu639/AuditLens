@@ -1,4 +1,5 @@
 import io, json, pyzipper, xlsxwriter, textwrap
+from .greenwashing import DEFAULTS
 from backend.carbon.data import pdf, fmt, labels, D
 
 
@@ -8,7 +9,12 @@ def package(c, password):
     payload = {
         k: c[k] for k in ("hashes", "plan", "history", "version", "reviews", "log")
     }
-    payload["format"] = 2
+    payload["format"] = 3
+    payload.update(
+        rules=c.get("_rules", DEFAULTS),
+        versions=list(c.get("_versions", {}).values()),
+        decisions=c.get("_decisions", []),
+    )
     payload.update(
         items=c["result"]["items"],
         comparisons=c["result"]["comparisons"],
@@ -37,7 +43,7 @@ def unpack(raw, password):
                 raise ValueError
             z.setpassword(password.encode())
             data = json.loads(z.read("case.json"))
-            if data["format"] != 2:
+            if data["format"] not in (2, 3):
                 raise ValueError
             return data
     except Exception:
@@ -47,7 +53,7 @@ def unpack(raw, password):
 def refs(x, c):
     return "、".join(
         [f"P{c['chunks'][i]['page']} / E{i + 1}" for i in x["refs"]]
-        + [f"行{i}" for i in x["rows"]]
+        + [f"行{i}" for i in x.get("rows", [])]
     )
 
 
@@ -238,6 +244,22 @@ def excel(c):
                 refs(x, c),
             ]
         )
+    for part in r.get("breakdown", []):
+        records.append(
+            [
+                "差异分解 · " + part["label"],
+                "tCO2e",
+                "",
+                "",
+                "",
+                "",
+                "",
+                D(part["value"]),
+                "",
+                "",
+                refs(part, c),
+            ]
+        )
     sheet(
         "05 排放复算",
         [
@@ -330,6 +352,8 @@ def excel(c):
         set(
             [x["ref"] for x in r["metrics"]]
             + c["claims"]
+            + [i for s in c.get("_statements", {}).values() for i in s["refs"]]
+            + [i for part in r.get("breakdown", []) for i in part["refs"]]
             + [i for x in r["items"] for i in x["refs"]]
         )
     )
@@ -346,12 +370,69 @@ def excel(c):
             for x in r["rows"]
         ],
     )
+    sheet(
+        "10 声明核验",
+        ["编号", "章节", "页", "原文", "结论", "评分", "规则版本", "证据"],
+        [
+            [
+                s["id"],
+                s["heading"],
+                s["page"],
+                s["raw"],
+                s["outcome"],
+                s["score"],
+                s["ruleVersion"],
+                refs(s, c),
+            ]
+            for s in c.get("_statements", {}).values()
+        ],
+    )
+    sheet(
+        "11 判断记录",
+        ["版本", "规则版本", "编号", "原文", "判断", "意见", "发现", "时间戳"],
+        [
+            [
+                d[k]
+                for k in (
+                    "version",
+                    "ruleVersion",
+                    "id",
+                    "text",
+                    "decision",
+                    "opinion",
+                    "finding",
+                    "at",
+                )
+            ]
+            for d in c.get("_decisions", [])
+        ],
+    )
+    versions = {
+        **c.get("_versions", {}),
+        c.get("ruleVersion", ""): c.get("_rules", DEFAULTS),
+    }
+    sheet(
+        "12 识别规则",
+        ["版本", "编号", "名称", "权重", "词项"],
+        [
+            [v, r["code"], r["name"], r["weight"], "、".join(r["terms"])]
+            for v, rules in versions.items()
+            for r in rules
+        ],
+    )
     w.close()
     return out.getvalue()
 
 
-def report(c):
-    doc = pdf.open()
+def report(c, word=False):
+    if word:
+        from docx import Document
+
+        document = Document()
+        document.add_heading("审迹 / 碳排放报告风险核查报告", 0)
+        document.add_paragraph(f"辅助核查成果，不构成正式鉴证意见 / V{c['version']}")
+    else:
+        doc = pdf.open()
     r = c["result"]
     m = c["plan"]["meta"]
 
@@ -377,12 +458,19 @@ def report(c):
 
     page = None
     y = 0
-    new()
+    if not word:
+        new()
 
     def line(t, bold=False):
         nonlocal y
         import re
 
+        if word:
+            if bold:
+                document.add_heading(t, 1)
+            else:
+                document.add_paragraph(t)
+            return
         size = 14 if bold else 11
         for part in textwrap.wrap(str(t), 35 if bold else 46, break_on_hyphens=False):
             if y > 763:
@@ -413,6 +501,9 @@ def report(c):
             or "文本解析未报告缺页，图像与漏识别内容仍需人工核对。"
         )
     )
+    line(f"声明核验 {c.get('statementCount', 0)} 条 · 规则 {c.get('ruleVersion', '')}")
+    for part in r.get("breakdown", []):
+        line(part["label"] + "  " + fmt(D(part["value"])) + " tCO2e  " + refs(part, c))
     for x in r["comparisons"]:
         line(
             f"{x['label']}  复算 {fmt(D(x['calc']))}  披露 {fmt(D(x['reported']))}  差异 {fmt(D(x['difference']))} {x['unit']}"
@@ -441,6 +532,10 @@ def report(c):
                 + "  "
                 + c["reviews"].get(x["id"], {}).get("status", "待复核")
             )
+    if word:
+        out = io.BytesIO()
+        document.save(out)
+        return out.getvalue()
     data = doc.tobytes(deflate=True)
     doc.close()
     return data
