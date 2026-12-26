@@ -54,6 +54,8 @@
 
 ## 进一步阅读
 
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [108 个项目索引](docs/research/audit-projects.md)
+
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 
 仅使用有权处理的资料。风险线索需人工复核，合成数据测试成绩不能代表真实企业报告的准确率。
