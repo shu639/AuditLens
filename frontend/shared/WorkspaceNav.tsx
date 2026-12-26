@@ -1,9 +1,10 @@
 import { Trash2 } from "lucide-react";
 
-type Workspace = "carbon" | "payment";
+type Workspace = "carbon" | "payment" | "journal";
 const sections = [
   { workspace: "carbon", label: "碳排放审计", href: "/" },
   { workspace: "payment", label: "合同付款核查", href: "/?payment=1" },
+  { workspace: "journal", label: "总账凭证核查", href: "/?journal=1" },
 ] as const;
 
 export function WorkspaceNav({

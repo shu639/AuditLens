@@ -18,6 +18,7 @@ try {
     assert.deepEqual(await items.allTextContents(), [
       "碳排放审计",
       "合同付款核查",
+      "总账凭证核查",
       "风险知识库",
       "技术评测",
     ]);

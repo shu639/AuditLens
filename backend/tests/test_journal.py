@@ -189,7 +189,15 @@ def test_export_recomputes_and_checks_revision_and_review_ids():
     assert wb.sheetnames == ["核查概览", "凭证清单", "原表分录", "规则与覆盖"]
     overview, entries, lines, rules = wb.worksheets
     assert overview["B4"].value == obj["digest"] and overview["C6"].value == 9
-    assert entries["F2"].data_type == "f" and "J2:J4" in entries["F2"].value
+    assert entries["F2"].data_type == "f"
+    assert (
+        entries["F2"].value
+        == "=ROUND(SUMIF('原表分录'!$A$2:$A$9,$A2,'原表分录'!$J$2:$J$9),2)"
+    )
+    assert (
+        entries["G3"].value
+        == "=ROUND(SUMIF('原表分录'!$A$2:$A$9,$A3,'原表分录'!$K$2:$K$9),2)"
+    )
     assert entries["N2"].data_type == "s" and entries["N2"].value == note["note"]
     assert entries["M2"].value == "需补证" and entries["M3"].value == "待复核"
     assert lines["B5"].value == 5 and lines["N5"].value == "同人"

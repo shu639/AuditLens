@@ -1,0 +1,188 @@
+.journal .upload {
+  gap: 17px;
+}
+.journal .upload > .slot .drop {
+  min-height: clamp(166px, 22vh, 276px);
+}
+.journal .jr-note {
+  display: block;
+  margin: 14px 0;
+}
+.journal .jr-digest {
+  font: 13px/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+.journal .heading > .actions {
+  flex: none;
+}
+.journal .stats b {
+  font-size: clamp(17px, 1.28vw, 25px);
+}
+.journal .jr-title {
+  padding: 12px var(--pad);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.jr-title > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jr-title h2 {
+  font-size: 17px;
+}
+.jr-title button {
+  flex: none;
+  font-size: 13px;
+}
+.jr-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--pad);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.jr-tools label {
+  position: relative;
+  flex: 1;
+  min-width: 140px;
+}
+.jr-tools svg {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  color: var(--muted);
+}
+.jr-tools select,
+.jr-peers select {
+  font-size: 13px;
+  width: auto;
+  margin: 0;
+}
+.jr-tools input[type="search"] {
+  margin: 0;
+  padding-left: 30px;
+}
+.jr-list > .scroll {
+  min-height: 0;
+  flex: 1;
+}
+.jr-row {
+  text-align: left;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  border-block-end: 1px solid var(--line);
+  border-inline-start: 3px solid transparent;
+  padding: 13px var(--pad);
+  font-weight: 400;
+}
+.jr-row:hover {
+  background: #fafafa;
+}
+.jr-row[aria-pressed="true"] {
+  border-inline-start-color: var(--ink);
+  background: #f2f3f5;
+}
+.jr-row .between,
+.jr-row small,
+.jr-sub small {
+  overflow-wrap: anywhere;
+}
+.jr-row > small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.jr-row .between:last-child {
+  font-size: 13px;
+}
+.jr-row .between small {
+  flex: none;
+}
+.jr-pages,
+.jr-peers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+}
+.jr-pages {
+  padding: 8px;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+}
+.jr-sub h3 {
+  margin: 0;
+  flex: none;
+}
+.jr-evidence .quote {
+  white-space: pre-wrap;
+}
+.jr-evidence .pad {
+  overflow-wrap: anywhere;
+}
+.jr-table {
+  margin-top: 10px;
+  overflow: auto;
+  max-height: 37vh;
+}
+.jr-table table {
+  width: 100%;
+  table-layout: auto;
+}
+.jr-table :is(th, td) {
+  padding: 8px 7px;
+  white-space: nowrap;
+}
+.jr-table :is(th, td):nth-child(2) {
+  text-align: left;
+}
+.jr-table tbody :is(td:nth-child(2), td:last-child) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 90px;
+}
+.jr-table tbody td:nth-child(2) {
+  min-width: 108px;
+}
+.jr-table tfoot td {
+  font-weight: 600;
+  background: #fafafa;
+  text-align: right !important;
+}
+.jr-table tfoot td:first-child {
+  text-align: left !important;
+}
+.jr-evidence article {
+  padding: 10px 0;
+}
+.jr-evidence article small {
+  display: block;
+  margin-top: 5px;
+}
+.jr-evidence h3 + article {
+  padding-top: 0;
+}
+.journal .toast {
+  max-width: 75vw;
+}
+
+.journal .submit .primary {
+  color: #fff;
+  text-decoration: none;
+}
+.journal .submit .primary:disabled {
+  background: #e6e7ea;
+  color: #666b74;
+  opacity: 1;
+}
+.journal .jr-results .stats {
+  grid-template-columns: 0.85fr 1.25fr 1.25fr 0.85fr 1fr;
+}
+.journal .jr-results .stats > div {
+  min-width: 0;
+}

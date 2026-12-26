@@ -234,12 +234,12 @@ def workbook(result, reviews):
         [12, 13, 18, 16, 12, 16, 18, 26, 48, 21, 21, 18, 18, 18],
         header,
     )
+    last_row = totals["rows"] + 1
     line_no = 0
     for i, v in enumerate(result["entries"], 1):
         register.write_row(
             i, 0, [v["id"], v["book"], v["date"], v["kind"], v["number"]]
         )
-        first = line_no + 2
         for x in v["lines"]:
             line_no += 1
             evidence.write_row(
@@ -271,7 +271,9 @@ def workbook(result, reviews):
             register.write_formula(
                 i,
                 j,
-                f"=ROUND(SUM('原表分录'!{letter}{first}:{letter}{line_no + 1}),2)",
+                # Use the stable voucher ID even if the evidence sheet is sorted.
+                f"=ROUND(SUMIF('原表分录'!$A$2:$A${last_row},$A{i + 1},"
+                f"'原表分录'!${letter}$2:${letter}${last_row}),2)",
                 money,
                 v[key] / 100,
             )
