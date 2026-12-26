@@ -4,17 +4,19 @@ import { ChevronRight, Download, X } from "lucide-react";
 
 type Picker = (file?: File) => void;
 
-function Drop({
+export function Drop({
   title,
   pdf = false,
   carbon,
   file,
+  onInvalid,
   change,
 }: {
   title: string;
   pdf?: boolean;
   carbon: boolean;
   file?: File;
+  onInvalid?: () => void;
   change: Picker;
 }) {
   const [error, setError] = useState("");
@@ -36,6 +38,7 @@ function Drop({
       next.size > max * 1024 * 1024 ||
       !next.size
     ) {
+      onInvalid?.();
       setError(
         "请选择 1 个 " + max + " MB 以内的 " + ext.toUpperCase() + " 文件",
       );

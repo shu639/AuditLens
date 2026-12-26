@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from .carbon import api as carbon
 from .payment import api as payment
+from .journal import api as journal
 from .shared.runtime import FRONTEND
 
 limits = defaultdict(int)
@@ -36,6 +37,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(carbon.router)
 app.include_router(payment.router)
+app.include_router(journal.router)
 
 
 @app.middleware("http")
@@ -52,6 +54,8 @@ async def protect(req, call_next):
             in ("/api/carbon/upload", "/api/carbon/restore", "/api/carbon/recheck")
             else 2 * payment.SIZE + 4096
             if req.url.path == "/api/upload"
+            else journal.POST_LIMIT
+            if req.url.path in ("/api/journal/check", "/api/journal/export")
             else 2 * 1024 * 1024
         ):
             return JSONResponse({"detail": "请求过大或缺少长度"}, 413)

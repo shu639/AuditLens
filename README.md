@@ -1,6 +1,6 @@
 # 审迹 AuditLens
 
-面向电脑端的碳排放披露与合同付款核查工具。支持原文定位、数据复算、风险复核和工作底稿导出。
+面向电脑端的碳排放披露、合同付款与总账凭证核查工具。支持原文定位、数据复算、风险复核和工作底稿导出。
 
 ## 团队协作
 
@@ -22,13 +22,13 @@
 
     .\scripts\start.ps1
 
-打开 [碳排放审计](http://127.0.0.1:8732/) 或 [合同付款核查](http://127.0.0.1:8732/?payment=1)。首次启动安装依赖并构建前端。只运行后端变动时可加 -SkipBuild 复用已生成的静态页面。端口被占用时可加 -Port 8733。模型密钥和数据库均为可选项。
+打开 [碳排放审计](http://127.0.0.1:8732/)、[合同付款核查](http://127.0.0.1:8732/?payment=1) 或 [总账凭证核查](http://127.0.0.1:8732/?journal=1)。首次启动安装依赖并构建前端。只运行后端变动时可加 -SkipBuild 复用已生成的静态页面。端口被占用时可加 -Port 8733。模型密钥和数据库均为可选项。
 
 ## 代码导航
 
 | 目录 | 工作内容 |
 | --- | --- |
-| [frontend](frontend) | Next.js 页面入口、碳审计和付款工作台、共享 PDF 预览、浏览器测试 |
+| [frontend](frontend) | Next.js 页面入口、碳审计、付款和总账工作台、共享 PDF 预览、浏览器测试 |
 | [backend](backend) | FastAPI 接口、业务规则、文件解析、检索、底稿和测试 |
 | [backend/benchmarks](backend/benchmarks) | 离线评测、合成案例标签和网站展示的评测结果 |
 | [deploy](deploy) | Docker 镜像、Caddy 网关、数据库初始化 |
@@ -50,9 +50,11 @@
     npm.cmd --prefix frontend ci
     npm.cmd --prefix frontend run dev
 
-开发时访问 http://localhost:3000 。Next.js 将 /api 请求转发到本机 8732，后端地址可通过 AUDIT_API_ORIGIN 覆盖。生产构建由 FastAPI 托管 frontend/out，使用同源 API。部署时保留单个后端进程，案例在内存中保存两小时。请在重启和热更新前导出复核包。
+开发时访问 http://localhost:3000 。Next.js 将 /api 请求转发到本机 8732，后端地址可通过 AUDIT_API_ORIGIN 覆盖。生产构建由 FastAPI 托管 frontend/out，使用同源 API。部署时保留单个后端进程，碳审计和付款案例在内存中保存两小时。总账复核意见只保留在当前页面，离开前请导出底稿。请在重启和热更新前导出复核包。
 
 ## 进一步阅读
+
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [108 个项目索引](docs/research/audit-projects.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 
