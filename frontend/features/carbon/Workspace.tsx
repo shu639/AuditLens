@@ -14,6 +14,7 @@ import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
 import Plot from "./Chart";
+import { RuleEditor } from "./RuleEditor";
 import { Statements } from "./Statements";
 import "./carbon.css";
 
@@ -214,7 +215,7 @@ export default function CarbonWorkspace() {
         "_" +
         (kind === "zip"
           ? "复核包"
-          : kind === "pdf"
+          : kind === "pdf" || kind === "docx"
             ? "风险核查报告"
             : "碳审计底稿") +
         "." +
@@ -765,6 +766,33 @@ export default function CarbonWorkspace() {
                           {money(x.difference)} {x.unit}
                         </button>
                       ))}
+                      <h3>台账复算减披露 · 电力排放差异分解</h3>
+                      {r.breakdown?.length ? (
+                        r.breakdown.map((x: any) => (
+                          <article key={x.label}>
+                            {x.label} · {money(x.value)} tCO2e
+                            <div className="actions">
+                              {x.refs.map((i: number) => (
+                                <button
+                                  key={i}
+                                  onClick={() => focus({ refs: [i] })}
+                                >
+                                  E{i + 1}
+                                </button>
+                              ))}
+                              {x.rows.length > 0 && (
+                                <button onClick={() => focus({ rows: x.rows })}>
+                                  查看台账
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        ))
+                      ) : (
+                        <p>
+                          缺少可比报告数据、有效因子依据或完整十二个月台账，无法分解。
+                        </p>
+                      )}
                       <h3>程序执行记录</h3>
                       {r.procedures.map((a: any) => (
                         <details key={a.code}>
@@ -845,7 +873,12 @@ export default function CarbonWorkspace() {
                   <button className="primary" onClick={() => download("pdf")}>
                     导出 PDF 报告
                   </button>
-                  <button onClick={() => download("xlsx")}>下载九表底稿</button>
+                  <button onClick={() => download("xlsx")}>
+                    下载十二表底稿
+                  </button>
+                  <button onClick={() => download("docx")}>
+                    导出 Word 报告
+                  </button>
                 </div>
                 {findings.map(card)}
                 <p>
@@ -919,7 +952,24 @@ export default function CarbonWorkspace() {
           library={info.library}
           program={selected}
           onDismiss={() => M("")}
-        />
+        >
+          {r && (
+            <RuleEditor
+              c={c}
+              apply={async (rules) => {
+                const v = await api("rules", {
+                  rules,
+                  version: c.version,
+                  ruleVersion: c.ruleVersion,
+                });
+                set(v);
+                M("");
+                S(1);
+                T(1);
+              }}
+            />
+          )}
+        </KnowledgeDialog>
       ) : (
         modal && (
           <Modal title={modal} dismiss={() => M("")} busy={!!busy}>

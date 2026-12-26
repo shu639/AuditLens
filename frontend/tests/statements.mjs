@@ -1,8 +1,8 @@
-import { base } from "./setup.mjs";
+import { base, browserOptions } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch(browserOptions);
 try {
   for (const width of [1280, 1920]) {
     const p = await browser.newPage({
@@ -14,6 +14,20 @@ try {
     const click = (t) => p.getByText(t, { exact: true }).first().click();
     await p.goto(base);
     await click("减排声明核实");
+    await click("风险知识库");
+    await p.getByText(/会话识别规则/).click();
+    await p
+      .getByText(/GW-01 · 模糊承诺/)
+      .first()
+      .click();
+    await p.getByLabel("GW-01 权重").fill("18");
+    await click("应用并重算");
+    await p.getByRole("dialog").waitFor({ state: "hidden" });
+    await click("章节风险热力图与核验分布");
+    await p
+      .getByRole("button", { name: /矛盾 · / })
+      .first()
+      .click();
     await click("声明核验");
     await p.getByLabel("核验结论").selectOption("矛盾");
     await p

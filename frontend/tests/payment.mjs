@@ -1,9 +1,7 @@
-import { base } from "./setup.mjs";
+import { base, browserOptions } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  channel: process.env.CHROME || "chrome",
-});
+const browser = await chromium.launch(browserOptions);
 try {
   const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   p.setDefaultTimeout(11000);

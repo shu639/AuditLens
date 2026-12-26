@@ -105,6 +105,10 @@ def decision(c, d, restore=False):
 def page_data(c, page, size, q, category, level, outcome, heading, sort):
     data = list(c["_statements"].values())
     counts = Counter(x["outcome"] for x in data)
+    sections = {}
+    for s in data:
+        counts_by_level = sections.setdefault(s["heading"], Counter())
+        counts_by_level[s["level"]] += 1
     rows = [
         x
         for x in data
@@ -126,6 +130,7 @@ def page_data(c, page, size, q, category, level, outcome, heading, sort):
         "total": len(rows),
         "count": len(data),
         "counts": counts,
+        "sections": sections,
         "priority": sum(x["score"] >= 80 for x in data),
         "categories": {r["code"]: r["name"] for r in DEFAULTS},
         "items": [

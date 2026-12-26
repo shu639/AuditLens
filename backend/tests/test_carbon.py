@@ -105,7 +105,7 @@ def test_session_and_export():
         ).content
 
     w = openpyxl.load_workbook(io.BytesIO(export("xlsx")))
-    assert len(w.sheetnames) == 9
+    assert len(w.sheetnames) == 12
     assert w.worksheets[4]["G3"].data_type == "f"
     assert w.worksheets[7]["H3"].data_type == "s"
     assert "辅助核查" in pdf.open(stream=export("pdf"), filetype="pdf")[0].get_text()
@@ -133,3 +133,85 @@ def test_session_and_export():
     purge()
     assert a.get(src).status_code == 404
     b.delete(url + "current", headers=h)
+
+
+def test_breakdown():
+    c, p = fixture()
+    r = audit(c, p)
+    diff = next(x for x in r["comparisons"] if x["label"] == "台账电力排放")
+    assert len(r["breakdown"]) == 3
+    assert sum(D(x["value"]) for x in r["breakdown"]) == D(diff["difference"])
+    c["ledger"].pop()
+    assert not audit(c, p)["breakdown"]
+
+
+def test_rule_version_and_restore():
+    from docx import Document
+    from backend.carbon.output import unpack
+    import json
+
+    a, b = TestClient(app), TestClient(app)
+    url = "/api/carbon/"
+    h = {"x-audit": "1"}
+    c = a.post(url + "demo/0", headers=h).json()
+    h["x-case"] = c["id"]
+    cfg = a.get(url + "rules", headers=h).json()
+    cfg["rules"][0]["weight"] = 31
+    assert a.post(url + "rules", headers=h, json=cfg).status_code == 422
+    cfg["rules"][0]["weight"] = 18
+    fresh = a.post(url + "rules", headers=h, json=cfg).json()
+    assert fresh["version"] == 2 and fresh["ruleVersion"] != c["ruleVersion"]
+    assert a.post(url + "rules", headers=h, json=cfg).status_code == 409
+    page = a.get(url + "statements", headers=h).json()
+    assert sum(sum(v.values()) for v in page["sections"].values()) == page["count"]
+    sid = page["items"][0]["id"]
+    entry = dict(
+        id=sid,
+        decision="确认风险",
+        opinion="核对依据",
+        version=2,
+        ruleVersion=fresh["ruleVersion"],
+    )
+    assert a.post(url + "statements/review", headers=h, json=entry).is_success
+
+    def export(kind):
+        return a.post(
+            url + "export", headers=h, json=dict(kind=kind, password="test-only")
+        ).content
+
+    word = Document(io.BytesIO(export("docx")))
+    assert any(fresh["ruleVersion"] in p.text for p in word.paragraphs)
+    assert fresh["ruleVersion"] in "".join(
+        p.get_text() for p in pdf.open(stream=export("pdf"), filetype="pdf")
+    )
+    book = openpyxl.load_workbook(io.BytesIO(export("xlsx")))
+    assert book.worksheets[10]["F3"].value == "核对依据"
+    raw = export("zip")
+    src = url + "original?id=" + c["id"]
+
+    def restore(bundle):
+        return b.post(
+            url + "restore",
+            headers={"x-audit": "1"},
+            files={
+                "report": ("a.pdf", a.get(src).content),
+                "ledger": ("b.xlsx", a.get(src + "&kind=xlsx").content),
+                "bundle": ("c.zip", bundle),
+            },
+            data={"password": "test-only"},
+        ).json()
+
+    assert restore(raw)["ruleVersion"] == fresh["ruleVersion"]
+    assert b.get(url + "statements/" + sid).json()["review"]["opinion"] == "核对依据"
+    old = unpack(raw, "test-only")
+    for k in ("rules", "versions", "decisions"):
+        del old[k]
+    old["format"] = 2
+    buf = io.BytesIO()
+    with pyzipper.AESZipFile(buf, "w", encryption=pyzipper.WZ_AES) as z:
+        z.setpassword(b"test-only")
+        z.writestr("case.json", json.dumps(old))
+    assert restore(buf.getvalue())["ruleVersion"] == c["ruleVersion"]
+    assert a.get(url + "rules").json()["ruleVersion"] == fresh["ruleVersion"]
+    for client in (a, b):
+        client.delete(url + "current", headers={"x-audit": "1"})

@@ -107,6 +107,58 @@ export function Statements({ c, focus, save, openFinding }: any) {
               </button>
             ))}
           </div>
+          <details>
+            <summary>章节风险热力图与核验分布 {filters.heading}</summary>
+            <div className="actions">
+              {["支持", "部分支持", "矛盾", "缺证"].map((o) => (
+                <button
+                  key={o}
+                  onClick={() =>
+                    change({
+                      outcome: o,
+                      heading: "",
+                      level: "",
+                      q: "",
+                      category: "",
+                    })
+                  }
+                >
+                  {o} · {data.counts[o] || 0}
+                </button>
+              ))}
+            </div>
+            {Object.keys(data.sections).map((heading) => (
+              <article key={heading}>
+                {heading}
+                <div className="actions">
+                  {["低", "中", "高", "重点复核"].map((level) => {
+                    const n = data.sections[heading][level] || 0;
+                    return (
+                      <button
+                        key={level}
+                        disabled={!n}
+                        style={{
+                          background:
+                            "rgba(0,0,0," + Math.min(0.35, n * 0.06) + ")",
+                        }}
+                        onClick={() =>
+                          change({
+                            heading,
+                            level,
+                            outcome: "",
+                            q: "",
+                            category: "",
+                          })
+                        }
+                      >
+                        {level} · {n}
+                      </button>
+                    );
+                  })}
+                </div>
+              </article>
+            ))}
+          </details>
           <div className="statement-filter">
             <input
               type="search"
