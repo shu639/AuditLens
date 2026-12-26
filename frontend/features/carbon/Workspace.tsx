@@ -14,6 +14,7 @@ import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
 import Plot from "./Chart";
+import { Statements } from "./Statements";
 import "./carbon.css";
 
 const cases = [
@@ -705,17 +706,20 @@ export default function CarbonWorkspace() {
             ) : stage === 1 ? (
               <section className="card pane">
                 <div className="tabs">
-                  {["核查总览", "审计发现 " + findings.length, "补充资料"].map(
-                    (x, i) => (
-                      <button
-                        key={x}
-                        className={tab === i ? "selected" : ""}
-                        onClick={() => T(i)}
-                      >
-                        {x}
-                      </button>
-                    ),
-                  )}
+                  {[
+                    "核查总览",
+                    "声明核验",
+                    "审计发现 " + findings.length,
+                    "补充资料",
+                  ].map((x, i) => (
+                    <button
+                      key={x}
+                      className={tab === i ? "selected" : ""}
+                      onClick={() => T(i)}
+                    >
+                      {x}
+                    </button>
+                  ))}
                 </div>
                 <div className="pad" key={tab}>
                   {!r.comparable && (
@@ -732,7 +736,7 @@ export default function CarbonWorkspace() {
                           className="finding"
                           key={x.id}
                           onClick={() => {
-                            T(1);
+                            T(2);
                             focus(x);
                             setTimeout(
                               () =>
@@ -770,18 +774,30 @@ export default function CarbonWorkspace() {
                           {a.note}　{a.extra}
                         </details>
                       ))}
-                      <h3>报告中的环境声明</h3>
-                      {c.claims.slice(0, 60).map((i: number) => (
-                        <button
-                          className="finding"
-                          key={i}
-                          onClick={() => focus({ refs: [i] })}
-                        >
-                          P{c.chunks[i].page} · {c.chunks[i].text.slice(0, 100)}
-                        </button>
-                      ))}
+                      <button className="finding" onClick={() => T(1)}>
+                        声明核验 · {c.statementCount} 条
+                        <ChevronRight size={15} />
+                      </button>
                     </>
                   ) : tab === 1 ? (
+                    <Statements
+                      c={c}
+                      focus={focus}
+                      save={(body: any) =>
+                        job("保存判断", async () =>
+                          set(await api("statements/review", body)),
+                        )
+                      }
+                      openFinding={(id: string) => {
+                        T(2);
+                        requestAnimationFrame(() =>
+                          document
+                            .getElementById(id)
+                            ?.scrollIntoView({ block: "center" }),
+                        );
+                      }}
+                    />
+                  ) : tab === 2 ? (
                     <Findings
                       items={findings}
                       category={(x) => x.level + "风险"}
@@ -813,7 +829,7 @@ export default function CarbonWorkspace() {
                         ))}
                     </>
                   )}
-                  {!findings.length && (
+                  {!findings.length && tab !== 1 && (
                     <p>当前可执行程序未发现异常。请继续检查证据不足的程序。</p>
                   )}
                 </div>
