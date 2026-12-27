@@ -13,11 +13,12 @@
 | 碳审计 | frontend/features/carbon | backend/carbon |
 | 合同付款 | frontend/features/payment | backend/payment |
 | 总账凭证核查 | frontend/features/journal | backend/journal |
+| 银行对账 | frontend/features/reconcile | backend/reconcile |
 | 业务共用能力 | frontend/shared | backend/shared |
 | 路由、布局、全局配置 | frontend/app | backend/main.py |
 | 流程和规则回归 | frontend/tests | backend/tests |
 
-前端通过 app/Workspace.tsx 选择工作台，各业务的图表和状态留在自己的目录。后端每个业务的 api.py 管理路由及可选会话，rules.py 负责确定性计算。碳报告的解析与导出分别在 data.py 和 output.py，付款业务对应 documents.py 和 report.py。总账以无会话方式逐次核查，模板与工作底稿位于 workbook.py。跨业务能力包括检索、表格解析、模型调用额度和文件路径。
+前端通过 app/Workspace.tsx 选择工作台，各业务的图表和状态留在自己的目录。后端每个业务的 api.py 管理路由及可选会话，rules.py 负责确定性计算。碳报告的解析与导出分别在 data.py 和 output.py，付款业务对应 documents.py 和 report.py。总账以无会话方式逐次核查，模板与工作底稿位于 workbook.py。银行对账由 examples.py 生成独立模拟原表，rules.py 负责初筛和配对校验，workbook.py 生成底稿。复用上游代码请同步核对并保留[来源和许可](../backend/reconcile/NOTICE.md)。跨业务能力包括检索、表格解析、模型调用额度和文件路径。
 
 各业务可以分别开发。涉及共享模块或 /api 接口时，先在任务中明确调用方、请求示例和响应变化，随代码同步更新 [接口文档](api.md) 和测试。评测脚本按 Python 模块运行，避免依赖某位成员机器上的绝对路径。
 
@@ -36,7 +37,7 @@
     npm.cmd --prefix frontend run build
     npm.cmd --prefix frontend run test:e2e
 
-前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon、test:payment 或 test:journal。测试产物进入 frontend/test-results，不提交到仓库。
+前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon、test:payment、test:journal 或 test:reconcile。测试产物进入 frontend/test-results，不提交到仓库。另可运行 `npm.cmd --prefix frontend run test:reconcile:large`，用根目录 .venv 生成两张各 5,000 笔的模拟表，通过浏览器上传、复核、导出并逐行回读。
 
 从旧目录升级时重新运行 npm.cmd --prefix frontend ci。根目录旧 node_modules、out、.next 和旧启动方式不再使用。Python 继续使用根目录 .venv。
 
