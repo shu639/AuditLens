@@ -211,6 +211,19 @@ def read_report(raw):
 unit_pattern = r"(?:万?(?:吨标准煤|tce|千瓦时|兆瓦时|[kmg]wh|度)|(?:万?(?:吨|t)|千克|kg)(?:二氧化碳当量|co2e?)?(?:/(?:吨|t|万元|千瓦时|兆瓦时|[km]wh))?|%|年)"
 
 
+def factor_labels(chunks):
+    """Index explicit labels only. A fuel factor must not supply the electricity plan."""
+    label = r"(?:外购电力|电力)?(?:排放)?因子"
+    sources, years = {}, {}
+    for i, chunk in enumerate(chunks):
+        line = tidy(chunk["text"])
+        if match := re.fullmatch(label + r"来源:(.+)", line):
+            sources.setdefault(match[1], []).append(i)
+        if match := re.fullmatch(label + r"(?:适用)?年度:(20[0-9]{2})年?", line):
+            years.setdefault(match[1], []).append(i)
+    return sources, years
+
+
 def extract(chunks):
     text = "\n".join(tidy(c["text"]) for c in chunks)
 
@@ -219,6 +232,7 @@ def extract(chunks):
         return m[1][:100] if m else ""
 
     year = grab(r"(?:报告期间?|报告年度)[:为]*(20\d\d)") or grab(r"(20\d\d)年")
+    sources, years = factor_labels(chunks)
     meta = dict(
         company=grab(r"(?:企业名称|公司名称):([^\n]+)")
         or grab(r"([^\n]{2,40}有限公司)"),
@@ -227,8 +241,8 @@ def extract(chunks):
         boundary=grab(r"(?:组织边界|核算边界):([^\n]+)"),
         entities=grab(r"纳入主体:([^\n]+)"),
         method=grab(r"(地点法|市场法)"),
-        source=grab(r"因子来源:([^\n]+)"),
-        factorYear=grab(r"因子(?:适用)?年度:(20\d\d)"),
+        source=next(iter(sources)) if len(sources) == 1 else "",
+        factorYear=next(iter(years)) if len(years) == 1 and len(sources) <= 1 else "",
         components="123"
         if "合计范围:一二三" in text
         else "12"
@@ -349,18 +363,20 @@ headers = [
     "核算方法",
     "组织边界",
     "备注",
+    "因子适用年度",
 ]
 
 
 def ledger(raw):
     if not raw:
         return []
-    sheet, h, table = read_xlsx(raw)
+    sheet, h, table = read_xlsx(raw, strict=True)
     where = []
     for label in headers:
-        j = next(
-            (j for j, v in enumerate(h) if tidy(v).lower() == tidy(label).lower()), None
-        )
+        matches = [j for j, v in enumerate(h) if tidy(v).lower() == tidy(label).lower()]
+        if len(matches) > 1:
+            raise ValueError("台账列名重复，请核实 " + label)
+        j = matches[0] if matches else None
         if j is None and len(where) < 5:
             raise ValueError("台账请按模板填写，缺少 " + label)
         where.append(j)
@@ -398,6 +414,7 @@ def ledger(raw):
                         "method",
                         "boundary",
                         "note",
+                        "factorYear",
                     ],
                     row,
                 ),
@@ -414,7 +431,7 @@ def make_xlsx(rows):
         out, {"strings_to_formulas": False, "strings_to_urls": False}
     )
     s = w.add_worksheet("月度台账")
-    s.set_column(0, 8, 27)
+    s.set_column(0, len(headers) - 1, 27)
     s.set_column(3, 4, 34)
     s.freeze_panes(1, 1)
     s.write_row(
@@ -422,6 +439,13 @@ def make_xlsx(rows):
         0,
         headers,
         w.add_format({"bg_color": "#086859", "font_color": "white", "bold": True}),
+    )
+    s.write_comment(
+        "J1",
+        "选填 YYYY。独立来源请注明因子适用年度，不能用发布日期代替。同来源可按已确认计划的适用年度核对。",
+    )
+    s.write_comment(
+        "F1", "填写因子文件名称和版本。留空时仅可采用本项目计划中适用于报告年度的来源。"
     )
     for i, row in enumerate(rows, 1):
         s.write_row(i, 0, row)

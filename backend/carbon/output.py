@@ -57,6 +57,39 @@ def refs(x, c):
     )
 
 
+def monthly_summary(coverage):
+    if 10 in coverage["disabled"]:
+        calc = "已排除 CA-10，未执行排放复算"
+    else:
+        calc = f"已复算 {coverage['calculated']}/12 个月，逐月对比 {coverage['compared']} 个月"
+    return (
+        f"{coverage['year']} 年台账覆盖 {coverage['supplied']}/12 个月，口径一致 {coverage['aligned']} 个月。"
+        f"{calc}。另有 {coverage['excluded']} 行不在本年。"
+    )
+
+
+def reasons(month):
+    return "、".join(item["label"] for item in month["issues"])
+
+
+def supplement(month):
+    return " ".join(item["action"] for item in month["issues"])
+
+
+# Adapted from OfinTech Desk files/xlsx.py (_note / _write_cell), Apache-2.0.
+# See NOTICE.md. Use XlsxWriter and fixed targets within the same workbook.
+def comment(sheet, row, col, lines):
+    note = "\n".join(lines)[:1500]
+    height = min(68 + 18 * note.count("\n") + len(note) // 2, 320)
+    sheet.write_comment(
+        row, col, note, {"author": "审迹", "width": 340, "height": height}
+    )
+
+
+def link(sheet, row, col, tab, destination, label):
+    sheet.write_url(row, col, f"internal:'{tab}'!A{destination}", string=label)
+
+
 def excel(c):
     out = io.BytesIO()
     w = xlsxwriter.Workbook(
@@ -71,10 +104,16 @@ def excel(c):
     top = style(bg_color="#123843", font_color="white", bold=True)
     header = style(bg_color="#13796C", font_color="white", bold=True)
     body = style(text_wrap=True, bottom=1, bottom_color="#DBE6EA", font_color="#183441")
-    num = style(num_format='#,##0.0000;[Red](#,##0.0000);"-"', font_color="#006555")
+    num = style(
+        num_format="#,##0.0000########;[Red](#,##0.0000########);0.0000",
+        font_color="#006555",
+    )
     r = c["result"]
     p = c["plan"]
     m = p["meta"]
+    coverage = r["coverage"]
+    months = {month["month"]: month for month in coverage["months"]}
+    sources = {source["id"]: source for source in coverage["sources"]}
 
     def sheet(name, h, data):
         s = w.add_worksheet(name)
@@ -149,6 +188,12 @@ def excel(c):
             ["覆盖提示", "；".join(c["skipped"]) or "文本解析未报告缺页"],
             ["因子来源", m.get("source")],
             ["核查版本", c["version"]],
+            ["外购电力月度证据", monthly_summary(coverage)],
+            [
+                "复核提示",
+                "表 05 查月度状态与原行，表 07 查待办，表 09 查因子来源。覆盖按月份计数，不能代表排放量覆盖率。",
+            ],
+            ["计划因子适用年度", m.get("factorYear")],
         ],
     )
     sheet(
@@ -206,7 +251,11 @@ def excel(c):
         ],
     )
     records = []
+    positions = {}
     for i, x in enumerate(r["rows"], 3):
+        positions[x["month"]] = i
+        month = months.get(x["month"])
+        source = sources.get(x.get("sourceId"))
 
         def f(k, formula):
             return ("=" + formula, float(x[k])) if k in x else ""
@@ -223,10 +272,21 @@ def excel(c):
                 f("diff", f"G{i}-F{i}"),
                 f("usage", f'IFERROR(C{i}/D{i},"")'),
                 f("intensity", f'IFERROR(G{i}/D{i},"")'),
-                x.get("skip", x["note"]),
-                x["source"] or m["source"],
+                " · ".join(filter(None, [x.get("skip"), x["note"]])),
+                source["title"] if source else x["source"],
+                x.get("sourceId", ""),
+                source["year"] if source else x.get("factorYear", ""),
+                month["status"] if month else "非本年度",
+                reasons(month) if month else "",
+                f"L{x['row']}",
             ]
         )
+    for month in months.values():
+        if month["row"] is None:
+            positions[month["month"]] = len(records) + 3
+            records.append(
+                [month["month"]] + [""] * 13 + [month["status"], reasons(month)]
+            )
     for x in r["comparisons"]:
         i = len(records) + 3
         records.append(
@@ -260,14 +320,14 @@ def excel(c):
                 refs(part, c),
             ]
         )
-    sheet(
+    calculation = sheet(
         "05 排放复算",
         [
             "月份或汇总",
             "行或单位",
             "电量 kWh",
             "产量 t",
-            "因子 kg/kWh",
+            "因子 kgCO2e/kWh",
             "披露值",
             "复算值",
             "差异",
@@ -275,6 +335,11 @@ def excel(c):
             "电力排放强度",
             "说明",
             "因子来源",
+            "因子索引",
+            "适用年度",
+            "月度覆盖",
+            "待核事项",
+            "台账索引",
         ],
         records,
     )
@@ -304,25 +369,45 @@ def excel(c):
             for x in r["items"]
         ],
     )
-    sheet(
-        "07 补充资料清单",
-        ["关联事项", "优先级", "资料", "具体行动", "状态"],
+    existing = [
         [
-            [
-                x["id"],
-                x["level"],
-                x["need"],
-                x["action"],
-                c["reviews"].get(x["id"], {}).get("status", "待补证"),
-            ]
-            for x in r["items"]
+            x["id"],
+            x["level"],
+            x["need"],
+            x["action"],
+            c["reviews"].get(x["id"], {}).get("status", "待补证"),
         ]
+        for x in r["items"]
+    ] + [
+        [a["code"], "待定", a["need"], a["action"], "证据不足"]
+        for a in r["procedures"]
+        if a["status"] == "证据不足"
+    ]
+    pending = [month for month in months.values() if month["issues"]]
+    needs = sheet(
+        "07 补充资料清单",
+        ["关联事项", "优先级", "资料", "具体行动", "状态", "复算定位"],
+        existing
         + [
-            [a["code"], "待定", a["need"], a["action"], "证据不足"]
-            for a in r["procedures"]
-            if a["status"] == "证据不足"
+            [
+                month["month"],
+                "月度复核",
+                reasons(month),
+                supplement(month),
+                "待核对" if month["status"] == "可复算" else "待补证",
+            ]
+            for month in pending
         ],
     )
+    for i, month in enumerate(pending, len(existing) + 2):
+        link(
+            needs,
+            i,
+            5,
+            "05 排放复算",
+            positions[month["month"]],
+            "查看 " + month["month"],
+        )
     sheet(
         "08 整改复核",
         ["版本", "编号", "状态", "记录", "责任人", "计划日", "整改措施", "复核意见"],
@@ -355,21 +440,77 @@ def excel(c):
             + [i for s in c.get("_statements", {}).values() for i in s["refs"]]
             + [i for part in r.get("breakdown", []) for i in part["refs"]]
             + [i for x in r["items"] for i in x["refs"]]
+            + [i for source in sources.values() for i in source["refs"]]
         )
     )
-    sheet(
+    source_start = 3 + len(ids) + len(r["rows"])
+    source_positions = {key: i for i, key in enumerate(sources, source_start)}
+    evidence = sheet(
         "09 证据索引",
-        ["编号", "资料", "位置", "原文", "坐标"],
+        ["编号", "资料", "位置", "原文", "坐标或来源说明", "关联位置"],
         [
             [f"E{i + 1}", c["name"], f"P{v['page']}", v["text"], str(v["box"])]
             for i in ids
             for v in [c["chunks"][i]]
         ]
         + [
-            [f"L{x['row']}", x["sheet"], x["row"], x["month"] + " " + x["note"]]
+            [
+                f"L{x['row']}",
+                x["sheet"],
+                x["row"],
+                x["month"] + " " + x["note"],
+                "原表因子来源 "
+                + (x["source"] or "未填")
+                + "，适用年度 "
+                + (x.get("factorYear") or "未填"),
+            ]
             for x in r["rows"]
+        ]
+        + [
+            [
+                source["id"],
+                source["title"],
+                "适用年度 " + (source["year"] or "未填"),
+                "、".join(
+                    f"P{c['chunks'][i]['page']} · E{i + 1}" for i in source["refs"]
+                )
+                or "未匹配报告原文",
+                f"来源取自{source['origin']}，年度取自{source['yearOrigin']}。需核实因子原始文件。",
+            ]
+            for source in sources.values()
         ],
     )
+    for i, x in enumerate(r["rows"], 2):
+        raw_position = len(ids) + i + 1
+        link(calculation, i, 16, "09 证据索引", raw_position, f"L{x['row']}")
+        link(evidence, raw_position - 1, 5, "05 排放复算", i + 1, x["month"])
+        if x["month"] not in months:
+            continue
+        source = sources.get(x.get("sourceId"))
+        lines = [f"{x['sheet']} · 原行 {x['row']} · {x['month']}"]
+        if source:
+            key = source["id"]
+            link(calculation, i, 12, "09 证据索引", source_positions[key], key)
+            lines.append(f"{key}  {source['title']}（{source['origin']}）")
+            lines.append(
+                f"适用年度 {source['year'] or '未填'}（{source['yearOrigin']}）"
+            )
+        else:
+            lines.append("未提供有效的因子来源，请先补证。")
+        if pending_note := supplement(months[x["month"]]):
+            lines.append(pending_note)
+        comment(calculation, i, 4, lines)
+    for key, source in sources.items():
+        if source["refs"]:
+            ref = source["refs"][0]
+            link(
+                evidence,
+                source_positions[key] - 1,
+                5,
+                "09 证据索引",
+                ids.index(ref) + 3,
+                f"E{ref + 1}",
+            )
     sheet(
         "10 声明核验",
         ["编号", "章节", "页", "原文", "结论", "评分", "规则版本", "证据"],
@@ -502,6 +643,23 @@ def report(c, word=False):
         )
     )
     line(f"声明核验 {c.get('statementCount', 0)} 条 · 规则 {c.get('ruleVersion', '')}")
+    coverage = r["coverage"]
+    line("外购电力月度证据", True)
+    line(monthly_summary(coverage))
+    if not coverage["supplied"]:
+        line(
+            "未提供本年台账。请补充月度用电明细、结算单和因子文件，不能据此判断排放为零。"
+        )
+    else:
+        for month in coverage["months"]:
+            if month["issues"]:
+                at = f" · 原行 {month['row']}" if month["row"] else ""
+                line(f"{month['month']}{at}　{reasons(month)}。{supplement(month)}")
+        for source in coverage["sources"]:
+            line(
+                f"{source['id']}　{source['title'][:120]}（{source['origin']}）　适用年度 {source['year'][:16] or '待补'}"
+            )
+        line("按月计数。因子文件和实际用电范围仍需人工核证，详见底稿表 05、07 和 09。")
     for part in r.get("breakdown", []):
         line(part["label"] + "  " + fmt(D(part["value"])) + " tCO2e  " + refs(part, c))
     for x in r["comparisons"]:
