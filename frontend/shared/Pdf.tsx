@@ -24,30 +24,62 @@ export function Pdf({
   const [target, setTarget] = useState("");
   const c = data.chunks[index];
   const url =
-    (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") + data.id;
+    (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") +
+    encodeURIComponent(data.id);
   const pages = doc?.numPages || 0;
   useEffect(() => {
-    let stop = false,
-      task: PDFDocumentLoadingTask | undefined;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let task: PDFDocumentLoadingTask | undefined;
+
+    async function release() {
+      const handle = task;
+      task = undefined;
+      try {
+        await handle?.destroy();
+      } catch {
+        // No document or URL in the console, including on teardown failure.
+        console.warn("PDF 预览资源未能正常释放");
+      }
+    }
+
     async function load() {
+      // Both APIs send a bounded whole PDF. Cancelling a PDF.js URL load
+      // during worker startup races the worker's own network setup (#26).
       const pdf = await import("pdfjs-dist");
-      if (stop) return;
+      if (signal.aborted) return;
+      const response = await fetch(url, {
+        signal,
+        cache: "no-store",
+        mode: "same-origin",
+      });
+      if (
+        !response.ok ||
+        response.headers.get("content-type")?.split(";")[0] !==
+          "application/pdf"
+      )
+        throw Error("原件不可用");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (signal.aborted) return;
       pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       task = pdf.getDocument({
-        url,
+        data: bytes,
         cMapUrl: "/cmaps/",
         cMapPacked: true,
         isEvalSupported: false,
       });
       const document = await task.promise;
-      if (!stop) loaded(document);
+      if (!signal.aborted) loaded(document);
     }
-    load().catch(() => {
-      if (!stop) fail(true);
+    const settled = load().catch(() => {
+      if (!signal.aborted) fail(true);
+      return release();
     });
     return () => {
-      stop = true;
-      task?.destroy();
+      controller.abort();
+      // If parsing has begun, let it settle before terminating the worker.
+      // The render effect cancels its task synchronously during unmount.
+      void settled.then(release);
     };
   }, [url]);
 
