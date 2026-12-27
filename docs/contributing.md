@@ -44,3 +44,5 @@
 ## 数据与配置
 
 环境变量示例在根目录 .env.example。Compose 读取根目录 .env，本地直接运行 Uvicorn 时在终端设置环境变量。真实报告、会话数据、密钥、截图、复核包和导出文件留在本地。新增测试优先用生成器创建模拟资料，避免提交真实审计数据。
+
+新增、移动或移除应用运行文件时，按[部署清单检查](deployment.md#打包前核对文件范围)同步 `deploy/Dockerfile.dockerignore`。在含 Git 索引的目录运行 `python scripts/check_build_context.py`。可加 `--docker` 用合成占位文件验证实际构建范围。
