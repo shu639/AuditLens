@@ -6,6 +6,7 @@ from functools import lru_cache
 from backend.shared.workbooks import create, table
 
 from .rules import RULES, VERSION
+from .trace import Mapping
 
 HEADERS = [
     "账簿",
@@ -120,7 +121,111 @@ def template(n):
     return out.getvalue()
 
 
-def workbook(result, reviews):
+def plain_text(sheet, row, col, value, style=None):
+    # Even array-looking strings such as "{=...}" remain literal text.
+    if value:
+        return sheet.write_string(row, col, value, style)
+    return sheet.write_blank(row, col, None, style)
+
+
+def trace_sheets(book, result, trace, header, text):
+    def add_rows(name, labels, widths, rows):
+        sheet = table(book, name, labels, widths, header)
+        for i, values in enumerate(rows, 1):
+            height = 1
+            for j, value in enumerate(values):
+                if isinstance(value, int):
+                    sheet.write_number(i, j, value)
+                else:
+                    plain_text(sheet, i, j, value, text)
+                    height = max(
+                        height,
+                        len(value) // max(5, widths[j] // 2) + value.count("\n") + 1,
+                    )
+            sheet.set_row(i, min(400, max(35, 16 * height)))
+        if rows:
+            sheet.autofilter(0, 0, len(rows), len(labels) - 1)
+
+    add_rows(
+        "补证清单",
+        [
+            "凭证索引",
+            "凭证号",
+            "当前补证事项（不改变复核状态）",
+            "线索",
+            "来源摘要",
+            "核查版本",
+        ],
+        [15, 18, 68, 36, 35, 35],
+        [
+            [
+                v["id"],
+                v["number"],
+                trace.active[v["id"]],
+                "、".join(RULES[c]["name"] for c in v["flags"]) or "未命中",
+                result["digest"],
+                result["revision"],
+            ]
+            for v in result["entries"]
+            if v["id"] in trace.active
+        ],
+    )
+    add_rows(
+        "协作追溯",
+        [
+            "记录号",
+            "凭证索引",
+            "操作",
+            "来源",
+            "建议类型",
+            "原行索引",
+            "改前",
+            "改后",
+            "客户端时间戳（毫秒）",
+            "核查版本",
+        ],
+        [12, 16, 16, 23, 16, 30, 55, 55, 27, 36],
+        [
+            [
+                i,
+                e.voucher,
+                f"撤销 #{e.undo}" if e.undo else "人工确认",
+                e.source,
+                RULES[e.intent]["name"]
+                if e.intent in RULES
+                else {"brief": "精简", "note": "复核", "proof": "补证"}[e.intent],
+                "、".join(e.refs),
+                e.before,
+                e.after,
+                e.at,
+                result["revision"],
+            ]
+            for i, e in enumerate(trace.events, 1)
+        ],
+    )
+    relations = []
+    for number, role, key in trace.links:
+        obj = trace.objects[key]
+        relations.append(
+            [
+                number,
+                trace.events[number - 1].voucher,
+                role,
+                obj.kind,
+                obj.location,
+                obj.key,
+                obj.parent,
+            ]
+        )
+    add_rows(
+        "证据关系",
+        ["记录号", "凭证索引", "关系", "对象类型", "位置", "对象标识", "所属对象"],
+        [12, 15, 16, 20, 32, 42, 42],
+        relations,
+    )
+
+
+def workbook(result, reviews, trace: Mapping | None = None):
     out, book, header, money, text = create()
     totals = result["totals"]
     overview = table(
@@ -151,13 +256,35 @@ def workbook(result, reviews):
         ("提示", "同一凭证可命中多项。线索不能直接认定违规，金额不得叠加为损失。"),
         ("来源列", "、".join(result["columns"].values())),
     ]
+    overview.add_write_handler(str, plain_text)
+    if trace:
+        rows.extend(
+            [
+                (
+                    "补证清单",
+                    f"当前有 {len(trace.active)} 张凭证待补件。补证和撤销均不计入已填复核意见。",
+                ),
+                (
+                    "追溯",
+                    "按记录号核对协作追溯和证据关系。reads 对应窗口引用，writes 仅指补证清单。凭证金额按全部原行计算。",
+                ),
+            ]
+        )
     for i, (label, value) in enumerate(rows, 1):
         overview.write(i, 0, label)
         if label in ("借方合计", "贷方合计", "大额门槛") and isinstance(value, int):
             overview.write_number(i, 1, value / 100, money)
         else:
             overview.write(i, 1, value, text)
-        if label in ("范围", "控制数", "提示", "来源列", "来源文件"):
+        if label in (
+            "范围",
+            "控制数",
+            "提示",
+            "来源列",
+            "来源文件",
+            "补证清单",
+            "追溯",
+        ):
             overview.set_row(i, 55)
     for i, key in enumerate(("rows", "debit", "credit"), 5):
         source = result["controls"].get(key)
@@ -202,6 +329,8 @@ def workbook(result, reviews):
         [12, 13, 18, 16, 12, 16, 18, 26, 48, 21, 21, 18, 18, 18],
         header,
     )
+    register.add_write_handler(str, plain_text)
+    evidence.add_write_handler(str, plain_text)
     last_row = totals["rows"] + 1
     line_no = 0
     for i, v in enumerate(result["entries"], 1):
@@ -300,5 +429,7 @@ def workbook(result, reviews):
         )
         rules.write_row(i, 3, [rule["test"], rule["next"]], text)
         rules.set_row(i, 62)
+    if trace:
+        trace_sheets(book, result, trace, header, text)
     book.close()
     return out.getvalue()

@@ -6,6 +6,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { ReviewAssistant } from "../../shared/assistant/Assistant";
+import { initialView, looks } from "../../shared/assistant/plans";
+import { journalSubject, type Trail } from "./assistant";
 import { Split } from "../../shared/Desk";
 import {
   type Info,
@@ -77,6 +80,8 @@ export function Scope({ result: r }: { result: Result }) {
 
 function Evidence({
   entry: v,
+  note,
+  focus,
   info,
   result: r,
   reviews,
@@ -84,6 +89,8 @@ function Evidence({
   jump,
 }: {
   entry: Entry;
+  note?: string;
+  focus?: { voucher: string; row: number };
   info: Info;
   result: Result;
   reviews: Reviews;
@@ -97,6 +104,14 @@ function Evidence({
   useEffect(() => {
     evidence.current?.scrollTo(0, 0);
   }, [v.id]);
+  useEffect(() => {
+    if (focus?.voucher !== v.id) return;
+    const line = evidence.current?.querySelector<HTMLTableRowElement>(
+      'tr[data-row="' + focus.row + '"]',
+    );
+    line?.scrollIntoView({ block: "center" });
+    line?.focus({ preventScroll: true });
+  }, [v.id, focus]);
   return (
     <section className="pane card jr-evidence" aria-label="凭证证据">
       <div className="between jr-title">
@@ -115,6 +130,13 @@ function Evidence({
           <p className="quote">
             <b>{record.status}</b>　{record.note}
           </p>
+        )}
+        {note && (
+          <section className="jr-supplement" aria-label="当前补证清单">
+            <b>补证清单</b>
+            <small>独立于人工复核意见</small>
+            <p>{note}</p>
+          </section>
         )}
         <div className="between jr-sub">
           <h3>原表分录</h3>
@@ -135,7 +157,16 @@ function Evidence({
             </thead>
             <tbody>
               {v.lines.map((x) => (
-                <tr key={x.row}>
+                <tr
+                  key={x.row}
+                  data-row={x.row}
+                  tabIndex={-1}
+                  className={
+                    focus?.voucher === v.id && focus?.row === x.row
+                      ? "jr-anchor"
+                      : undefined
+                  }
+                >
                   <td>{x.row}</td>
                   <td>
                     {x.account} {x.accountName}
@@ -221,6 +252,8 @@ export function Results({
   show,
   back,
   exportBook,
+  trail,
+  write,
   busy,
 }: {
   info: Info;
@@ -230,9 +263,13 @@ export function Results({
   show: (name: string) => void;
   back: () => void;
   exportBook: () => void;
+  trail: Trail;
+  write: (value: Trail) => void;
   busy: boolean;
 }) {
   const t = r.totals;
+  const [focus, setFocus] = useState<{ voucher: string; row: number }>();
+  const [view, changeView] = useState(initialView);
   const [rule, filter] = useState("");
   const [status, byStatus] = useState("");
   const [query, search] = useState("");
@@ -280,7 +317,16 @@ export function Results({
   const current = Math.min(page, pages - 1);
   const visible = rows.slice(current * PER_PAGE, (current + 1) * PER_PAGE);
   const chosen = visible.find((x) => x.id === id) || visible[0];
+  const subject = journalSubject(
+    r,
+    chosen,
+    info,
+    trail,
+    (row) => setFocus({ voucher: chosen!.id, row }),
+    write,
+  );
   function reset(n = 0) {
+    setFocus(undefined);
     go(n);
     select("");
     list.current?.scrollTo(0, 0);
@@ -296,6 +342,7 @@ export function Results({
       clear();
       go(Math.floor(all.findIndex((x) => x.id === next) / PER_PAGE));
     } else go(Math.floor(rows.findIndex((x) => x.id === next) / PER_PAGE));
+    setFocus(undefined);
     select(next);
     requestAnimationFrame(() =>
       list.current
@@ -311,7 +358,10 @@ export function Results({
       ? checked.length + " 项控制数一致"
       : "未填源账控制数";
   return (
-    <main className="workspace jr-results">
+    <main
+      className="workspace jr-results"
+      data-density={looks[view.style].density}
+    >
       <div className="between heading">
         <div>
           <button onClick={back}>
@@ -321,6 +371,13 @@ export function Results({
           <h2 title={r.name}>{r.name}</h2>
         </div>
         <div className="actions">
+          <ReviewAssistant
+            key={r.revision}
+            subject={subject}
+            view={view}
+            change={changeView}
+            disabled={busy}
+          />
           <button className="outline" onClick={() => show("核对范围")}>
             <span className={mismatch.length ? "hot" : ""}>{summary}</span> ·
             核对范围
@@ -359,7 +416,12 @@ export function Results({
           </b>
         </div>
       </div>
-      <Split>
+      <Split
+        control={{
+          width: view.width,
+          setWidth: (width) => changeView({ ...view, width }),
+        }}
+      >
         <section className="card pane jr-list" aria-label="凭证清单">
           <div className="between jr-title">
             <h2>
@@ -430,7 +492,10 @@ export function Results({
                 key={v.id}
                 className="jr-row"
                 aria-pressed={chosen === v}
-                onClick={() => select(v.id)}
+                onClick={() => {
+                  setFocus(undefined);
+                  select(v.id);
+                }}
               >
                 <span className="between">
                   <b>{label(v)}</b>
@@ -450,7 +515,10 @@ export function Results({
                     {v.flags.map((k) => info.rules[k].name).join(" · ") ||
                       "未命中"}
                   </span>
-                  <small>{reviews[v.id]?.status || "待复核"}</small>
+                  <small>
+                    {trail.notes[v.id] && "有清单 · "}
+                    {reviews[v.id]?.status || "待复核"}
+                  </small>
                 </span>
               </button>
             ))}
@@ -484,6 +552,8 @@ export function Results({
         {chosen ? (
           <Evidence
             entry={chosen}
+            focus={focus}
+            note={trail.notes[chosen.id]}
             info={info}
             result={r}
             reviews={reviews}

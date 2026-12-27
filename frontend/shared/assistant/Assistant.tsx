@@ -562,7 +562,9 @@ function Panel({
                             ? "正在保存…"
                             : s.workspace === "carbon"
                               ? "确认保存意见"
-                              : "确认保存备注"}
+                              : s.workspace === "journal"
+                                ? "确认保存清单"
+                                : "确认保存备注"}
                       </button>
                     </div>
                   </section>

@@ -40,8 +40,8 @@ Next.js 静态前端使用 Tailwind、ECharts、PDF.js。FastAPI 处理上传和
 | --- | --- | --- |
 | GET /info | 无 | 规则版本、名称、方法、后续程序、模板列和案例名称 |
 | GET /template | 可选 example 取 0、1 或 2，默认 0 | 带示例数据的序时账 XLSX |
-| POST /check | 文件 ledger 或编号 example 二选一。可选 threshold、sourceRows、sourceDebit、sourceCredit | 原件摘要 digest、版本指纹 revision、实际列名 columns、控制数 controls、总体 totals、命中数 counts、重复组 groups、逐凭证 entries 及原行 lines |
-| POST /export | 相同资料和参数，额外提交 revision 与可选的 reviews 文件 | 四表 XLSX。重新解析、计算和检查复核索引，文件或参数变化返回 409 |
+| POST /check | 文件 ledger 或编号 example 二选一。可选 threshold、sourceRows、sourceDebit、sourceCredit | 原件摘要 digest、版本指纹 revision、实际列名 columns、控制数 controls、总体 totals、命中数 counts、重复组 groups、逐凭证 entries 及原行 lines。citationRefs 为每张凭证的窗口原行索引 |
+| POST /export | 相同资料和参数，额外提交 revision 与可选的 reviews、collaboration 文件 | 基础四表 XLSX。有补证记录时另附三表。重新解析、计算和检查复核索引，文件或参数变化返回 409 |
 
 例如在已启动的本机后端运行以下命令。门槛与控制金额传入人民币元，**JSON 响应中金额均为整数分**。案例 0 的借方和贷方总额均为 200000 分，两张凭证的 difference 分别为 20000 和 -20000 分。
 
@@ -49,7 +49,9 @@ Next.js 静态前端使用 Tailwind、ECharts、PDF.js。FastAPI 处理上传和
 curl -H "X-Audit: 1" -F example=0 -F threshold=1200 -F sourceRows=4 http://127.0.0.1:8732/api/journal/check
 ```
 
-reviews 文件为 UTF-8 JSON 对象，例如 `{"J0002":{"status":"需补证","note":"核对首表第 2 行与银行回单"}}`。键为当前结果返回的凭证索引，状态可选「已解释」「需补证」「确认差异」，依据 1 至 300 字。未复核的凭证不传。revision 用于发现误用旧结果，不是身份认证或签名。上传文件上限 20 MB，复核文件上限 8 MB。首表限制、分组口径与证据要求见[操作指南](usage.md)。
+reviews 文件为 UTF-8 JSON 对象，例如 `{"J0002":{"status":"需补证","note":"核对首表第 2 行与银行回单"}}`。键为当前结果返回的凭证索引，状态可选「已解释」「需补证」「确认差异」，依据 1 至 300 字。未复核的凭证不传。revision 用于发现误用旧结果，不是身份认证或签名。上传文件上限 20 MB，复核和协作文件合计上限 8 MB。首表限制、分组口径与证据要求见[操作指南](usage.md)。
+
+`collaboration` 是可选的 JSON 文件，包含 digest、revision 和 1–1000 条 events。每项为 voucher、refs、before、after、source、intent、at（客户端毫秒）、manual（该凭证的人工修改次数）和可选 undo（从 1 开始的原记录号）。单条清单 1–300 字，撤销可恢复空值。按操作顺序核对改前、改后、命中规则和本凭证的 citationRefs，先前版本、其他凭证、无效撤销及多余字段均拒绝。导出根据轨迹重建清单，不能改变 reviews。详见[格式与校验](../backend/journal/trace.py)。
 
 ## 银行对账
 
@@ -104,7 +106,7 @@ BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对
 
 - `GET /api/assistant/status` 仅返回 local、configured、model 三项。configured 只表示本机进程持有符合基本格式的配置，不代表余额或供应商认证成功。
 - `POST /api/assistant/propose` 限 4 KiB。要求回环客户端、回环 Host、同源浏览器标识、Origin、X-Audit 和单次 consent。开发入口可通过本机 Next 代理使用。禁止在请求中提供地址、密钥、工具或原件。复用站点限流与每日预算，禁止同时发起多条供应商请求。请求编号为 32 位小写十六进制随机值，同一进程中 20 分钟内不可复用。
-- 以下是合成请求的字段示意。context.question 限 1 至 240 字符。previous 可省略，仅表示上轮意图。默认 refs 为空数组且不带 signal。选中分享时至多三条索引。bank 首项为当前行，其余来自对侧，signal 为银行线索代号或 confirmed。carbon 可选报告 E00001–E30000、台账 T0002–T5001，类别限 monthly、narrative、disclosure、consumption、factor。缺月只能分享问题，不附索引和类别。动作和引用按工作台校验。
+- 以下是合成请求的字段示意。context.question 限 1 至 240 字符。previous 可省略，仅表示上轮意图。默认 refs 为空数组且不带 signal。选中分享时至多三条索引。bank 首项为当前行，其余来自对侧，signal 为银行线索代号或 confirmed。carbon 可选报告 E00001–E30000、台账 T0002–T5001，类别限 monthly、narrative、disclosure、consumption、factor。缺月只能分享问题，不附索引和类别。journal 的原行用 R0002–R5001，类别为 balance、sameUser、duplicate、weekend、large、clear 或 multipleFlags。动作和引用按工作台校验。
 
 ```json
 {"consent":true,"request_id":"abcdef0123456789abcdef0123456789","context":{"workspace":"bank","question":"请检查手续费","refs":["B0003","L0003"],"signal":"conflict"}}

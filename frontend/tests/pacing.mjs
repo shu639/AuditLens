@@ -18,6 +18,7 @@ export const suites = [
   ["scopes", 18],
   ["workbook", 30],
   ["carbon-review", 36],
+  ["journal-review", 18],
 ];
 
 export class ApiTraffic {

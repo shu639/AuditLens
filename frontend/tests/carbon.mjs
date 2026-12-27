@@ -1,4 +1,10 @@
-import { base, browserOptions, desktopPage, apiGet } from "./setup.mjs";
+import {
+  base,
+  browserOptions,
+  desktopPage,
+  apiGet,
+  waitForFirstPage,
+} from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch(browserOptions);
@@ -62,13 +68,7 @@ try {
   );
   await click("125%");
   await click("上一页");
-  // Page and input update in separate React renders. Require both before
-  // following an evidence link, including on slower desktop machines.
-  await p.waitForFunction(
-    () =>
-      document.querySelector('.pager input[aria-label="跳转到页"]').value ===
-        "1" && document.querySelector(".pager button").disabled,
-  );
+  await waitForFirstPage(p);
   assert.equal(await jump.inputValue(), "1");
   await p.locator("button.finding").first().click();
   const search = p.getByLabel("搜索审计发现");

@@ -41,3 +41,7 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 运行 `.venv/bin/python -m pytest -q backend/tests/test_carbon_review.py backend/tests/test_assistant.py`、`npm --prefix frontend run test:assistant:unit` 和 `npm --prefix frontend run test:carbon-review`。工作台从排放差异与校园缺月两组模拟资料验证定位、解释、放弃、编辑、保存、撤销、手工更新冲突、错误数字、跨来源响应和导出回读。浏览器用受控响应模拟模型，后端另用 MockTransport 验证请求边界。未调用真实模型。完整 `test:e2e` 也按站点原限流顺序执行此组。
 
 另用 `.venv/bin/python -m backend.benchmarks.carbon_review_eval` 按冻存的 50 个种子恢复模拟报告和台账，对每个发现组合四种核查步骤与长短两种表述，核实确认内容与撤销后的原状态。该脚本不改冻结标签，不测分类准确率，不含浏览器或供应商请求。
+
+## 总账协作回归
+
+`.venv/bin/python -m pytest -q backend/tests/test_journal.py backend/tests/test_journal_review.py backend/tests/test_assistant.py` 核对取数、类型、跨凭证和跨版本保护、操作重放、撤销、标识复用、XLSX 文本与公式。`npm --prefix frontend run test:journal-review` 从默认首页点击总账入口，验证两档桌面尺寸、手工意见隔离、失效的旧建议、逐次授权与模拟错引、全量导出。另生成含 5,000 条分录的单张模拟凭证，从三个引用回到原行 5,001，回读借贷差额、状态及补证事项。测试没有向真实模型发送资料。

@@ -29,9 +29,13 @@
 !backend/carbon/sentences.py
 !backend/carbon/statements.py
 !backend/carbon/verification.py
+!backend/journal/NOTICE.md
 !backend/journal/__init__.py
 !backend/journal/api.py
+!backend/journal/licenses/agenticharvest-notice.txt
+!backend/journal/licenses/agenticharvest.txt
 !backend/journal/rules.py
+!backend/journal/trace.py
 !backend/journal/workbook.py
 !backend/main.py
 !backend/payment/__init__.py
@@ -82,6 +86,7 @@
 !frontend/features/carbon/monthly.css
 !frontend/features/journal/Results.tsx
 !frontend/features/journal/Workspace.tsx
+!frontend/features/journal/assistant.ts
 !frontend/features/journal/data.ts
 !frontend/features/journal/journal.css
 !frontend/features/payment/Chart.tsx

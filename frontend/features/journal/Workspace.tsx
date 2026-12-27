@@ -17,6 +17,7 @@ import {
   type Result,
   type Reviews,
 } from "./data";
+import { afterReview, emptyTrail } from "./assistant";
 import { Results, Scope } from "./Results";
 import "./journal.css";
 
@@ -38,6 +39,7 @@ export default function JournalWorkspace() {
   const [example, sample] = useState<number>();
   const [options, configure] = useState(empty);
   const [result, load] = useState<Result>();
+  const [trail, setTrail] = useState(emptyTrail);
   const [reviews, record] = useState<Reviews>({});
   const [reviewId, editId] = useState("");
   const [draft, change] = useState({ status: statuses[0], note: "" });
@@ -89,6 +91,7 @@ export default function JournalWorkspace() {
       sample(index);
       load(next);
       record({});
+      setTrail(emptyTrail());
       mark(false);
       window.scrollTo(0, 0);
     });
@@ -103,6 +106,22 @@ export default function JournalWorkspace() {
         new Blob([JSON.stringify(reviews)], { type: "application/json" }),
         "reviews.json",
       );
+      if (trail.events.length) {
+        data.append(
+          "collaboration",
+          new Blob(
+            [
+              JSON.stringify({
+                digest: result.digest,
+                revision: result.revision,
+                events: trail.events,
+              }),
+            ],
+            { type: "application/json" },
+          ),
+          "supplements.json",
+        );
+      }
       const response = await send("export", data);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await response.blob());
@@ -117,6 +136,7 @@ export default function JournalWorkspace() {
     sample(undefined);
     show("");
     record({});
+    setTrail(emptyTrail());
     mark(false);
     fail("");
     editId("");
@@ -142,6 +162,7 @@ export default function JournalWorkspace() {
     if (remove) delete next[reviewId];
     else next[reviewId] = { status: draft.status, note: draft.note.trim() };
     record(next);
+    setTrail(afterReview(trail, reviewId));
     mark(true);
     show("");
   }
@@ -162,6 +183,11 @@ export default function JournalWorkspace() {
           info={info}
           result={result}
           reviews={reviews}
+          trail={trail}
+          write={(next) => {
+            setTrail(next);
+            mark(true);
+          }}
           edit={edit}
           show={show}
           back={back}
@@ -237,7 +263,7 @@ export default function JournalWorkspace() {
             </section>
           </div>
           <footer>
-            核查与导出时，本站服务器会分别读取原表，不调用云端模型。复核意见仅保留在当前页面，离开前请导出底稿。
+            核查与导出分别读取原表，默认不调用模型。复核意见和补证清单保留在当前页面，离开前请导出底稿。
           </footer>
         </main>
       )}
@@ -305,7 +331,7 @@ export default function JournalWorkspace() {
                 开始前可填写独立源账控制数和大额门槛。参数也适用于模拟案例。检查核对范围，再按规则筛选并查看原始分录。缺少制单或审核标识的行不作同人判断。
               </p>
               <p>
-                逐张保存复核依据。导出包含全部凭证和已保存的意见，不限于当前筛选。刷新、离开或清除页面会丢失尚未导出的记录。
+                逐张保存复核依据。「审迹助手」可按所选凭证起草并撤销补证清单，点击索引回看原行。清单与复核意见分别保存，导出包含全部凭证，不限于当前筛选。刷新、离开或清除页面会丢失尚未导出的记录。
               </p>
             </>
           )}
