@@ -369,3 +369,68 @@ def test_model_cannot_approve_or_replace_carbon_evidence(change):
     content = json.dumps({"action": "proof", "refs": context.refs, **change})
     with pytest.raises(ValueError):
         api.parse(json.dumps(reply(content)).encode(), context)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"refs": ["B0002"]},
+        {"refs": ["R0001"]},
+        {"refs": ["R5002"]},
+        {"refs": ["R0002", "R0002"]},
+        {"signal": "narrative"},
+        {"signal": "amount"},
+        {"previous": "factor"},
+        {"previous": "fees"},
+        {"voucher": "J0002"},
+        {"debit": "100"},
+        {"memo": "本地摘要"},
+        {"checker": "仅限本机"},
+    ],
+)
+def test_isolate_journal_context(change):
+    context = {
+        "workspace": "journal",
+        "question": "补哪些材料",
+        "refs": ["R0002"],
+        "signal": "balance",
+    }
+    with pytest.raises(ValueError):
+        api.Context.model_validate({**context, **change})
+
+
+def test_journal_intent_and_prompt_are_limited_to_selected_fields(stub, monkeypatch):
+    _, calls = stub
+
+    def classify(request):
+        data = json.loads(request.content)
+        calls.append(data)
+        text = json.dumps({"action": "sameUser", "refs": ["R0005"]})
+        return httpx.Response(200, json=reply(text))
+
+    monkeypatch.setattr(
+        api,
+        "provider",
+        lambda: httpx.AsyncClient(transport=httpx.MockTransport(classify)),
+    )
+    body = payload()
+    body["context"] = {
+        "workspace": "journal",
+        "question": "这张制审标识怎么复核",
+        "refs": ["R0005"],
+        "signal": "sameUser",
+    }
+    result = CLIENT.post(ENDPOINT, json=body)
+    assert result.status_code == 200 and result.json()["action"] == "sameUser"
+    assert len(calls) == 1
+    system, user = calls[0]["messages"]
+    assert (
+        system["content"] == api.JOURNAL_PROMPT
+        and json.loads(user["content"]) == body["context"]
+    )
+    for action in ("factor", "fees", "reversal"):
+        content = json.dumps({"action": action, "refs": ["R0005"]})
+        with pytest.raises(ValueError):
+            api.parse(
+                json.dumps(reply(content)).encode(), api.Context(**body["context"])
+            )

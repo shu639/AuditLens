@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from backend.shared.spreadsheets import read_xlsx
 
 from .rules import RULES, VERSION, amount, analyze
+from .trace import references, replay
 from .workbook import HEADERS, SAMPLES, template, workbook
 
 router = APIRouter(prefix="/api/journal")
@@ -90,6 +91,8 @@ def evaluate(
     except Exception:  # noqa: BLE001
         raise ValueError("无法读取首表，请核对 XLSX 是否有效且未加密") from None
     result = analyze(headers, rows, limit)
+    for voucher in result["entries"]:
+        voucher["citationRefs"] = references(voucher)
     digest = hashlib.sha256(data).hexdigest()
     fingerprint = json.dumps(
         [VERSION, digest, limit, controls], sort_keys=True
@@ -115,6 +118,7 @@ def export(
     result: Annotated[dict, Depends(evaluate)],
     revision: str = Form(...),
     reviews: UploadFile | None = None,
+    collaboration: UploadFile | None = None,
 ):
     if revision != result["revision"]:
         raise HTTPException(409, "文件或核查参数已变更，请重新核查后导出")
@@ -127,4 +131,11 @@ def export(
         raise ValueError("请核对复核状态并填写 1–300 字的复核依据") from None
     if decisions.keys() - {v["id"] for v in result["entries"]}:
         raise ValueError("复核记录与当前凭证不匹配")
-    return download(workbook(result, decisions), "AuditLens-journal")
+    mapping = None
+    if collaboration is not None:
+        remaining = REVIEW_SIZE - len(data)
+        extra = collaboration.file.read(remaining + 1)
+        if len(extra) > remaining:
+            raise ValueError("复核与补证记录超过导出限制")
+        mapping = replay(result, extra)
+    return download(workbook(result, decisions, mapping), "AuditLens-journal")

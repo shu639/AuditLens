@@ -168,3 +168,68 @@ test("carbon feedback only prepares changes to an opinion or the view", () => {
     },
   );
 });
+
+test("journal suggestions are scoped to actual voucher signals", () => {
+  const v = {
+    ...subject,
+    workspace: "journal",
+    evidence: [{ id: "R0005", fact: "本地摘要" }],
+    steps: {
+      sameUser: "请核对授权日志。",
+      weekend: "核对工作日历。",
+      proof: "检查控制。",
+    },
+    signal: "multipleFlags",
+    guard: "revision:1",
+    cursor: 2,
+    short: "查授权。",
+  };
+  for (const [q, intent] of [
+    ["这笔借贷不平要补什么", "balance"],
+    ["核实下制单人和审核人", "sameUser"],
+    ["两笔重复要补什么", "duplicate"],
+    ["周末入账要查什么", "weekend"],
+    ["大额凭证", "large"],
+    ["差多少", "explain"],
+    ["帮我改凭证", "clarify"],
+    ["调低门槛", "clarify"],
+    ["自动过账", "clarify"],
+  ])
+    assert.equal(understand(q, undefined, "journal"), intent);
+  for (const invalid of [
+    "fees",
+    "factor",
+    "reversal",
+    "cutoff",
+    "large",
+    "duplicate",
+    "balance",
+  ])
+    assert.equal(makeSuggestion(v, invalid, initialView).edit, undefined);
+  assert.equal(
+    makeSuggestion(v, "sameUser", initialView).edit.after,
+    "手写\n请核对授权日志。",
+  );
+  assert.equal(
+    makeSuggestion(v, "weekend", initialView).edit.after,
+    "手写\n核对工作日历。",
+  );
+  assert.equal(
+    makeSuggestion({ ...v, before: v.steps.weekend }, "weekend", initialView)
+      .edit,
+    undefined,
+  );
+  assert.equal(makeSuggestion(subject, "weekend", initialView).edit, undefined);
+  assert.deepEqual(contextFor(v, "需要什么", false), {
+    workspace: "journal",
+    question: "需要什么",
+    refs: [],
+  });
+  assert.deepEqual(contextFor(v, "请查制审", true, "brief"), {
+    workspace: "journal",
+    question: "请查制审",
+    refs: ["R0005"],
+    signal: "multipleFlags",
+    previous: "brief",
+  });
+});

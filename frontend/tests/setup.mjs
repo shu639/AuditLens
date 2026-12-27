@@ -38,3 +38,13 @@ export async function apiGet(page, url) {
   checkLimit(response);
   return response;
 }
+
+export async function waitForFirstPage(page) {
+  // Page and input update in separate React renders. Require both before
+  // following an evidence link, including on slower desktop machines.
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.pager input[aria-label="跳转到页"]')?.value ===
+        "1" && document.querySelector(".pager button")?.disabled,
+  );
+}

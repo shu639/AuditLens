@@ -53,7 +53,9 @@ export function EvidencePanel({
           本机建议无需外部服务。
           {s.workspace === "carbon"
             ? "已确认和撤销的意见会进入复核记录、复核包和底稿，对话原文不会写入。"
-            : "协作记录仅保留在当前核查中。"}
+            : s.workspace === "journal"
+              ? "清单与已确认或撤销的操作随总账底稿导出，离开前请保存。"
+              : "协作记录仅保留在当前核查中。"}
           仅向 DeepSeek 发送你确认的内容。
         </p>
         <a

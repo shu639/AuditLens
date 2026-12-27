@@ -18,6 +18,7 @@
     "test:assistant": "node tests/assistant.mjs",
     "test:pacing": "node --test tests/pacing.test.mjs",
     "test:journal": "node tests/journal.mjs",
+    "test:journal-review": "node tests/journal-review.mjs",
     "test:reconcile": "node tests/reconcile.mjs",
     "test:reconcile:large": "node tests/reconcile-large.mjs"
   },

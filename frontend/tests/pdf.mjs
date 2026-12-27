@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { base, browserOptions, desktopPage } from "./setup.mjs";
+import {
+  base,
+  browserOptions,
+  desktopPage,
+  waitForFirstPage,
+} from "./setup.mjs";
 
 const browser = await chromium.launch(browserOptions);
 try {
@@ -84,6 +89,7 @@ try {
     await click("放大");
     await click("125%");
     await click("上一页");
+    await waitForFirstPage(p);
     assert.equal(await jump.inputValue(), "1");
     await canvas.waitFor();
     await p.screenshot({ path: "pdf-reopened-" + width + ".png" });

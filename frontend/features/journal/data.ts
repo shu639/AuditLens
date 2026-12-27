@@ -30,6 +30,7 @@ export type Entry = {
   sameRows: number[];
   group?: string;
   flags: string[];
+  citationRefs: string[];
   lines: Line[];
 };
 export const controls = {
