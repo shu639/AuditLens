@@ -5,6 +5,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
+// Do not pass the optional server credential to npm, Next, uv or a browser.
+const serverKey = process.env.DEEPSEEK_API_KEY;
+delete process.env.DEEPSEEK_API_KEY;
+
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const host = "127.0.0.1";
 const apiPort = Number(process.env.AUDIT_API_PORT || 8732);
@@ -132,6 +136,7 @@ async function main() {
       needUv,
     );
     const model = {};
+    if (serverKey) model.DEEPSEEK_API_KEY = serverKey;
     if (
       !process.env.LOCAL_ENCODER &&
       existsSync(".venv/Lib/site-packages/fastembed") &&

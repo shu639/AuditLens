@@ -2,6 +2,9 @@
 # Regenerate with python scripts/check_build_context.py --write
 **
 !backend/__init__.py
+!backend/assistant/__init__.py
+!backend/assistant/__main__.py
+!backend/assistant/api.py
 !backend/benchmarks/results/carbon_metrics.json
 !backend/benchmarks/results/metrics.json
 !backend/carbon/__init__.py

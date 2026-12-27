@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .assistant import api as assistant
 from .carbon import api as carbon
 from .journal import api as journal
 from .payment import api as payment
@@ -17,6 +18,7 @@ from .shared.runtime import FRONTEND
 limits = defaultdict(int)
 slots = asyncio.Semaphore(3)
 POST_LIMITS = {
+    "/api/assistant/propose": 4096,
     "/api/carbon/upload": 83 * 1024 * 1024,
     "/api/carbon/restore": 83 * 1024 * 1024,
     "/api/carbon/recheck": 83 * 1024 * 1024,
@@ -50,6 +52,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(assistant.router)
 app.include_router(carbon.router)
 app.include_router(payment.router)
 app.include_router(journal.router)
@@ -85,6 +88,10 @@ async def protect(req, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(req, e):
+    if req.url.path.startswith("/api/assistant/"):
+        return JSONResponse(
+            {"detail": "请核对勾选的原行，移除密钥、长编号或敏感内容"}, 422
+        )
     if req.url.path.startswith("/api/reconcile/"):
         return JSONResponse(
             {"detail": "请检查两份表格、案例编号、日期窗口和对账版本"}, 422
