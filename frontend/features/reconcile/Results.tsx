@@ -2,10 +2,14 @@ import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Search } from "lucide-react";
 import { Split } from "../../shared/Desk";
 import { Pages } from "./Pages";
+import { Picker } from "./Picker";
 import { Evidence } from "./Evidence";
 import { Review, type Action } from "./Review";
 import {
   amount,
+  members,
+  type Find,
+  type SinglePair,
   both,
   matches,
   showAmount,
@@ -27,6 +31,7 @@ export function Results({
   decisions,
   save,
   back,
+  find,
   exportBook,
   busy,
   dirty,
@@ -36,10 +41,12 @@ export function Results({
   decisions: Decisions;
   save: (next: Decisions) => void;
   back: () => void;
+  find: Find;
   exportBook: () => void;
   busy: boolean;
   dirty: boolean;
 }) {
+  const [anchor, locate] = useState<Line>();
   const [side, choose] = useState<Side>("bank");
   const [filter, limit] = useState("");
   const [q, search] = useState("");
@@ -54,8 +61,7 @@ export function Results({
   const taken = useMemo(() => {
     const map = new Map<string, Pair>();
     for (const pair of decisions.pairs) {
-      map.set(pair.bank, pair);
-      map.set(pair.book, pair);
+      for (const key of members(pair)) map.set(key, pair);
     }
     return map;
   }, [decisions.pairs]);
@@ -78,7 +84,7 @@ export function Results({
   );
 
   const pending = useMemo(() => {
-    const pairs: Pair[] = [];
+    const pairs: SinglePair[] = [];
     for (const x of filtered) {
       if (
         x.kind !== "exact" ||
@@ -285,6 +291,7 @@ export function Results({
               ctx={ctx}
               x={line}
               open={open}
+              find={() => locate(line)}
               jump={jump}
             />
           ) : (
@@ -292,6 +299,18 @@ export function Results({
           )}
         </Split>
       </main>
+      {anchor && (
+        <Picker
+          ctx={ctx}
+          anchor={anchor}
+          find={find}
+          close={() => locate(undefined)}
+          choose={(p) => {
+            locate(undefined);
+            open({ type: "确认配对", pairs: [p] });
+          }}
+        />
+      )}
       {task && (
         <Review
           ctx={ctx}

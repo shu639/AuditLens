@@ -8,6 +8,8 @@ Copyright 2024 Pravin Khandke. Licensed under the Apache License, Version 2.0.
 
 - `names.py` 将 [MatchText.nameTokens](https://github.com/pravin-khandke/open-reconcile/blob/99bd8d0e35345bdeb8278bd66f5c6b56a695d52a/backend/src/main/java/com/openreconcile/matching/MatchText.java) 的分词、后缀回退与 [Scorer.nameSimilarity](https://github.com/pravin-khandke/open-reconcile/blob/99bd8d0e35345bdeb8278bd66f5c6b56a695d52a/backend/src/main/java/com/openreconcile/matching/Scorer.java) 的两次比较移植为 Python。采用 NFKC、Unicode 字符类别、大小写折叠和 RapidFuzz，保留中文公司后缀，空名称不打分。名称相似只影响候选展示顺序。
 - `backend/tests/test_reconcile.py` 从 [ScorerTest](https://github.com/pravin-khandke/open-reconcile/blob/99bd8d0e35345bdeb8278bd66f5c6b56a695d52a/backend/src/test/java/com/openreconcile/matching/ScorerTest.java) 移植公司后缀、词序及标点测试，补充中文和缺失值反例。使用模拟数据。
+- [combinations.py](combinations.py) 从 [CombinationFinder](https://github.com/pravin-khandke/open-reconcile/blob/99bd8d0e35345bdeb8278bd66f5c6b56a695d52a/backend/src/main/java/com/openreconcile/matching/CombinationFinder.java) 移植按金额降序、前缀和剪枝、按组合长度和原候选次序排序的搜索。改为按分精确配平、每组 2 至 4 笔、双向使用、按固定访问量终止及显式披露各项截断。没有引入上游发票、税率或容差模型。
+- [test_combinations.py](../tests/test_combinations.py) 从 [CombinationFinderTest](https://github.com/pravin-khandke/open-reconcile/blob/99bd8d0e35345bdeb8278bd66f5c6b56a695d52a/backend/src/test/java/com/openreconcile/matching/CombinationFinderTest.java) 移植组合长度、排除单行、重复金额排序、分币精度与上限等案例，增加小规模穷举、双向原行防重和分配底稿校验。
 - 未引入上游服务、数据库、OCR、插件或样本。Java 项目的其余代码不在本应用内运行。
 
 ## RapidFuzz

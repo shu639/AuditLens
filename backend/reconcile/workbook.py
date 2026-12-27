@@ -1,6 +1,7 @@
 """Snapshot of the two independent populations and the reviewer's allocations."""
 
 from collections import defaultdict
+from datetime import date
 
 from backend.shared.workbooks import create, table
 
@@ -48,7 +49,7 @@ def workbook(result, decisions, assigned):
         [
             (
                 "核对规则",
-                f"{result['version']}　同一账号、同方向、等额，日期相差不超过 {result['days']} 个自然日。",
+                f"{result['version']}　同一账号、同方向、合计等额，每笔与单笔侧日期相差不超过 {result['days']} 个自然日。",
             ),
             (
                 "计算口径",
@@ -61,6 +62,10 @@ def workbook(result, decisions, assigned):
             (
                 "证据定位",
                 "B 代表银行，L 代表账面。以来源文件、首表和原行号追溯。请留存两份原件。",
+            ),
+            (
+                "分配口径",
+                "每组一行汇总。拆合组一侧为单笔，另一侧为 2 至 4 笔。分配明细按各小笔列金额，单笔侧索引可在同组重复，不重复累计整笔金额。",
             ),
             (
                 "复核范围",
@@ -105,50 +110,8 @@ def workbook(result, decisions, assigned):
             )
     by_account.autofilter(0, 0, i, 7)
 
-    register = table(
-        wb,
-        "配对明细",
-        [
-            "组号",
-            "银行索引",
-            "银行原行",
-            "账面索引",
-            "账面原行",
-            "银行账号",
-            "方向",
-            "银行金额",
-            "账面金额",
-            "银行减账面",
-            "复核依据",
-        ],
-        [12, 14, 14, 14, 14, 24, 12, 22, 22, 22, 60],
-        header,
-    )
     indexed = {r["id"]: r for s in SIDE for r in result[s]}
-    for i, pair in enumerate(decisions.pairs, 1):
-        b, l = indexed[pair.bank], indexed[pair.book]
-        register.write_row(
-            i,
-            0,
-            [
-                assigned[b["id"]],
-                b["id"],
-                b["row"],
-                l["id"],
-                l["row"],
-                b["account"],
-                "收入" if b["amount"] > 0 else "支出",
-            ],
-        )
-        register.write_number(i, 7, abs(b["amount"]) / 100, money)
-        register.write_number(i, 8, abs(l["amount"]) / 100, money)
-        register.write_formula(i, 9, f"=ROUND(H{i + 1}-I{i + 1},2)", money, 0)
-        register.write(i, 10, pair.note, text)
-        register.set_row(
-            i, min(400, 30 + 18 * (len(pair.note) // 26 + pair.note.count("\n")))
-        )
-    if decisions.pairs:
-        register.autofilter(0, 0, len(decisions.pairs), 10)
+    write_groups(wb, header, money, text, indexed, decisions.pairs, assigned)
     for side, title in SIDE.items():
         sheet = table(
             wb,
@@ -220,3 +183,128 @@ def workbook(result, decisions, assigned):
         sheet.autofilter(0, 0, len(result[side]), 16)
     wb.close()
     return buf.getvalue()
+
+
+def write_groups(wb, header, money, text, indexed, pairs, assigned):
+    register = table(
+        wb,
+        "配对明细",
+        [
+            "组号",
+            "银行索引",
+            "银行原行",
+            "账面索引",
+            "账面原行",
+            "银行账号",
+            "方向",
+            "银行金额",
+            "账面金额",
+            "银行减账面",
+            "复核依据",
+            "银行笔数",
+            "账面笔数",
+            "分配合计",
+            "银行减分配",
+        ],
+        [12, 28, 20, 28, 20, 24, 12, 22, 22, 22, 60, 12, 12, 22, 22],
+        header,
+    )
+    detail = table(
+        wb,
+        "分配明细",
+        [
+            "组号",
+            "组内序号",
+            "银行索引",
+            "银行原行",
+            "交易日期",
+            "账面索引",
+            "账面原行",
+            "记账日期",
+            "相差天数",
+            "银行账号",
+            "方向",
+            "分配金额",
+            "银行流水号",
+            "账面流水号",
+            "凭证号",
+            "银行户名",
+            "账面户名",
+        ],
+        [12, 14, 14, 14, 16, 14, 14, 16, 14, 24, 12, 22, 24, 24, 18, 32, 32],
+        header,
+    )
+    # Distribution is represented once per edge. Only a single row may
+    # connect to multiple counterparties, all inside the same verified group.
+    last = 1 + sum(max(len(p.banks), len(p.books)) for p in pairs)
+    seq = 0
+    for i, pair in enumerate(pairs, 1):
+        banks = [indexed[k] for k in pair.banks]
+        books = [indexed[k] for k in pair.books]
+        group = assigned[pair.banks[0]]
+        direction = "收入" if banks[0]["amount"] > 0 else "支出"
+        account = banks[0]["account"]
+        for j in range(max(len(banks), len(books))):
+            b = banks[0 if len(banks) == 1 else j]
+            l = books[0 if len(books) == 1 else j]
+            gap = abs(
+                (date.fromisoformat(b["date"]) - date.fromisoformat(l["date"])).days
+            )
+            allocated = l if len(banks) == 1 else b
+            seq += 1
+            detail.write_row(
+                seq,
+                0,
+                [
+                    group,
+                    j + 1,
+                    b["id"],
+                    b["row"],
+                    b["date"],
+                    l["id"],
+                    l["row"],
+                    l["date"],
+                    gap,
+                    account,
+                    direction,
+                ],
+            )
+            detail.write_number(seq, 11, abs(allocated["amount"]) / 100, money)
+            detail.write_row(
+                seq,
+                12,
+                [b["reference"], l["reference"], l["voucher"], b["party"], l["party"]],
+                text,
+            )
+            detail.set_row(seq, 36)
+        register.write(i, 0, group)
+        for column, side in ((1, banks), (3, books)):
+            if len(side) == 1:
+                register.write_row(i, column, [side[0]["id"], side[0]["row"]])
+            else:
+                register.write(i, column, " / ".join(x["id"] for x in side), text)
+                register.write(
+                    i, column + 1, " / ".join(str(x["row"]) for x in side), text
+                )
+        register.write_row(i, 5, [account, direction])
+        amount = abs(sum(r["amount"] for r in banks)) / 100
+        register.write_number(i, 7, amount, money)
+        register.write_number(i, 8, abs(sum(r["amount"] for r in books)) / 100, money)
+        row = i + 1
+        register.write_formula(i, 9, f"=ROUND(H{row}-I{row},2)", money, 0)
+        register.write(i, 10, pair.note, text)
+        register.write_row(i, 11, [len(banks), len(books)])
+        register.write_formula(
+            i,
+            13,
+            f"=ROUND(SUMIF('分配明细'!$A$2:$A${last},A{row},'分配明细'!$L$2:$L${last}),2)",
+            money,
+            amount,
+        )
+        register.write_formula(i, 14, f"=ROUND(H{row}-N{row},2)", money, 0)
+        register.set_row(
+            i, min(400, 44 + 18 * (len(pair.note) // 26 + pair.note.count("\n")))
+        )
+    if pairs:
+        register.autofilter(0, 0, len(pairs), 14)
+        detail.autofilter(0, 0, seq, 16)

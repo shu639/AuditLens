@@ -37,7 +37,35 @@ export type Result = Record<Side, Line[]> & {
   days: number;
 };
 export type Files = Partial<Record<Side, File>>;
-export type Pair = { bank: string; book: string; note: string };
+export type SinglePair = { bank: string; book: string; note: string };
+export type Pair =
+  | SinglePair
+  | { bank: string[]; book: string; note: string }
+  | { bank: string; book: string[]; note: string };
+export const ids = (value: string | string[]) =>
+  Array.isArray(value) ? value : [value];
+export const isGroup = (p: Pair) =>
+  Array.isArray(p.bank) || Array.isArray(p.book);
+export const members = (p: Pair) => [...ids(p.bank), ...ids(p.book)];
+export type Proposals = {
+  anchor: string;
+  revision: string;
+  eligible: number;
+  eligibleIds: string[];
+  searched: number;
+  visited: number;
+  collected: number;
+  limits: {
+    parts: number;
+    pool: number;
+    nodes: number;
+    collect: number;
+    results: number;
+  };
+  cutoffs: ("pool" | "nodes" | "collect" | "results")[];
+  groups: string[][];
+};
+export type Find = (anchor: string, signal: AbortSignal) => Promise<Proposals>;
 export type Decisions = { pairs: Pair[]; notes: Record<string, string> };
 export const empty: Decisions = { pairs: [], notes: {} };
 export type Context = {
@@ -113,9 +141,10 @@ export function payload(
   }
   return form;
 }
-export async function send(path: string, body: FormData) {
+export async function send(path: string, body: FormData, signal?: AbortSignal) {
   const response = await fetch(origin + path, {
     method: "POST",
+    signal,
     body,
     headers: { "X-Audit": "1" },
   });

@@ -37,7 +37,7 @@
     npm.cmd --prefix frontend run build
     npm.cmd --prefix frontend run test:e2e
 
-前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon、test:payment、test:journal 或 test:reconcile。测试产物进入 frontend/test-results，不提交到仓库。另可运行 `npm.cmd --prefix frontend run test:reconcile:large`，用根目录 .venv 生成两张各 5,000 笔的模拟表，通过浏览器上传、复核、导出并逐行回读。
+前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon、test:payment、test:journal 或 test:reconcile。测试产物进入 frontend/test-results，不提交到仓库。另可运行 `npm.cmd --prefix frontend run test:reconcile:large`，用根目录 .venv 生成两轮两侧各 5,000 笔的模拟资料，通过浏览器复核一对一与超出推荐范围的拆合分配，导出并逐行回读。
 
 从旧目录升级时重新运行 npm.cmd --prefix frontend ci。根目录旧 node_modules、out、.next 和旧启动方式不再使用。Python 继续使用根目录 .venv。
 

@@ -3,6 +3,10 @@ import { Pages } from "./Pages";
 import { Modal } from "../../shared/Desk";
 import {
   amount,
+  ids,
+  members,
+  isGroup,
+  type SinglePair,
   both,
   dayGap,
   direction,
@@ -18,7 +22,8 @@ import {
 
 export type Action =
   | { type: "核对范围" }
-  | { type: "确认配对" | "批量复核"; pairs: Pair[] }
+  | { type: "确认配对"; pairs: [Pair] }
+  | { type: "批量复核"; pairs: SinglePair[] }
   | { type: "原行备注"; row: Line }
   | { type: "撤销配对"; pair: Pair };
 
@@ -106,6 +111,48 @@ export function SourceLine({ x, ctx }: { x: Line; ctx: Context }) {
   );
 }
 
+export function GroupDetails({
+  ctx,
+  pair,
+  selected,
+  jump,
+}: {
+  ctx: Context;
+  pair: Pair;
+  selected?: Line;
+  jump?: (x: Line) => void;
+}) {
+  const banks = ids(pair.bank),
+    books = ids(pair.book);
+  const total = banks.reduce((sum, id) => sum + ctx.rows.get(id)!.amount, 0);
+  return (
+    <div className="rc-group">
+      <div className="between rc-group-total">
+        <b>
+          银行 {banks.length} 笔 · 账面 {books.length} 笔
+        </b>
+        <strong>{showAmount(total)}</strong>
+      </div>
+      {members(pair).map((id) => {
+        const x = ctx.rows.get(id)!;
+        return (
+          <div key={id} className="rc-group-line">
+            <SourceLine ctx={ctx} x={x} />
+            {jump &&
+              (selected === x ? (
+                <small>当前原行</small>
+              ) : (
+                <button className="rc-jump" onClick={() => jump(x)}>
+                  查看 {id}
+                </button>
+              ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Review({
   ctx,
   task,
@@ -154,22 +201,36 @@ export function Review({
         <Scope ctx={ctx} />
       ) : (
         <>
-          {single && (
+          {single && isGroup(single) ? (
             <>
-              <SourceLine x={rows.get(single.bank)!} ctx={ctx} />
-              <SourceLine x={rows.get(single.book)!} ctx={ctx} />
-              {task.type === "撤销配对" ? (
-                <p>
-                  这两笔将重新计入未确认收支，配对依据会被移除。原行备注保留。
-                </p>
-              ) : (
-                <p>
-                  请核对回单与凭证的交易对象、流水号和入账期间。相差{" "}
-                  {dayGap(rows.get(single.bank)!, rows.get(single.book)!)}{" "}
-                  天，确认后双方原行不可重复使用。
-                </p>
-              )}
+              <GroupDetails ctx={ctx} pair={single} />
+              <p>
+                {task.type === "撤销配对"
+                  ? "撤销会释放整组原行并移除配对依据，独立备注保留。"
+                  : "双方合计相等。请逐行核对账号、户名、日期、回单和凭证后再确认，整组原行将一起占用。"}
+              </p>
             </>
+          ) : (
+            single && (
+              <>
+                <SourceLine x={rows.get(ids(single.bank)[0])!} ctx={ctx} />
+                <SourceLine x={rows.get(ids(single.book)[0])!} ctx={ctx} />
+                {task.type === "撤销配对" ? (
+                  <p>
+                    这两笔将重新计入未确认收支，配对依据会被移除。原行备注保留。
+                  </p>
+                ) : (
+                  <p>
+                    请核对回单与凭证的交易对象、流水号和入账期间。相差{" "}
+                    {dayGap(
+                      rows.get(ids(single.bank)[0])!,
+                      rows.get(ids(single.book)[0])!,
+                    )}{" "}
+                    天，确认后双方原行不可重复使用。
+                  </p>
+                )}
+              </>
+            )
           )}
           {task.type === "批量复核" && (
             <>

@@ -228,8 +228,16 @@ def test_excel_preserves_identifiers_source_rows_control_totals_and_text():
     res = upload(bank, book, {"revision": result["revision"]}, d)
     assert res.status_code == 200
     wb = openpyxl.load_workbook(BytesIO(res.content))
-    assert wb.sheetnames == ["核对概览", "分户核对", "配对明细", "银行流水", "账面收付"]
-    overview, accounts, pairs, b, l = wb.worksheets
+    assert wb.sheetnames == [
+        "核对概览",
+        "分户核对",
+        "配对明细",
+        "分配明细",
+        "银行流水",
+        "账面收付",
+    ]
+    overview, accounts, pairs, detail, b, l = wb.worksheets
+    assert detail["C2"].value == "B0003" and detail["L2"].value == 1000.01
     assert overview["B4"].value == sha256(bank).hexdigest()
     assert overview["B5"].value == 2 and overview["C5"].value == 1
     assert overview["B7"].value == 1000.01 and overview["B10"].value == 0.01

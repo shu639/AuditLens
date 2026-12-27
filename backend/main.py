@@ -24,6 +24,7 @@ POST_LIMITS = {
     "/api/journal/check": journal.POST_LIMIT,
     "/api/journal/export": journal.POST_LIMIT,
     "/api/reconcile/check": reconcile.POST_LIMIT,
+    "/api/reconcile/combinations": reconcile.POST_LIMIT,
     "/api/reconcile/export": reconcile.POST_LIMIT,
 }
 
