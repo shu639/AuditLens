@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Search } from "lucide-react";
 import { Split } from "../../shared/Desk";
+import { ReviewAssistant } from "../../shared/assistant/Assistant";
+import { initialView, looks } from "../../shared/assistant/plans";
+import { bankSubject } from "./assistant";
 import { Pages } from "./Pages";
 import { Picker } from "./Picker";
 import { Evidence } from "./Evidence";
@@ -46,6 +49,7 @@ export function Results({
   busy: boolean;
   dirty: boolean;
 }) {
+  const [view, setView] = useState(initialView);
   const [anchor, locate] = useState<Line>();
   const [side, choose] = useState<Side>("bank");
   const [filter, limit] = useState("");
@@ -138,7 +142,10 @@ export function Results({
   }
   return (
     <>
-      <main className="workspace rc-results">
+      <main
+        className="workspace rc-results"
+        data-density={looks[view.style].density}
+      >
         <div className="between heading">
           <div>
             <button onClick={back}>
@@ -153,6 +160,12 @@ export function Results({
             </h2>
           </div>
           <div className="actions">
+            <ReviewAssistant
+              view={view}
+              change={setView}
+              disabled={busy}
+              subject={line ? bankSubject(ctx, line, jump, save) : undefined}
+            />
             <button
               className="outline"
               onClick={() => open({ type: "核对范围" })}
@@ -194,7 +207,12 @@ export function Results({
             <b>{amount(totalsBySide[side].openExpense)}</b>
           </div>
         </div>
-        <Split>
+        <Split
+          control={{
+            width: view.width,
+            setWidth: (width) => setView({ ...view, width }),
+          }}
+        >
           <section className="card pane rc-list" aria-label="原始明细">
             <div className="tabs">
               {both.map((s) => (

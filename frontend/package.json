@@ -8,6 +8,8 @@
     "test:carbon": "node tests/carbon.mjs",
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:assistant:unit": "node --test tests/assistant-unit.mjs",
+    "test:assistant": "node tests/assistant.mjs",
     "test:pacing": "node --test tests/pacing.test.mjs",
     "test:journal": "node tests/journal.mjs",
     "test:reconcile": "node tests/reconcile.mjs",

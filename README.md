@@ -16,6 +16,10 @@
 - 回到窗口按回车，可停止本次启动的服务。已有服务会复用原配置，需在原窗口停止。两个服务均已运行时，重复双击只会打开页面。
 - 默认前端端口为 3000，后端为 8732。端口冲突时不会强制结束其他程序，可在启动前设置环境变量 AUDIT_WEB_PORT 与 AUDIT_API_PORT。
 
+### 使用审迹助手
+
+从银行对账结果页打开「审迹助手」，可以核对差额、起草补证备注或调整证据布局。所有修改先预览，确认后可撤销。默认在本机运行。选用个人 DeepSeek 时可双击 **一键启动协作.cmd** 在本机启动窗口隐藏输入密钥。详见[操作和隐私边界](docs/usage.md#审迹助手)。
+
 ### 构建并预览静态页面
 
 在仓库根目录运行以下命令。
@@ -54,7 +58,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [108 个项目索引](docs/research/audit-projects.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [108 个项目索引](docs/research/audit-projects.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

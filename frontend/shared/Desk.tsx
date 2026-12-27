@@ -1,8 +1,16 @@
 import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import { GripVertical, Search, X } from "lucide-react";
 
-export function Split({ children }: { children: [ReactNode, ReactNode] }) {
-  const [width, setWidth] = useState(48);
+export function Split({
+  children,
+  control,
+}: {
+  children: [ReactNode, ReactNode];
+  control?: { width: number; setWidth: (value: number) => void };
+}) {
+  const [localWidth, resize] = useState(48);
+  const width = control?.width ?? localWidth;
+  const setWidth = control?.setWidth ?? resize;
   const clamp = (n: number) =>
     setWidth(Math.max(36, Math.min(64, Math.round(n))));
   return (

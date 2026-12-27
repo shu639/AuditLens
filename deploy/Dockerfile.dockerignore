@@ -2,6 +2,9 @@
 # Regenerate with python scripts/check_build_context.py --write
 **
 !backend/__init__.py
+!backend/assistant/__init__.py
+!backend/assistant/__main__.py
+!backend/assistant/api.py
 !backend/benchmarks/results/carbon_metrics.json
 !backend/benchmarks/results/metrics.json
 !backend/carbon/__init__.py
@@ -66,6 +69,7 @@
 !frontend/features/reconcile/Results.tsx
 !frontend/features/reconcile/Review.tsx
 !frontend/features/reconcile/Workspace.tsx
+!frontend/features/reconcile/assistant.ts
 !frontend/features/reconcile/bank.css
 !frontend/features/reconcile/data.ts
 !frontend/next.config.mjs
@@ -80,5 +84,13 @@
 !frontend/shared/Pdf.tsx
 !frontend/shared/StartPage.tsx
 !frontend/shared/WorkspaceNav.tsx
+!frontend/shared/assistant/Assistant.tsx
+!frontend/shared/assistant/EvidencePanel.tsx
+!frontend/shared/assistant/History.tsx
+!frontend/shared/assistant/assistant.css
+!frontend/shared/assistant/citations.ts
+!frontend/shared/assistant/license.ts
+!frontend/shared/assistant/plans.ts
+!frontend/shared/assistant/transport.ts
 !frontend/shared/start.css
 !frontend/tsconfig.json
