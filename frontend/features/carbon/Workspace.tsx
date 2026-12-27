@@ -664,11 +664,13 @@ export default function CarbonWorkspace() {
                   <div key={i} className="metric">
                     <input
                       type="checkbox"
+                      aria-label={"采用指标 " + (i + 1)}
                       checked={x.enabled}
                       onChange={(e) => change(i, { enabled: e.target.checked })}
                     />
                     <select
                       value={x.key}
+                      aria-label={"指标名称 " + (i + 1)}
                       onChange={(e) => change(i, { key: e.target.value })}
                     >
                       {Object.entries(info.labels).map(([k, v]) => (
@@ -677,18 +679,32 @@ export default function CarbonWorkspace() {
                         </option>
                       ))}
                     </select>
-                    {["year", "raw", "unit"].map((k) => (
+                    {[
+                      ["year", "年度"],
+                      ["raw", "数值"],
+                      ["unit", "单位"],
+                    ].map(([k, label]) => (
                       <input
                         key={k}
                         value={x[k]}
-                        title={k}
-                        placeholder={k === "unit" ? info.units[x.key] : k}
+                        title={label}
+                        aria-label={label}
+                        placeholder={
+                          k === "unit" && x.original !== "多值待核"
+                            ? info.units[x.key]
+                            : label
+                        }
                         onChange={(e) => change(i, { [k]: e.target.value })}
                       />
                     ))}
                     <button onClick={() => focus({ refs: [x.ref] })}>
                       P{c.chunks[x.ref].page}
                     </button>
+                    {x.original === "多值待核" && x.enabled && (
+                      <small className="metric-ambiguity">
+                        原文有多个数值或口径。请点击页码，按原文填写年度、数值和单位，或取消此项。其他期间可分别补录。
+                      </small>
+                    )}
                   </div>
                 ))}
                 {limit < p.metrics.length && (

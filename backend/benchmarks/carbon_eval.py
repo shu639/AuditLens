@@ -15,7 +15,8 @@ def score(pairs):
     return f"{p:.1%} / {r:.1%} / {2 * p * r / max(1e-9, p + r):.1%}"
 
 
-def experiment():
+def experiment(results=None):
+    output = RESULTS if results is None else results
     start = time.monotonic()
     tests = defaultdict(list)
     hits = defaultdict(int)
@@ -131,7 +132,7 @@ def experiment():
         }
     )
     for name, d in [("carbon_metrics", metrics), ("carbon_cases", cases)]:
-        (RESULTS / (name + ".json")).write_text(
+        (output / (name + ".json")).write_text(
             json.dumps(d, ensure_ascii=False, indent=2), encoding="utf8"
         )
     print(metrics)

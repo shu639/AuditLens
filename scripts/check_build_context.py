@@ -18,6 +18,8 @@ RUNTIME = {
     "backend/requirements.txt",
     "backend/carbon/greenwashing_rules.json",
     "backend/carbon/NOTICE.md",
+    "backend/carbon/licenses/climatextract.txt",
+    "backend/carbon/licenses/quantulum3.txt",
     "backend/carbon/licenses/impact-framework.txt",
     "backend/carbon/licenses/ofintech-desk.txt",
     "backend/carbon/licenses/ofintech-desk-notice.txt",

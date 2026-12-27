@@ -6,6 +6,7 @@ from decimal import Decimal as D
 from typing import NamedTuple
 
 from .data import dec, fmt, labels, scale, spec, tidy, unit_pattern, units
+from .scopes import scope_text
 from .greenwashing import DEFAULTS, candidates, score, version
 
 DOWN = r"下降|减少|降低|下降了|削减"
@@ -29,6 +30,11 @@ class Evidence(NamedTuple):
 
 
 def metric_key(t):
+    for key, label in (("s1", "范围一"), ("s2", "范围二"), ("s3", "范围三")):
+        if label in t:
+            if re.search("强度|单位产品|营收", t):
+                return None
+            return key
     if "营收" in t and "排放" in t:
         return "revenue"
     if "强度" in t or "单位产品" in t:
@@ -102,7 +108,10 @@ def missing(reason):
 
 
 def check_clause(text, meta, index, excluded):
-    t = tidy(text)
+    reading, split_scope = scope_text(text)
+    if split_scope:
+        return missing("范围编号、期间或多重数值待人工拆分")
+    t = tidy(reading)
     key = metric_key(t)
     year = str(meta["year"])
     if not key or re.search(
@@ -118,7 +127,7 @@ def check_clause(text, meta, index, excluded):
         and tidy(meta["boundary"]) not in t
     ):
         return missing("声明涉及特定主体，需核实组织边界")
-    other_years = re.findall(r"(?<![比较])(?<!相比)(20\d\d)年", t)
+    other_years = re.findall(r"(?<![比较])(?<!相比)(20\d\d)(?:年|(?=范围[一二三]))", t)
     if any(y != year for y in other_years):
         return missing("期间与报告年度不一致")
     current = lookup(index, year, key, excluded)
@@ -263,11 +272,12 @@ def analyze(case, plan, result):
                 }
             )
         # Hybrid retrieval suggests additional reading only. It cannot prove a claim.
+        statement_key = metric_key(tidy(scope_text(s["text"])[0]))
         related = [
             int(p["index"])
             for p in case.get("parts", [])
             if p["index"] not in excluded
-            and metric_key(tidy(p["text"])) == metric_key(tidy(s["text"]))
+            and metric_key(tidy(scope_text(p["text"])[0])) == statement_key
         ][:3]
         s.update(
             checks=checks,

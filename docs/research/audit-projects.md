@@ -1,8 +1,8 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 采集于北京时间 2026 年 12 月 27 日 · 首批 108 个公开仓库，补充 4 个，共 112 个
+[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 7 个，共 115 个 · 北京时间 2026 年 12 月 28 日更新
 
-按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。项目名称链接到采集时的说明文件，日期为该次默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
+按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。项目名称链接到采集时的说明文件，日期为该次默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
 许可栏只摘录仓库、包或相应目录的声明，供进一步核对，不表示代码、数据、商标和模型可以一并使用。未识别表示未从本次检查的入口确认统一授权。归档表示 GitHub 已标记 archived。日期只用于固定证据，不表示工具经过实测或仍有维护。
 
@@ -172,6 +172,14 @@
 | K02 [achalp/hermetic](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/README.md) · [实现](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/grounding.ts)<br>2026-10-06 | 工具 · [MIT](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/LICENSE) | 核验自然语言回答里的数字是否有计算依据。 | 关注服务端校验上下文编号，审计差异不套用其宽松误差比例。 |
 | K03 [IBM/agenticharvest](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/README.md) · [实现](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/src/agenticharvest/domains/excel/ocel.py)<br>2026-12-01 | 工具 · [Apache-2.0](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/LICENSE) | 将工具读写映射到事件、工作簿和工作表对象。 | 适合复核操作留痕。需区分系统事件和企业真实业务事件。 |
 | K04 [ruc-datalab/DeepAnalyze](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/README.md) · [实现](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/API/utils.py)<br>2026-11-02 | 工具 · [MIT](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/LICENSE) | 从多轮分析和工具输出整理报告及附录。 | 只考虑经确认的内容与来源映射，不开放任意脚本执行。 |
+
+## L 排放数据提取与核对
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| L01 [gist-sustainability/climatextract](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/README.md) · [实现](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/climatextract/evaluate_helpers.py) · [验证](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/tests/test_acceptance.py)<br>2026-12-15 | 工具 · [MIT](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/LICENSE) | 从 PDF 抽取排放指标，按数值、单位、页码评价。 | 已移植评测方法，增加年度和证据标签核对。未接入上游云存储、模型和 MLflow。 |
+| L02 [nielstron/quantulum3](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/README.md) · [实现](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/quantulum3/parser.py) · [验证](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/quantulum3/tests/test_parse_ranges.py)<br>2026-12-21 | 工具 · [MIT](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/LICENSE) | 把数量和单位从自然语言中分离，追踪原始位置。 | 移植阅读副本的符号与空格规范化。审迹保留 PDF 原始坐标，按范围编号与中文字段处理。 |
+| L03 [phaywang/climate-emissions-tracker](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/README.md) · [实现](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/src/extractors/extraction/helpers.py) · [验证](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/tests/eval/metrics.py)<br>2026-06-10 | 工具 · [MIT](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/LICENSE) | 检索披露候选页并区分范围二地点法、市场法。 | 同一行同时出现两种方法时保留人工核实。未引入网页抓取、云模型或自动选值。 |
 
 ## 许可标注与核查方法
 
