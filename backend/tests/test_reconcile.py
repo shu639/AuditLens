@@ -254,3 +254,21 @@ def test_dense_candidates_do_not_expand_to_all_pairs():
         assert r["kind"] == "exact" and r["count"] == 5000 and r["limited"]
         assert len(r["preview"]) == MAX_PREVIEW
         assert r["preview"][0]["id"][1:] == r["id"][1:]
+
+
+def test_streamed_xlsx_cannot_hide_column_81_or_truncate_sparse_rows():
+    def streamed(extra):
+        wb = openpyxl.Workbook(write_only=True)
+        ws = wb.create_sheet("模拟无维度流式表")
+        ws.append(["交易日期", *HEADERS])
+        ws.append(line()[:6] + extra)
+        buf = BytesIO()
+        wb.save(buf)
+        return buf.getvalue()
+
+    book = make("book", [line()])
+    good = upload(streamed([]), book)
+    assert good.status_code == 200
+    assert good.json()["bank"][0]["kind"] == "exact"
+    wide = upload(streamed([None] * 74 + ["列外金额"]), book)
+    assert wide.status_code == 422 and "80 列" in wide.json()["detail"]

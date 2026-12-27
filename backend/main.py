@@ -1,13 +1,16 @@
-import asyncio, time
-from contextlib import asynccontextmanager
+import asyncio
+import time
 from collections import defaultdict
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.exceptions import RequestValidationError
+
 from .carbon import api as carbon
-from .payment import api as payment
 from .journal import api as journal
+from .payment import api as payment
 from .reconcile import api as reconcile
 from .shared.runtime import FRONTEND
 
@@ -82,7 +85,9 @@ async def protect(req, call_next):
 @app.exception_handler(RequestValidationError)
 async def invalid(req, e):
     if req.url.path.startswith("/api/reconcile/"):
-        return JSONResponse({"detail": "请检查两份表格、案例编号、日期窗口和对账版本"}, 422)
+        return JSONResponse(
+            {"detail": "请检查两份表格、案例编号、日期窗口和对账版本"}, 422
+        )
     return JSONResponse({"detail": "请检查必填字段、日期、金额和付款阶段"}, 422)
 
 
