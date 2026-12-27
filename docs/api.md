@@ -6,6 +6,10 @@ API 前缀 /api/carbon。POST upload 接收 report 和可选 ledger，demo/0 至
 
 执行核查后，GET rules 返回当前 rules、defaults、version 和 ruleVersion。POST rules 提交 rules、version 和 ruleVersion，版本冲突返回 409。仅允许修改九类规则的 weight 和 terms。GET statements 的 sections 按章节和风险等级汇总全部声明。POST export 的 kind 可选 xlsx、pdf、docx 或 zip。加密复核包格式 3 保存规则、历史配置与人工判断，仍可恢复格式 2。
 
+`result.coverage` 列出外购电力按月计数。按 `year` 生成十二条 `months`，包含 `month`、原表 `row`（缺月为 null）、`status`、`issues`（code、label、action、blocking）。`supplied` 为本年度行数，`excluded` 为非本年行数，`aligned` 为可比行数，`eligible` 为复算条件满足的月份，`calculated` 和 `compared` 分别为已复算及有月度披露可比较的月数，`pending` 为含任一提示的月数。`disabled` 只列 CA-08 至 CA-10 中被排除的程序。排除 CA-10 后条件仍展示，calculated 和 compared 均为 0。
+
+原台账 `ledger` 保留可选字符串 `factorYear`，不回填计划值。`result.rows` 通过 `sourceId` 关联 `coverage.sources` 中本版 EF 编号、title、year、origin、yearOrigin 和 refs。未提供有效来源时不分配编号。refs 和 factorRef 是从零开始的报告 chunks 下标，对应 Excel 的 E 序号需加 1。原行号从工作表第一行算起。月度资格由后端重算，旧复核包无需写入派生结果。
+
 ## 付款核查接口
 
 Next.js 静态前端使用 Tailwind、ECharts、PDF.js。FastAPI 处理上传和导出。PyMuPDF 读取条款与坐标，openpyxl 读取原始行，XlsxWriter 写底稿。BM25、向量与 RRF 融合后按金额和触发词重排，供脱敏预览及可选 LangGraph 工作流使用。规则草稿直接解析全文。仅启用模型时执行首轮六片段提取、结构校验、引文比对和最多一次扩展到十二片段的重试。模型不负责金额判断。

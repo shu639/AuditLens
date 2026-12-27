@@ -15,7 +15,13 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
       chart = e.init(ref.current!);
       observer.observe(ref.current!);
       const monthly = n >= 2;
-      const cats = monthly ? r.rows.map((x: any) => x.month) : years;
+      const months = r.coverage.months;
+      const cats = monthly
+        ? months.map((m: { month: string }) => m.month)
+        : years;
+      const points = new Map<number, any>(
+        r.rows.map((row: any) => [row.row, row]),
+      );
       const abnormal = new Set(
         r.items.filter((x: any) => x.program >= 11).flatMap((x: any) => x.rows),
       );
@@ -36,9 +42,20 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
       };
       const point = (key: string, i: number) =>
         monthly
-          ? r.rows[i]
+          ? points.get(months[i].row)
           : valid.find((x: any) => x.key === key && x.year === years[i]);
-      if (!cats.length) {
+      const visible = (i: number) =>
+        !months[i].issues.some((x: { code: string }) =>
+          ["scope", "boundary", "method"].includes(x.code),
+        );
+      if (
+        !cats.length ||
+        (monthly &&
+          !months.some(
+            (_: unknown, i: number) =>
+              visible(i) && keys.some((k) => point(k, i)?.[k]),
+          ))
+      ) {
         chart.setOption({
           title: {
             text: "请补充可比数据",
@@ -64,7 +81,7 @@ export default function Plot({ r, focus }: { r: any; focus: any }) {
           yAxisIndex: n === 2 ? j : 0,
           data: cats.map((_: any, i: number) => {
             const x = point(k, i);
-            if (!x || x.skip || (monthly && !x[k])) return null;
+            if (!x || (monthly && (!visible(i) || !x[k]))) return null;
             return {
               value: +(monthly ? x[k] : x.value),
               itemStyle: {

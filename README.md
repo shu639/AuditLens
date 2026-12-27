@@ -2,6 +2,8 @@
 
 面向电脑端的碳披露、合同付款、总账凭证与银行对账工作台。支持原文定位、数据复算、风险复核和工作底稿导出。
 
+在「碳排放审计」选「排放数据差异」，打开「月度证据」逐月复算外购电力。选择月份可查看原表行、报告因子、来源及适用年度。缺失项目可在「补充资料」回查。详见[月度核查步骤](docs/usage.md#外购电力月度核查)。
+
 ## 团队协作
 
 请先阅读 [协作规范](AGENTS.md)。问题和设计需求统一登记到 [GitHub Issues](https://github.com/shu639/AuditLens/issues)，从最新 main 建立对应分支，完成验证后通过 PR 合并。
@@ -62,7 +64,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [108 个项目索引](docs/research/audit-projects.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [112 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

@@ -15,6 +15,7 @@ import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { KnowledgeDialog } from "../../shared/KnowledgeDialog";
 import { Pdf } from "../../shared/Pdf";
 import Plot from "./Chart";
+import { CoverageLink, Monthly, OriginalMonth } from "./Monthly";
 import { RuleEditor } from "./RuleEditor";
 import { Statements } from "./Statements";
 import "./carbon.css";
@@ -312,6 +313,15 @@ export default function CarbonWorkspace() {
     : [];
   const findings = r?.items || [];
   const onHome = !c || home;
+  const selectedRow =
+    left === 1 &&
+    rows.length === 1 &&
+    c?.ledger.find((row: { row: number }) => row.row === rows[0]);
+  function openMonths() {
+    if (tab === 4) return;
+    T(4);
+    if (left === 1 && rows.length) R([]);
+  }
   function card(x: any) {
     const a = c.reviews[x.id];
     return (
@@ -500,7 +510,12 @@ export default function CarbonWorkspace() {
               {left === 0 ? (
                 <Pdf data={c} index={index} jump={jump} key={c.id} />
               ) : left === 1 ? (
-                <div className="pad ledger" key={rows.join(",")}>
+                <div
+                  className={
+                    "pad ledger" + (selectedRow ? " single-month" : "")
+                  }
+                  key={rows.join(",")}
+                >
                   <div className="between">
                     <small>月份 · 电量 kWh · 产量 t · 排放 tCO₂e</small>
                     <button onClick={() => R([])}>全部记录</button>
@@ -549,6 +564,7 @@ export default function CarbonWorkspace() {
                       </tbody>
                     </table>
                   </div>
+                  {selectedRow && <OriginalMonth row={selectedRow} />}
                   {!c.ledger.length && (
                     <p>尚未上传台账。执行核查后可在整改复核阶段追加资料。</p>
                   )}
@@ -754,17 +770,18 @@ export default function CarbonWorkspace() {
               </section>
             ) : stage === 1 ? (
               <section className="card pane">
-                <div className="tabs">
+                <div className="tabs carbon-check-tabs">
                   {[
                     "核查总览",
                     "声明核验",
                     "审计发现 " + findings.length,
                     "补充资料",
+                    "月度核查",
                   ].map((x, i) => (
                     <button
                       key={x}
                       className={tab === i ? "selected" : ""}
-                      onClick={() => T(i)}
+                      onClick={() => (i === 4 ? openMonths() : T(i))}
                     >
                       {x}
                     </button>
@@ -778,6 +795,7 @@ export default function CarbonWorkspace() {
                   )}
                   {tab === 0 ? (
                     <>
+                      <CoverageLink coverage={r.coverage} open={openMonths} />
                       <Plot r={r} focus={focus} />
                       <h3>需复核的发现</h3>
                       {findings.map((x: any) => (
@@ -880,8 +898,18 @@ export default function CarbonWorkspace() {
                     >
                       {card}
                     </Findings>
+                  ) : tab === 4 ? (
+                    <Monthly
+                      coverage={r.coverage}
+                      rows={r.rows}
+                      chunks={c.chunks}
+                      focus={focus}
+                    />
                   ) : (
                     <>
+                      {r.coverage.pending > 0 && (
+                        <CoverageLink coverage={r.coverage} open={openMonths} />
+                      )}
                       {findings.map((x: any) => (
                         <article key={x.id}>
                           <strong>
@@ -905,7 +933,7 @@ export default function CarbonWorkspace() {
                         ))}
                     </>
                   )}
-                  {!findings.length && tab !== 1 && (
+                  {!findings.length && tab !== 1 && tab !== 4 && (
                     <p>当前可执行程序未发现异常。请继续检查证据不足的程序。</p>
                   )}
                 </div>
@@ -1211,7 +1239,7 @@ export default function CarbonWorkspace() {
                 </p>
                 <h3>02　确认口径</h3>
                 <p>
-                  检查范围、地点法或市场法、报告期和因子来源。仅在可比时勾选确认。请排除不同单位、边界或不适用的条目。
+                  检查范围、地点法或市场法、报告期和因子来源。台账使用独立来源时，请同时填写因子适用年度。同来源可沿用计划中的适用年度。仅在可比时勾选确认。请排除不同单位、边界或不适用的条目。
                 </p>
                 <h3>03　复核与导出</h3>
                 <p>

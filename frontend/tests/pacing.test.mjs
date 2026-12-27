@@ -46,7 +46,7 @@ test("waits for enough calls to expire, not just the first", () => {
 
 test("the measured suites and their full budgets fit every starting second", () => {
   const measured = {
-    carbon: 24,
+    carbon: 25,
     payment: 27,
     statements: 25,
     journal: 18,
@@ -54,6 +54,7 @@ test("the measured suites and their full budgets fit every starting second", () 
     assistant: 14,
     shelf: 38,
     pdf: 26,
+    months: 21,
   };
   const batches = suites.map(([name, reserve]) => {
     assert.ok(measured[name] <= reserve);

@@ -1,4 +1,5 @@
 from backend.carbon.data import D, tidy, dec, fmt, units, scale, labels
+from backend.carbon.monthly import assess, out_of_tolerance, text, valid_plan_factor
 import re, statistics
 from collections import defaultdict
 from pydantic import BaseModel, Field
@@ -205,7 +206,7 @@ def audit(case, plan):
             )
     agreed = (
         m.get("comparable") is True
-        and bool(m.get("boundary"))
+        and bool(tidy(text(m.get("boundary"))))
         and m.get("method") in ["地点法", "市场法"]
     )
 
@@ -383,61 +384,22 @@ def audit(case, plan):
                     level="高",
                     reason="减排表述与总量方向相反",
                 )
-    rows = []
-    bad = []
-    calc = []
-    months = []
-    for raw in case["ledger"]:
-        r = dict(raw)
-        rows.append(r)
-        if not r["month"].startswith(y + "-"):
-            r["skip"] = "非本年度"
-            continue
-        if (
-            not agreed
-            or (r["method"] and r["method"] != m["method"])
-            or (r["boundary"] and tidy(r["boundary"]) != tidy(m["boundary"]))
-        ):
-            r["skip"] = "边界或方法未确认或不符"
-            bad.append(r["row"])
-            continue
-        months.append(r)
-        if r["power"] and r["output"] and dec(r["output"]):
-            r["usage"] = str(round(dec(r["power"]) / dec(r["output"]), 9))
-        if (
-            not r["power"]
-            or not r["factor"]
-            or not dec(r["factor"])
-            or not (r["source"] or (m.get("source") and m.get("factorYear") == y))
-        ):
-            r["skip"] = "缺电量、有效因子或来源"
-            continue
-        v = dec(r["power"]) * dec(r["factor"]) / 1000
-        r["calc"] = str(v)
-        calc.append(r)
-        if r.get("usage"):
-            r["intensity"] = str(v / dec(r["output"]))
-        if r["electric"]:
-            r["diff"] = str(v - dec(r["electric"]))
+    f = get("factor")
+    plan_factor_valid = valid_plan_factor(m)
+    monthly = assess(case, p, agreed, f)
+    rows = monthly.rows
+    months = monthly.comparable
+    calc = monthly.calculated
+    bad = monthly.scope_exclusions
     if bad:
         flag(
             8, "L", "部分台账行与报告边界、方法不匹配或未确认，已排除。", boundary, bad
         )
-    f = get("factor")
     pw = get("power")
     el = get("electric")
     if f or months:
-        missing = [
-            r["row"]
-            for r in months
-            if not r["factor"]
-            or not dec(r["factor"])
-            or not (r["source"] or m.get("source"))
-            or (f and abs(dec(r["factor"]) - f[0]) > f[2])
-        ]
-        if missing or (
-            f and (not m.get("source") or m.get("factorYear") != y or not f[0])
-        ):
+        missing = monthly.factor_issues
+        if missing or (f and (not plan_factor_valid or not f[0])):
             flag(
                 9,
                 "A",
@@ -446,10 +408,12 @@ def audit(case, plan):
                 missing,
             )
         else:
-            done(9, "已核对因子和来源字段")
+            done(9, "已核对所列因子、来源及适用年度，来源真实性仍需核实")
     comparisons = []
 
     def compare(tag, label, v, z, tol, refs, ids, unit="tCO2e"):
+        if 10 in p.disabled:
+            return
         diff = v - z
         comparisons.append(
             dict(
@@ -487,8 +451,7 @@ def audit(case, plan):
         and f
         and el
         and f[0]
-        and m.get("source")
-        and m.get("factorYear") == y
+        and plan_factor_valid
     ):
         compare(
             "R",
@@ -517,8 +480,7 @@ def audit(case, plan):
         and f
         and el
         and f[0]
-        and m.get("source")
-        and m.get("factorYear") == y
+        and plan_factor_valid
     ):
         quantity = sum(dec(r["power"]) for r in calc)
         breakdown = [
@@ -562,13 +524,7 @@ def audit(case, plan):
                     [r["row"] for r in months],
                     u,
                 )
-    mismatches = [
-        r
-        for r in calc
-        if "diff" in r
-        and abs(D(r["diff"]))
-        > max(D(".005"), D(1).scaleb(D(r["electric"]).as_tuple().exponent) / 2)
-    ]
+    mismatches = [r for r in calc if out_of_tolerance(r)]
     if any("diff" in r for r in calc):
         done(10, "已执行月度复算")
     if mismatches:
@@ -616,7 +572,7 @@ def audit(case, plan):
                 )
     for i, a in enumerate(procedures, 1):
         if i == 10 and rows and len(calc) < 12:
-            a["note"] += f"；可复算 {len(calc)}/12 个月，未按完整台账核对全年"
+            a["note"] += f"。可复算 {len(calc)}/12 个月，未按完整台账核对全年"
             if a["status"] != "发现异常":
                 a["status"] = "证据不足"
         if i in p.disabled:
@@ -626,6 +582,7 @@ def audit(case, plan):
         procedures=procedures,
         items=items,
         rows=rows,
+        coverage=monthly.coverage,
         comparisons=comparisons,
         breakdown=breakdown,
         comparable=bool(agreed),

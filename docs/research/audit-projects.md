@@ -1,8 +1,8 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 采集于北京时间 2026 年 12 月 27 日 · 108 个公开仓库
+[返回选型报告](audit-landscape.md) · 采集于北京时间 2026 年 12 月 27 日 · 首批 108 个公开仓库，补充 4 个，共 112 个
 
-按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。项目名称链接到采集时的说明文件，日期为该次默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
+按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。项目名称链接到采集时的说明文件，日期为该次默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
 许可栏只摘录仓库、包或相应目录的声明，供进一步核对，不表示代码、数据、商标和模型可以一并使用。未识别表示未从本次检查的入口确认统一授权。归档表示 GitHub 已标记 archived。日期只用于固定证据，不表示工具经过实测或仍有维护。
 
@@ -163,6 +163,15 @@
 | J06 [LeeMangold/OpenGRC](https://github.com/LeeMangold/OpenGRC/blob/67b251ff04549f38242c940cf4eaa827b1167306/README.md)<br>2026-12-14 | 受限平台 · [Elastic 2.0](https://github.com/LeeMangold/OpenGRC/blob/67b251ff04549f38242c940cf4eaa827b1167306/LICENSE.txt) | 把供应商风险、控制和审计安排集中到自托管平台。 | 仓库有 Elastic 许可限制，只做产品需求对照。 |
 | J07 [micaelleos/GreenWashing-Score](https://github.com/micaelleos/GreenWashing-Score/blob/1d4d71087c117942927f01b78c40d67a58222fe3/readme.md)<br>2025-03-31 | 受限原型 · [专用商业条款](https://github.com/micaelleos/GreenWashing-Score/blob/1d4d71087c117942927f01b78c40d67a58222fe3/LICENSE) | 对 ESG 报告文本提出漂绿疑点并展示评分。 | 项目有专门商业许可说明，仅比较展示思路。 |
 | J08 [Skatteetaten/saf-t](https://github.com/Skatteetaten/saf-t/blob/e254335340e5ece4626502a2276425be54edf69e/README.md)<br>2026-12-14 | 规范资料 · 未识别 | 发布挪威 SAF-T 结构、代码表和示例文件。 | 只研究交换格式边界。不同国家、版本和材料的条件需分别核实。 |
+
+## K 证据关联与审计协作补充
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| K01 [OfinTech/ofinTech-Desk](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/README.md) · [实现](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/desk_engine/files/evidence.py)<br>2026-12-20 | 工具 · [Apache-2.0](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/LICENSE) | 用编号关联计算、底稿和来源，写入前核对审批。 | v1.6.0。月度因子、来源批注和内部回查已移植。 |
+| K02 [achalp/hermetic](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/README.md) · [实现](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/grounding.ts)<br>2026-10-06 | 工具 · [MIT](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/LICENSE) | 核验自然语言回答里的数字是否有计算依据。 | 关注服务端校验上下文编号，审计差异不套用其宽松误差比例。 |
+| K03 [IBM/agenticharvest](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/README.md) · [实现](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/src/agenticharvest/domains/excel/ocel.py)<br>2026-12-01 | 工具 · [Apache-2.0](https://github.com/IBM/agenticharvest/blob/8313bf7f55b9180851545f0bda2059c077c4e214/LICENSE) | 将工具读写映射到事件、工作簿和工作表对象。 | 适合复核操作留痕。需区分系统事件和企业真实业务事件。 |
+| K04 [ruc-datalab/DeepAnalyze](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/README.md) · [实现](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/API/utils.py)<br>2026-11-02 | 工具 · [MIT](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/LICENSE) | 从多轮分析和工具输出整理报告及附录。 | 只考虑经确认的内容与来源映射，不开放任意脚本执行。 |
 
 ## 许可标注与核查方法
 

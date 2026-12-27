@@ -9,6 +9,7 @@
     $env:LOCAL_ENCODER="BAAI/bge-small-zh-v1.5"
     .venv\Scripts\python -m backend.benchmarks.carbon_eval
     npm.cmd --prefix frontend run test:carbon
+    npm.cmd --prefix frontend run test:months
     npm.cmd --prefix frontend run test:payment
 
 carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，后 20 套使用不同企业、不同排序及文字模板。每份标注依次为声明矛盾、电力差异、单位电耗离群、异常重复。评测使用当前生成器基于种子给出的预期标签。两组仍共享生成器及部分数值规律，不代表第三方盲测。证据指标检查发现是否命中至少一项预期来源，Recall@5 每份报告统计三个目标片段。基础核对使用单个关键词、逐行乘法及固定阈值。实际耗时因硬件和模型缓存而异，未测人工时间节约。云端能力不在本地评测内。演示资料及例子不作为鉴证结论。
