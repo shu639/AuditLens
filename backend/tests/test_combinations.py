@@ -140,7 +140,7 @@ def test_scope_excludes_mixed_sign_cross_account_late_or_consumed():
     assert r["eligible"] == 2 and r["groups"] == [["L0002", "L0003"]]
     occupied = {"pairs": [pair("B0003", "L0003")]}
     r = post("combinations", ask, occupied, sources).json()
-    assert r["eligible"] == 1 and r["groups"] == []
+    assert r["eligible"] == 1 and r["groups"] == [] and r["eligibleIds"] == ["L0002"]
     assert (
         post(
             "combinations", dict(fields, anchor="L0003"), occupied, sources
@@ -249,5 +249,6 @@ def test_large_pool_prioritizes_reference_before_name_date_and_original_order():
     l = parse("book", [DATE_LABEL["book"], *HEADERS], rows)
     r = proposals(b, l, 3, {}, "B0002")
     assert r["eligible"] == 5000 and r["searched"] == 60
+    assert len(set(r["eligibleIds"])) == 5000
     assert r["groups"][0] == ["L5001", "L5000"]
     assert r["cutoffs"] == ["pool", "results"]

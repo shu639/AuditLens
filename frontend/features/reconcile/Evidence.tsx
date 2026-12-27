@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { SourceLine, type Action } from "./Review";
+import { GroupDetails, SourceLine, type Action } from "./Review";
 import {
   amount,
+  ids,
+  isGroup,
   compatible,
   dayGap,
   matches,
@@ -19,11 +21,13 @@ export function Evidence({
   ctx,
   x,
   open,
+  find,
   jump,
 }: {
   ctx: Context;
   x: Line;
   open: (a: Action) => void;
+  find: () => void;
   jump: (line: Line) => void;
 }) {
   const { rows, result, decisions, info, taken } = ctx;
@@ -34,13 +38,45 @@ export function Evidence({
   const [q, search] = useState("");
   const [page, go] = useState(0);
   const possible = useMemo(() => {
-    if (assigned) return [rows.get(assigned[other])!];
+    if (assigned) return ids(assigned[other]).map((id) => rows.get(id)!);
     if (!all) return x.preview.map((c) => rows.get(c.id)!);
     return result[other].filter(
       (y) => (sameRef(x, y) || compatible(x, y, result.days)) && matches(y, q),
     );
   }, [x, result, other, assigned, rows, all, q]);
   const shown = assigned ? possible : possible.slice(page * 6, page * 6 + 6);
+  if (assigned && isGroup(assigned)) {
+    const code =
+      "P" + String(decisions.pairs.indexOf(assigned) + 1).padStart(4, "0");
+    return (
+      <section className="card pane rc-evidence" aria-label="对账证据">
+        <div className="between rc-title">
+          <h2>
+            {sides[side]} · 原行 {x.row}
+          </h2>
+          <button
+            className="outline"
+            onClick={() => open({ type: "原行备注", row: x })}
+          >
+            {decisions.notes[x.id] ? "编辑备注" : "添加备注"}
+          </button>
+        </div>
+        <div className="pad">
+          <div className="between">
+            <b>已确认 · {code}</b>
+            <button
+              className="outline"
+              onClick={() => open({ type: "撤销配对", pair: assigned })}
+            >
+              整组撤销
+            </button>
+          </div>
+          <div className="rc-reason">复核依据　{assigned.note}</div>
+          <GroupDetails pair={assigned} ctx={ctx} selected={x} jump={jump} />
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="card pane rc-evidence" aria-label="对账证据">
       <div className="between rc-title">
@@ -72,18 +108,25 @@ export function Evidence({
           <h3>
             {sides[other]} · {assigned ? "已配对" : "对照记录"}
           </h3>
-          {!assigned && x.limited && (
-            <button
-              className="outline"
-              onClick={() => {
-                go(0);
-                search("");
-                expand(!all);
-              }}
-            >
-              {all ? "返回推荐" : "查看全部候选"}
-            </button>
-          )}
+          <div className="actions">
+            {!assigned && (
+              <button className="outline" onClick={find}>
+                查找拆合
+              </button>
+            )}
+            {!assigned && x.limited && (
+              <button
+                className="outline"
+                onClick={() => {
+                  go(0);
+                  search("");
+                  expand(!all);
+                }}
+              >
+                {all ? "返回推荐" : "查看全部候选"}
+              </button>
+            )}
+          </div>
         </div>
         {!assigned && x.limited && (
           <small className="rc-limit">
@@ -108,7 +151,7 @@ export function Evidence({
           <p>
             {all
               ? "没有符合这些条件的对侧记录。"
-              : "未找到可对照的记录。请核查导出区间、开户账号、收付方向及在途业务，可添加备注保留待查事项。"}
+              : "没有同号或合格的单笔对照。若该笔对应多行，请查找拆合。也可核查导出区间、账号和在途业务，添加备注保留待查事项。"}
           </p>
         )}
         {shown.map((y) => {

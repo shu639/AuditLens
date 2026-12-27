@@ -322,6 +322,7 @@ def proposals(bank, book, days, assigned, anchor):
     return {
         "anchor": anchor,
         "eligible": len(pool),
+        "eligibleIds": [x.id for x in pool],
         "searched": min(len(pool), combinations.MAX_CANDIDATES),
         "limits": {
             "parts": combinations.MAX_PARTS,

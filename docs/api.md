@@ -67,7 +67,7 @@ decisions 为 UTF-8 JSON 文件，最多 20 MB。pairs 中每对包含银行与�
 BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对。用 example=3 和 days=3 调用 /check 后，将响应的 revision 原样传回 /combinations 或 /export。两种操作均从原件重算并验证全部已确认组。组合查询不会写入或占用原行。
 
 - anchor 取尚未确认的 B 或 L 索引。对侧必须同账号、同方向，逐笔与 anchor 的日期差不超过 days，单笔金额小于 anchor，且未被占用。
-- 返回的 groups 各项是对侧 2 至 4 个不同原行索引的数组。每组按分加总精确等于 anchor。eligible 表示符合条件的原行总数，searched 表示实际纳入搜索的行数，visited 是访问次数，collected 是截至停止时收集的组合数。
+- 返回的 groups 各项是对侧 2 至 4 个不同原行索引的数组。每组按分加总精确等于 anchor。eligible 表示符合条件的原行总数，eligibleIds 提供手动选择所需的完整可用索引，searched 表示实际纳入搜索的行数，visited 是访问次数，collected 是截至停止时收集的组合数。
 - limits 给出 parts、pool、nodes、collect 和 results 上限。cutoffs 非空表示受限，pool、nodes、collect、results 分别对应只取前 60 行、访问 60,000 次、收集 2,000 组、只显示前 10 组。即使为空，也只涵盖 2 至 4 笔的合规组合。
 - 模拟 B0002 返回 [["L0002","L0003"]]。配对的一侧使用单个字符串，另一侧可以使用索引数组。可以人工复核不在推荐内的组，服务器仍逐笔检查原件。拆合组不得多对多、混用方向、部分分配、重复用行或遗漏依据。
 

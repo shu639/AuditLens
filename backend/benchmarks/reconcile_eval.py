@@ -10,7 +10,11 @@ COUNT = 5_000
 
 def generate():
     # Keep a separate fixture contract so a generator change cannot mask a regression.
-    for side, date in (("bank", "交易日期"), ("book", "记账日期")):
+    for side, date in (
+        ("bank", "交易日期"),
+        ("book", "记账日期"),
+        ("combined", "交易日期"),
+    ):
         wb = Workbook(write_only=True)
         sheet = wb.create_sheet(f"模拟明细-{side}")
         sheet.append(
@@ -33,7 +37,7 @@ def generate():
                     "CNY",
                     f"TEST-{i:04}" if i > 1 else None,
                     "模拟往来",
-                    500,
+                    1000 if side == "combined" and i == 1 else 500,
                     None,
                     f"模拟交易{i}",
                 ]
@@ -65,6 +69,37 @@ def check():
         assert row[7:11] == (500, 500, 0, "模拟清单逐号核验")
     wb.close()
     print("Verified 10,000 source rows, 4,999 matches and both outstanding amounts.")
+    wb = load_workbook(Path("dense-split.xlsx"), read_only=True, data_only=True)
+    summary = wb["核对概览"]
+    assert (summary["B6"].value, summary["C6"].value) == (COUNT - 1, COUNT)
+    assert (summary["B9"].value, summary["C9"].value) == (500, 0)
+    groups = wb["配对明细"]
+    assert groups.max_row == COUNT
+    for i, row in enumerate(groups.iter_rows(min_row=2, values_only=True)):
+        assert row[0] == f"P{i + 1:04}"
+        assert row[7] == row[8] == row[13] == (1000 if i == 0 else 500)
+        assert row[9] == row[14] == 0
+    detail = wb["分配明细"]
+    assert detail.max_row == COUNT + 1
+    for i, row in enumerate(detail.iter_rows(min_row=2, values_only=True)):
+        assert row[11] == 500
+        if i < 2:
+            assert row[0] == "P0001" and row[2] == "B0002"
+            assert row[5] == ("L0002" if i == 0 else "L5001")
+        else:
+            assert (
+                row[0] == f"P{i:04}"
+                and row[2] == f"B{i + 1:04}"
+                and row[5] == f"L{i + 1:04}"
+            )
+    for name in ("银行流水", "账面收付"):
+        for i, row in enumerate(wb[name].iter_rows(min_row=2, values_only=True), 2):
+            expected = "P0001" if i == 2 or i == COUNT + 1 else f"P{i - 1:04}"
+            if name == "银行流水" and i == COUNT + 1:
+                expected = None
+            assert row[14] == expected
+    wb.close()
+    print("Verified selection beyond preview, 5,000 allocations, no double use.")
 
 
 if __name__ == "__main__":

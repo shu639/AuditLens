@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Download, LoaderCircle } from "lucide-react";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
 import { Drop } from "../../shared/StartPage";
@@ -15,6 +15,8 @@ import {
   sides,
   type Decisions,
   type Files,
+  type Find,
+  type Proposals,
   type Info,
   type Result,
 } from "./data";
@@ -85,6 +87,22 @@ export default function ReconcileWorkspace() {
       window.scrollTo(0, 0);
     });
   }
+  const find = useCallback<Find>(
+    async (anchor, signal) => {
+      if (!result) throw Error("请先导入两表");
+      const body = payload(files, example, result.days, {
+        revision: result.revision,
+        decisions,
+      });
+      body.append("anchor", anchor);
+      const r = await send("combinations", body, signal);
+      const data: Proposals = await r.json();
+      if (data.revision !== result.revision || data.anchor !== anchor)
+        throw Error("原件或所查原行已变动，请重新核对");
+      return data;
+    },
+    [files, example, result, decisions],
+  );
   function exportBook() {
     if (!result) return;
     void run("正在重算并生成对账底稿", async () => {
@@ -147,6 +165,7 @@ export default function ReconcileWorkspace() {
             decisions={decisions}
             save={save}
             back={back}
+            find={find}
             exportBook={exportBook}
             busy={!!busy}
             dirty={dirty}
@@ -309,7 +328,11 @@ function Guide({ section }: { section: string }) {
           设置允许相差的自然日，示例也使用此窗口。对照银行与账面的范围和总额，切换来源查看单边项目。点击原行核对候选，确认前查阅回单和凭证。选错时可从任一侧撤销。备注会跟随原行保留。
         </p>
         <p>
-          导出会重新提交两份原件和全部配对、备注，按原件重算。导出不限当前筛选条件。离开或刷新会清除本页复核，请先确认下载成功。
+          在金额较大的原行点击「查找拆合」，核实同账号、同向、窗口内的 2 至 4
+          笔收付能否配平。若推荐受限，选择「手选原行」检索全部可用小笔。确认需填写依据，撤销会释放整组。
+        </p>
+        <p>
+          查找拆合与导出会重新提交两份原件和全部配对、备注，按原件重算。导出不限当前筛选条件。离开或刷新会清除本页复核，请先确认下载成功。
         </p>
       </>
     );
@@ -340,6 +363,13 @@ function Guide({ section }: { section: string }) {
             0.01 元、相差 4 天。
           </p>
         </article>
+        <article>
+          <b>合并付款与分笔到账</b>
+          <p>
+            银行 B0002 的 1,000 元等于账面 600 元和 400 元。账面 L0004
+            对应两笔到账。B0005 有两组同额解，B0006 差一分钱不应配平。
+          </p>
+        </article>
       </>
     );
   return (
@@ -367,6 +397,13 @@ function Guide({ section }: { section: string }) {
         <b>单边待查</b>
         <p>
           检查账户映射、期间、银行手续费、在途收付、拆分或漏记。余额是否相符还需核验期初、期末及其他未达项。
+        </p>
+      </article>
+      <article>
+        <b>拆分或合并</b>
+        <p>
+          一笔大额可对应 2 至 4
+          笔小额。逐行核对户名、流水号、日期与原始凭据。组合只表明金额合计相同。触及上限时可能漏掉合规组合，可从全部可用原行手选。不能跨账号或用反向抵消差额。
         </p>
       </article>
     </>
