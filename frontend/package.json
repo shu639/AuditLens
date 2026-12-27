@@ -6,6 +6,7 @@
     "prebuild": "node scripts/prepare.mjs",
     "predev": "node scripts/prepare.mjs",
     "test:carbon": "node tests/carbon.mjs",
+    "test:shelf": "node tests/shelf.mjs",
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:assistant:unit": "node --test tests/assistant-unit.mjs",

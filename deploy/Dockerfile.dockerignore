@@ -92,5 +92,8 @@
 !frontend/shared/assistant/license.ts
 !frontend/shared/assistant/plans.ts
 !frontend/shared/assistant/transport.ts
+!frontend/shared/shelf/Shelf.tsx
+!frontend/shared/shelf/shelf.css
+!frontend/shared/shelf/store.ts
 !frontend/shared/start.css
 !frontend/tsconfig.json

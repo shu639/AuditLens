@@ -719,7 +719,7 @@ export default function Home() {
             {modal === "删除资料" ? (
               <>
                 <p>
-                  本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。
+                  本次文件、核查结果和复核意见将被清除。请先导出需要保留的底稿。如有本机暂存副本，请在「资料暂存」单独移除。
                 </p>
                 <button className="primary" onClick={reset}>
                   删除并返回首页

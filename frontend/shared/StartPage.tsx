@@ -1,4 +1,5 @@
 import "./start.css";
+import { Shelf } from "./shelf/Shelf";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, Download, X } from "lucide-react";
 
@@ -87,6 +88,18 @@ export function Drop({
         </span>
         {error && <small role="alert">{error}</small>}
       </label>
+      <Shelf
+        target={{
+          title,
+          ext,
+          max,
+          current: file,
+          select: (picked) => {
+            setError("");
+            change(picked);
+          },
+        }}
+      />
       {file && (
         <button
           className="remove"
@@ -204,8 +217,8 @@ export function StartPage({
         </section>
       </div>
       <footer>
-        资料在本站服务器解析，2
-        小时后自动清理。仅在您确认后向云端模型发送选定的脱敏片段。
+        开始核查后，本站保留会话 2 小时。暂存副本仅存本机，24
+        小时后失效。向云端模型发送脱敏片段前需单独确认。
       </footer>
     </main>
   );

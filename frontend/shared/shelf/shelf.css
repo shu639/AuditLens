@@ -1,0 +1,141 @@
+.shelf-nav {
+  margin-left: auto;
+}
+.shelf-nav + .help {
+  margin-left: 0;
+}
+@media (max-width: 1400px) {
+  nav:has(.shelf-nav),
+  nav:has(.shelf-nav) .links {
+    gap: 22px;
+  }
+  nav:has(.shelf-nav) .links {
+    margin-left: 4px;
+  }
+}
+.slot:has(.shelf-link) {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+}
+.shelf-link {
+  font-size: 13px;
+  color: #52565f;
+  justify-self: center;
+  padding: 2px 6px;
+}
+.shelf-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shelf {
+  width: min(760px, 90vw);
+  max-height: 90dvh;
+  overflow: auto;
+  margin: auto;
+  border: 1px solid var(--line);
+  padding: 22px 26px;
+  color: var(--ink);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #0002;
+}
+.shelf::backdrop {
+  background: rgb(22 24 29 / 32%);
+}
+.shelf[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shelf h2 small {
+  margin-left: 12px;
+}
+.shelf p,
+.shelf-notice,
+.shelf-confirm {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.shelf p:not(.shelf-error),
+.shelf-confirm {
+  background: #f6f7f8;
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.shelf-toolbar,
+.shelf-confirm,
+.shelf-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shelf-toolbar button,
+.shelf-list button,
+.shelf-confirm button {
+  flex: none;
+}
+.shelf-toolbar input[type="search"] {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.shelf-toolbar input[hidden] {
+  display: none;
+}
+.shelf-clear,
+.shelf .shelf-error {
+  font-size: 13px;
+  color: #98382b;
+}
+.shelf-confirm div,
+.shelf-list li div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.shelf-confirm .primary {
+  min-width: 0;
+  padding: 7px 15px;
+  font-size: 13px;
+}
+.shelf-list {
+  overflow: auto;
+  min-height: 100px;
+  max-height: 40vh;
+  border-block: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.shelf-list li {
+  padding: 10px 4px;
+}
+.shelf-list li + li {
+  border-top: 1px solid var(--line);
+}
+.shelf-list strong,
+.shelf-list small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-list strong {
+  font-size: 14px;
+}
+.shelf-list button:not(.outline) {
+  padding: 7px;
+  border-radius: 6px;
+}
+.shelf-list button:not(.outline):hover {
+  background: #f5f5f6;
+}
+.shelf-empty {
+  justify-content: center;
+  color: var(--muted);
+  height: 115px;
+}
+.shelf-list .outline {
+  width: 102px;
+  padding: 6px 0;
+}
