@@ -8,6 +8,7 @@
     "test:carbon": "node tests/carbon.mjs",
     "test:months": "node tests/months.mjs",
     "test:scopes": "node tests/scopes.mjs",
+    "test:workbook": "node tests/workbook.mjs",
     "test:pdf": "node tests/pdf.mjs",
     "test:shelf": "node tests/shelf.mjs",
     "test:payment": "node tests/payment.mjs",

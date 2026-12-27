@@ -14,6 +14,7 @@ from .journal import api as journal
 from .payment import api as payment
 from .reconcile import api as reconcile
 from .shared.runtime import FRONTEND
+from .workbook import api as workbook
 
 limits = defaultdict(int)
 slots = asyncio.Semaphore(3)
@@ -23,6 +24,8 @@ POST_LIMITS = {
     "/api/carbon/restore": 83 * 1024 * 1024,
     "/api/carbon/recheck": 83 * 1024 * 1024,
     "/api/upload": 2 * payment.SIZE + 4096,
+    "/api/workbook/check": workbook.SIZE + 65536,
+    "/api/workbook/export": workbook.POST_LIMIT,
     "/api/journal/check": journal.POST_LIMIT,
     "/api/journal/export": journal.POST_LIMIT,
     "/api/reconcile/check": reconcile.POST_LIMIT,
@@ -56,6 +59,7 @@ app.include_router(assistant.router)
 app.include_router(carbon.router)
 app.include_router(payment.router)
 app.include_router(journal.router)
+app.include_router(workbook.router)
 app.include_router(reconcile.router)
 
 
@@ -88,6 +92,8 @@ async def protect(req, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(req, e):
+    if req.url.path.startswith("/api/workbook/"):
+        return JSONResponse({"detail": "请提供 XLSX 原件和对应核查版本"}, 422)
     if req.url.path.startswith("/api/assistant/"):
         return JSONResponse(
             {"detail": "请核对勾选的原行，移除密钥、长编号或敏感内容"}, 422
