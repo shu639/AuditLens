@@ -4,6 +4,7 @@ import pymupdf as pdf
 import xlsxwriter
 from backend.shared.spreadsheets import read_xlsx
 from backend.shared.retrieval import rank
+from .scopes import scope_text
 
 # Code, label, canonical unit, accepted disclosure terminology
 spec = [
@@ -13,9 +14,9 @@ spec = [
         "tCO2e",
         r"(?:温室气体|碳|二氧化碳当量)?排放总量|温室气体排放量|总排放量",
     ),
-    ("s1", "范围一", "tCO2e", r"范围[一1]|Scope1"),
-    ("s2", "范围二", "tCO2e", r"范围[二2]|Scope2"),
-    ("s3", "范围三", "tCO2e", r"范围[三3]|Scope3"),
+    ("s1", "范围一", "tCO2e", r"范围一"),
+    ("s2", "范围二", "tCO2e", r"范围二"),
+    ("s3", "范围三", "tCO2e", r"范围三"),
     ("electric", "外购电力排放", "tCO2e", r"(?:外购电力|购电|外购电)排放量?"),
     ("power", "外购电量", "kWh", r"外购电量|购入电量|外购电力(?!排放)|购电量"),
     ("output", "产品产量", "t", r"产品产量|产量"),
@@ -253,7 +254,8 @@ def extract(chunks):
     metrics = []
     claims = []
     for i, c in enumerate(chunks):
-        t = tidy(c["text"])
+        reading, split_scope = scope_text(c["text"])
+        t = tidy(reading)
         if re.search(
             "绿色|低碳|减排|碳中和|零碳|净零|排放.{0,12}(下降|减少|降低|增长)|边界.{0,6}(变化|调整)",
             t,
@@ -264,12 +266,16 @@ def extract(chunks):
             if not m:
                 continue
             tail = t[m.end() :]
+            scope = key in ("s1", "s2", "s3")
+            if key == "total" and re.search("范围[一二三]", t):
+                # A scoped GHG amount cannot also supply the entity total.
+                continue
             if key == "total" and re.match("同比|变化率|增幅", tail):
                 continue
-            num = re.search(
-                r"(?<![a-zA-Z])[-+]?\d[\d,]*(?:\.\d+)?",
-                re.sub("CO2", "CO₂", tail, flags=re.I),
-            )
+            number_pattern = r"[-+]?\d[\d,]*(?:\.\d+)?"
+            if not scope:
+                number_pattern = r"(?<![a-zA-Z])" + number_pattern
+            num = re.search(number_pattern, re.sub("CO2", "CO₂", tail, flags=re.I))
             if not num or num.start() > 20:
                 continue
             prefix = tail[: num.start()]
@@ -281,16 +287,24 @@ def extract(chunks):
                 and tail[num.end() :].startswith("年")
             ):
                 continue
-            um = re.match(unit_pattern, tail[num.end() :], re.I) or re.search(
-                unit_pattern, prefix, re.I
-            )
+            if scope:
+                # Do not infer tonnes from the t in "location" or "total".
+                unit_rx = rf"(?:{unit_pattern})(?![a-zA-Z/])"
+                um = re.match(unit_rx, tail[num.end() :], re.I) or re.search(
+                    rf"(?<![a-zA-Z]){unit_rx}", prefix, re.I
+                )
+            else:
+                um = re.match(unit_pattern, tail[num.end() :], re.I) or re.search(
+                    unit_pattern, prefix, re.I
+                )
             u = um[0] if um else ("年" if unit == "年" else "")
             if unit == "年" and not re.fullmatch("20[0-9]{2}", num[0]):
                 continue
             yrs = re.findall(r"20\d{2}", t[: m.start()])
             val = num[0].rstrip(",")
             if (
-                len(re.findall(r"\d+[.,]?\d*", c["text"])) > 2
+                not scope
+                and len(re.findall(r"\d+[.,]?\d*", c["text"])) > 2
                 and re.search(r"\d\s+\d", c["text"])
                 and c["kind"] != "表格"
             ):
@@ -304,16 +318,19 @@ def extract(chunks):
                 dec(val)
             except ValueError:
                 continue
+            unresolved = scope and (
+                split_scope or bool(re.search("强度|单位产品|营收", t))
+            )
             metrics.append(
                 dict(
                     key=key,
-                    raw=val,
-                    unit=u,
-                    year=yrs[-1] if yrs else year,
+                    raw="" if unresolved else val,
+                    unit="" if unresolved else u,
+                    year="" if unresolved else yrs[-1] if yrs else year,
                     ref=i,
                     enabled=True,
                     method=c["kind"],
-                    original=val + u,
+                    original="多值待核" if unresolved else val + u,
                 )
             )
     if len(metrics) > 2000:

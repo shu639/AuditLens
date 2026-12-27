@@ -13,12 +13,15 @@
 !backend/carbon/data.py
 !backend/carbon/greenwashing.py
 !backend/carbon/greenwashing_rules.json
+!backend/carbon/licenses/climatextract.txt
 !backend/carbon/licenses/impact-framework.txt
 !backend/carbon/licenses/ofintech-desk-notice.txt
 !backend/carbon/licenses/ofintech-desk.txt
+!backend/carbon/licenses/quantulum3.txt
 !backend/carbon/monthly.py
 !backend/carbon/output.py
 !backend/carbon/rules.py
+!backend/carbon/scopes.py
 !backend/carbon/sentences.py
 !backend/carbon/statements.py
 !backend/carbon/verification.py

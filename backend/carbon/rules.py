@@ -192,13 +192,21 @@ def audit(case, plan):
     for x in p.metrics:
         if x.ref >= len(chunks) or x.key not in units:
             raise ValueError("请检查指标证据或类型")
+        if x.enabled and not x.raw.strip():
+            raise ValueError(
+                "请核实原文并补充年度、数值、单位，或排除该项：" + labels[x.key]
+            )
         f = scale(x.unit, units[x.key])
         if x.enabled and (not f or not re.fullmatch("20[0-9]{2}", x.year)):
             raise ValueError("请核实或排除单位、年度无法识别的指标：" + labels[x.key])
-        v = dec(x.raw) * f
-        if x.enabled and x.key != "rate" and v < 0:
+        v = dec(x.raw) * f if x.raw.strip() else None
+        if x.enabled and x.key != "rate" and v is not None and v < 0:
             raise ValueError("请复核负值或排除净额指标")
-        obj = dict(**x.model_dump(), value=str(v) if f else None, standard=units[x.key])
+        obj = dict(
+            **x.model_dump(),
+            value=str(v) if f and v is not None else None,
+            standard=units[x.key],
+        )
         metrics.append(obj)
         if x.enabled:
             defs[x.year, x.key].append(

@@ -1,6 +1,6 @@
 import io, json, pyzipper, xlsxwriter, textwrap
 from .greenwashing import DEFAULTS
-from backend.carbon.data import pdf, fmt, labels, D
+from backend.carbon.data import pdf, fmt, labels, D, dec
 
 
 def package(c, password):
@@ -239,7 +239,7 @@ def excel(c):
                 labels[x["key"]],
                 x["year"],
                 x["original"],
-                D(x["raw"]),
+                dec(x["raw"]) if x["raw"].strip() else "",
                 x["unit"],
                 D(x["value"]) if x["value"] else "",
                 x["standard"],

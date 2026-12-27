@@ -14,6 +14,12 @@
 
 carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，后 20 套使用不同企业、不同排序及文字模板。每份标注依次为声明矛盾、电力差异、单位电耗离群、异常重复。评测使用当前生成器基于种子给出的预期标签。两组仍共享生成器及部分数值规律，不代表第三方盲测。证据指标检查发现是否命中至少一项预期来源，Recall@5 每份报告统计三个目标片段。基础核对使用单个关键词、逐行乘法及固定阈值。实际耗时因硬件和模型缓存而异，未测人工时间节约。云端能力不在本地评测内。演示资料及例子不作为鉴证结论。
 
+### 冻结报告回归
+
+直接在根目录运行 `.venv/bin/python -m backend.benchmarks.scope_eval`，Windows 用 `.venv\Scripts\python.exe -m backend.benchmarks.scope_eval`。该命令以临时目录执行原有评测，比较已提交的 50 组种子、企业、模板、标签、分组和预测，另从模拟台账电量与预设差额重算范围二披露数，分别验证数值、单位、年度、页码与证据标签。不会改写原评测文件。未配置 LOCAL_ENCODER 时使用本机字符哈希，其检索结果应与指定嵌入模型区分。冻结样本不代表真实企业准确率。
+
+运行 `npm --prefix frontend run test:scopes` 从工作台上传第 31 份报告和追加多列歧义的模拟件。验证 PDF 高亮、留空待核、人工修正、排除、导出和证据回查。源码与上游验证依据见[项目索引 L 组](research/audit-projects.md#l-排放数据提取与核对)和[开源归属](../backend/carbon/NOTICE.md)。
+
 ## 验证和实验
 
     uv pip install pytest fastembed

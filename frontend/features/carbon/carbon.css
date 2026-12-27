@@ -73,6 +73,10 @@
   grid-template-columns: 16px 1.55fr 0.85fr 1fr 1fr 45px;
   margin: 8px 0;
 }
+.carbon .metric-ambiguity {
+  grid-column: 2 / -1;
+  line-height: 1.6;
+}
 .carbon .metric select,
 .carbon .metric input {
   font-size: 12px;
