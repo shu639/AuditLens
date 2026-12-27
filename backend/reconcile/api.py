@@ -12,7 +12,17 @@ from pydantic import ValidationError
 from backend.shared.spreadsheets import read_xlsx
 
 from .examples import SAMPLES, template
-from .rules import KINDS, SIDE, VERSION, Decisions, Transaction, analyze, parse, verify
+from .rules import (
+    KINDS,
+    SIDE,
+    VERSION,
+    Decisions,
+    Transaction,
+    analyze,
+    parse,
+    proposals,
+    verify,
+)
 from .workbook import workbook
 
 router = APIRouter(prefix="/api/reconcile")
@@ -135,6 +145,17 @@ def reviewed(
         raise ValueError("请核对配对和原行索引，复核依据须为 1 至 240 字") from None
     assigned = verify(batch.bank, batch.book, batch.days, data)
     return batch, data, assigned
+
+
+@router.post("/combinations")
+def combinations(
+    review: Annotated[tuple, Depends(reviewed)], anchor: str = Form(..., max_length=10)
+):
+    batch, _, assigned = review
+    return {
+        "revision": batch.revision,
+        **proposals(batch.bank, batch.book, batch.days, assigned, anchor),
+    }
 
 
 @router.post("/export")

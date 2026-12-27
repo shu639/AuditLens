@@ -9,9 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from backend.shared.accounting import amount, ledger_day
 
+from . import combinations
 from .names import name_forms, similarity
 
-VERSION = "BANK-1"
+VERSION = "BANK-2"
 SIDE = {"bank": "银行流水", "book": "账面收付"}
 KINDS = {
     "exact": "唯一同号",
@@ -125,12 +126,16 @@ def parse(side: SIDES, headers, rows) -> list[Transaction]:
     return data
 
 
-def compatible(a: Transaction, b: Transaction, days: int) -> bool:
+def in_scope(a: Transaction, b: Transaction, days: int) -> bool:
     return (
         a.account == b.account
-        and a.amount == b.amount
+        and a.amount * b.amount > 0
         and abs(a.ordinal - b.ordinal) <= days
     )
+
+
+def compatible(a: Transaction, b: Transaction, days: int) -> bool:
+    return a.amount == b.amount and in_scope(a, b, days)
 
 
 def same_number(a: Transaction, b: Transaction) -> bool:
@@ -237,11 +242,24 @@ Note = Annotated[
 ]
 
 
+SideIds = (
+    str | Annotated[list[str], Field(min_length=2, max_length=combinations.MAX_PARTS)]
+)
+
+
 class Pair(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    bank: str
-    book: str
+    bank: SideIds
+    book: SideIds
     note: Note
+
+    @property
+    def banks(self):
+        return [self.bank] if isinstance(self.bank, str) else self.bank
+
+    @property
+    def books(self):
+        return [self.book] if isinstance(self.book, str) else self.book
 
 
 class Decisions(BaseModel):
@@ -256,10 +274,64 @@ def verify(bank, book, days, decisions):
         raise ValueError("复核意见未关联到本批原行")
     assigned = {}
     for index, pair in enumerate(decisions.pairs, 1):
-        b, l = left.get(pair.bank), right.get(pair.book)
-        if not b or not l or not compatible(b, l, days):
-            raise ValueError("配对须使用两表中同一账户、同向、等额、日期在窗口内的两行")
-        if pair.bank in assigned or pair.book in assigned:
+        if len(pair.banks) > 1 and len(pair.books) > 1:
+            raise ValueError("仅支持一对一、一对多或多对一配对")
+        if any(k not in left for k in pair.banks) or any(
+            k not in right for k in pair.books
+        ):
+            raise ValueError("配对索引须对应本批的银行与账面原行")
+        keys = pair.banks + pair.books
+        if len(set(keys)) != len(keys) or any(k in assigned for k in keys):
             raise ValueError("同一原行不能重复确认，请撤销原配对后再试")
-        assigned[pair.bank] = assigned[pair.book] = f"P{index:04}"
+        banks, books = [left[k] for k in pair.banks], [right[k] for k in pair.books]
+        anchor, parts = (banks[0], books) if len(banks) == 1 else (books[0], banks)
+        if (
+            any(not in_scope(anchor, x, days) for x in parts)
+            or sum(x.amount for x in parts) != anchor.amount
+        ):
+            raise ValueError(
+                "配对须同一账户、同向、合计等额，各笔与单笔侧日期差须在窗口内"
+            )
+        for k in keys:
+            assigned[k] = f"P{index:04}"
     return assigned
+
+
+def proposals(bank, book, days, assigned, anchor):
+    """Search only the requested side and row, without reserving candidates."""
+    source, other = (bank, book) if anchor.startswith("B") else (book, bank)
+    a = next((x for x in source if x.id == anchor), None)
+    if not a or anchor in assigned:
+        raise ValueError("请选择本批尚未确认的原行")
+    pool = [
+        x
+        for x in other
+        if x.id not in assigned
+        and in_scope(a, x, days)
+        and abs(x.amount) < abs(a.amount)
+    ]
+    pool.sort(
+        key=lambda x: (
+            not same_number(a, x),
+            not (a.party and a.party == x.party),
+            abs(a.ordinal - x.ordinal),
+            x.row,
+        )
+    )
+    result = combinations.subsets([abs(x.amount) for x in pool], abs(a.amount))
+    return {
+        "anchor": anchor,
+        "eligible": len(pool),
+        "searched": min(len(pool), combinations.MAX_CANDIDATES),
+        "limits": {
+            "parts": combinations.MAX_PARTS,
+            "pool": combinations.MAX_CANDIDATES,
+            "nodes": combinations.MAX_NODES,
+            "collect": combinations.MAX_COLLECT,
+            "results": combinations.MAX_RESULTS,
+        },
+        "visited": result.visited,
+        "collected": result.collected,
+        "cutoffs": result.cutoffs,
+        "groups": [[pool[i].id for i in group] for group in result.groups],
+    }

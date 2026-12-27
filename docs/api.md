@@ -43,7 +43,8 @@ reviews 文件为 UTF-8 JSON 对象，例如 `{"J0002":{"status":"需补证","no
 | GET /info | 无 | 版本、初筛类别和内置案例 |
 | GET /template | side 为 bank 或 book，可选 example，默认 0 | 相应一侧的示例模板 |
 | POST /check | 银行文件 bank 和账面文件 book，或一个内置 example 编号。days 为相差自然日上限，0 至 31，默认 3 | sources、revision、days、bank 与 book 数组 |
-| POST /export | 相同原件、days、revision 及可选的 decisions 文件 | 核对概览、分户核对、配对明细、银行流水、账面收付五表 XLSX |
+| POST /combinations | 相同原件、days、revision、已选单笔的 anchor 索引及可选 decisions 文件 | 可配的拆合候选、可用笔数和搜索上限 |
+| POST /export | 相同原件、days、revision 及可选的 decisions 文件 | 核对概览、分户核对、配对明细、分配明细、银行流水、账面收付六表 XLSX |
 
 每份 XLSX 首表上限 20 MB、5,000 行、80 列。必填银行账号、收入金额、支出金额和日期列，银行专用「交易日期」，账面专用「记账日期」。银行账号、流水号、凭证号用文本保留原标识。可选币种、对方户名、摘要，币种存在时必须为人民币。两表均以企业为视角，一侧填正数，另一侧为零或空。文件中金额为元，响应的 amount 为有符号整数分，收入正、支出负。
 
@@ -60,3 +61,24 @@ decisions 为 UTF-8 JSON 文件，最多 20 MB。pairs 中每对包含银行与�
 ```
 
 导出时重新读取两份原表和日期窗口，校验版本及索引，不接受调用方传入的金额或结论。改变原件或窗口会返回 409。跨账号、反向、不等额、日期超窗、重复使用原行或无效复核记录均返回 422。revision 用于检测资料变化，不提供身份认证。组件来源和许可见[第三方说明](../backend/reconcile/NOTICE.md)。
+
+### 拆合复核
+
+BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对。用 example=3 和 days=3 调用 /check 后，将响应的 revision 原样传回 /combinations 或 /export。两种操作均从原件重算并验证全部已确认组。组合查询不会写入或占用原行。
+
+- anchor 取尚未确认的 B 或 L 索引。对侧必须同账号、同方向，逐笔与 anchor 的日期差不超过 days，单笔金额小于 anchor，且未被占用。
+- 返回的 groups 各项是对侧 2 至 4 个不同原行索引的数组。每组按分加总精确等于 anchor。eligible 表示符合条件的原行总数，searched 表示实际纳入搜索的行数，visited 是访问次数，collected 是截至停止时收集的组合数。
+- limits 给出 parts、pool、nodes、collect 和 results 上限。cutoffs 非空表示受限，pool、nodes、collect、results 分别对应只取前 60 行、访问 60,000 次、收集 2,000 组、只显示前 10 组。即使为空，也只涵盖 2 至 4 笔的合规组合。
+- 模拟 B0002 返回 [["L0002","L0003"]]。配对的一侧使用单个字符串，另一侧可以使用索引数组。可以人工复核不在推荐内的组，服务器仍逐笔检查原件。拆合组不得多对多、混用方向、部分分配、重复用行或遗漏依据。
+
+```json
+{
+  "pairs": [
+    {"bank": "B0002", "book": ["L0002", "L0003"], "note": "模拟回单与两笔设备凭证相符"},
+    {"bank": ["B0004", "B0003"], "book": "L0004", "note": "两笔分次到账与模拟收款汇总相符"}
+  ],
+  "notes": {"L0006": "同额附件待核"}
+}
+```
+
+配对明细每组一行，分配明细每条银行与账面的联系一行，只列此次分配金额。整组撤销时从 pairs 中移除一组即可，原行备注独立保存。
