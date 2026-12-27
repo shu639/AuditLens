@@ -55,6 +55,14 @@
 !backend/shared/runtime.py
 !backend/shared/spreadsheets.py
 !backend/shared/workbooks.py
+!backend/workbook/LICENSE.txt
+!backend/workbook/NOTICE.md
+!backend/workbook/__init__.py
+!backend/workbook/analysis.py
+!backend/workbook/api.py
+!backend/workbook/formula.py
+!backend/workbook/output.py
+!backend/workbook/reader.py
 !frontend/app/Workspace.tsx
 !frontend/app/icon.svg
 !frontend/app/layout.tsx
@@ -106,4 +114,6 @@
 !frontend/shared/shelf/shelf.css
 !frontend/shared/shelf/store.ts
 !frontend/shared/start.css
+!frontend/shared/workbook/WorkbookCheck.tsx
+!frontend/shared/workbook/workbook.css
 !frontend/tsconfig.json

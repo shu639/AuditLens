@@ -16,6 +16,7 @@ export const suites = [
   ["pdf", 32],
   ["months", 29],
   ["scopes", 18],
+  ["workbook", 30],
 ];
 
 export class ApiTraffic {

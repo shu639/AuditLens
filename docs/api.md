@@ -98,3 +98,9 @@ BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对
 ```
 
 结果仅含 action、refs、model 和 tokens。动作见 [Action 定义](../backend/assistant/api.py)，引用限原顺序。服务无权保存工作台变更。客户端对既有证据重新计算并生成预览。未授权返回 403，配置、重复或并发问题返回 409，参数不合格返回 422，供应商故障与无效建议返回 502，预算异常返回 503，超时返回 504。错误不包含供应商原文、输入或凭据。
+
+## 原表静态核查
+
+POST /api/workbook/check 与 /api/workbook/export 使用 multipart 和 X-Audit 值 1。workbook 为原始 XLSX。前者返回 name、digest、version、revision、sheets、links、items 和 boundary，真实行列从 1 计数。links 只表示常见外部数据部件存在。后者要求相同原件及 revision，可附 reviews JSON 文件，按线索 id 记录 status（需补证、已解释、确认差异、已复核）、note（1–300 字）和可选 owner（最多 40 字）。导出时重查原件，版本不符返回 409，未匹配的记录返回 422。无会话存储。
+
+单份 20 MB，解压 60 MB，最多 1,000 个 ZIP 部件、40 张普通工作表、20 万个单元格、3 万个公式，公式总长 200 万字符、单条最多 8,192 字符，最多 2,000 条线索。元数据、嵌套扫描和结构深度亦有上限。超限停止并提示。复核文件最多 4 MB。支持常规 OOXML XLSX，宏、图表专页及受密码保护的工作簿不在支持范围。

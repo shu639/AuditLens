@@ -1,4 +1,5 @@
 import "./start.css";
+import { WorkbookCheck } from "./workbook/WorkbookCheck";
 import { Shelf } from "./shelf/Shelf";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, Download, X } from "lucide-react";
@@ -88,18 +89,21 @@ export function Drop({
         </span>
         {error && <small role="alert">{error}</small>}
       </label>
-      <Shelf
-        target={{
-          title,
-          ext,
-          max,
-          current: file,
-          select: (picked) => {
-            setError("");
-            change(picked);
-          },
-        }}
-      />
+      <div className="source-actions">
+        <Shelf
+          target={{
+            title,
+            ext,
+            max,
+            current: file,
+            select: (picked) => {
+              setError("");
+              change(picked);
+            },
+          }}
+        />
+        {file && !pdf && <WorkbookCheck file={file} title={title} />}
+      </div>
       {file && (
         <button
           className="remove"

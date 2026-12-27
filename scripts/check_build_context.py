@@ -25,6 +25,8 @@ RUNTIME = {
     "backend/carbon/licenses/ofintech-desk-notice.txt",
     "backend/benchmarks/results/carbon_metrics.json",
     "backend/benchmarks/results/metrics.json",
+    "backend/workbook/NOTICE.md",
+    "backend/workbook/LICENSE.txt",
     "backend/reconcile/NOTICE.md",
     "backend/reconcile/licenses/open-reconcile.txt",
     "backend/reconcile/licenses/rapidfuzz.txt",

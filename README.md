@@ -62,6 +62,10 @@
 
 开发时访问 http://localhost:3000 。Next.js 将 /api 请求转发到本机 8732，后端地址可通过 AUDIT_API_ORIGIN 覆盖。生产构建由 FastAPI 托管 frontend/out，使用同源 API。部署时保留单个后端进程，碳审计和付款案例在内存中保存两小时。总账和银行对账的复核意见只保留在当前页面，离开前请导出底稿。请在重启和热更新前导出复核包。
 
+## 检查 Excel 原件
+
+在任一工作台选择 XLSX 后，点「核查原表公式」查看漏项、失效引用或重复汇总，按单元格复核并导出底稿。原件不会执行或改写，业务核查仍需单独准备值表。[用两版虚构校园电力表练习](docs/research/workbook-audit.md)。
+
 ## 进一步阅读
 
 [开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [115 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
