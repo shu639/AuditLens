@@ -1,13 +1,15 @@
-import { base, browserOptions } from "./setup.mjs";
+import { base, browserOptions, desktopPage, apiGet } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch(browserOptions);
 try {
-  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const p = await desktopPage(browser, {
+    viewport: { width: 1920, height: 1080 },
+  });
   p.setDefaultTimeout(22000);
   p.on("pageerror", (e) => console.log(e.message));
   p.on("response", (r) => {
-    if (r.status() >= 400) console.log(r.status(), r.url());
+    if (r.status() >= 400) console.log("HTTP", r.status());
   });
   const click = (t) => p.getByText(t, { exact: true }).first().click();
   const dl = async (t, file) => {
@@ -79,9 +81,7 @@ try {
     .filter({ hasText: "风险机理与应对" })
     .first();
   const id = await article.getAttribute("id");
-  const audit = await (
-    await p.request.get(base + "/api/carbon/current")
-  ).json();
+  const audit = await (await apiGet(p, base + "/api/carbon/current")).json();
   const program = audit.result.items.find((item) => item.id === id).program;
   const riskButton = article.getByRole("button", { name: "风险机理与应对" });
   await riskButton.click();

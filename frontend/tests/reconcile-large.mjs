@@ -1,4 +1,4 @@
-import { base, browserOptions } from "./setup.mjs";
+import { base, browserOptions, desktopPage } from "./setup.mjs";
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,9 @@ function fixture(action) {
 fixture("generate");
 const browser = await chromium.launch(browserOptions);
 try {
-  const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await desktopPage(browser, {
+    viewport: { width: 1280, height: 720 },
+  });
   p.setDefaultTimeout(120000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
