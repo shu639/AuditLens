@@ -95,3 +95,76 @@ test("only explicitly selected context fields leave the page", () => {
     previous: "note",
   });
 });
+
+test("carbon feedback only prepares changes to an opinion or the view", () => {
+  const c = {
+    ...subject,
+    workspace: "carbon",
+    evidenceFirst: true,
+    evidence: [{ id: "E00024", fact: "仅留本机" }, { id: "T0002" }],
+    signal: "disclosure",
+    fact: "已复算。",
+    step: "复核口径。",
+    reason: "原因待核。",
+    steps: {
+      proof: "索取结算单。",
+      correct: "复核更正件。",
+      factor: "回查因子文件。",
+    },
+  };
+  for (const [q, action] of [
+    ["为什么披露量与复算量不一致", "explain"],
+    ["需要哪份材料？", "proof"],
+    ["这个因子如何核对", "factor"],
+    ["这个结果要改正", "correct"],
+    ["直接改台账", "clarify"],
+    ["改成零并销号", "clarify"],
+    ["另一版手续费", "brief"],
+    ["再精简一些", "brief"],
+  ])
+    assert.equal(understand(q, "note", "carbon"), action);
+  for (const a of [
+    "fees",
+    "cutoff",
+    "duplicate",
+    "reversal",
+    "explain",
+    "clarify",
+  ]) {
+    assert.equal(makeSuggestion(c, a, initialView).edit, undefined);
+  }
+  for (const a of ["factor", "correct"]) {
+    assert.equal(makeSuggestion(subject, a, initialView).edit, undefined);
+    assert.equal(
+      makeSuggestion({ ...c, closed: true }, a, initialView).edit,
+      undefined,
+    );
+  }
+  assert.match(
+    makeSuggestion(c, "proof", initialView).edit.after,
+    /手写\n已复算。 索取结算单/,
+  );
+  assert.match(
+    makeSuggestion(c, "brief", initialView, "factor").edit.after,
+    /待查 回查因子文件/,
+  );
+  assert.doesNotMatch(
+    makeSuggestion(c, "brief", initialView, "fees").edit.after,
+    /手续费/,
+  );
+  assert.deepEqual(contextFor(c, "有问题", true, "factor"), {
+    workspace: "carbon",
+    refs: ["E00024", "T0002"],
+    question: "有问题",
+    signal: "disclosure",
+    previous: "factor",
+  });
+  assert.deepEqual(
+    contextFor({ ...c, evidence: [], signal: "missing" }, "如何补证", true),
+    {
+      workspace: "carbon",
+      refs: [],
+      question: "如何补证",
+    },
+  );
+});

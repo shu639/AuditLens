@@ -8,6 +8,9 @@ import {
   X,
   Plus,
 } from "lucide-react";
+import { ReviewAssistant } from "../../shared/assistant/Assistant";
+import { looks, type View } from "../../shared/assistant/plans";
+import { carbonSubject, opinionEdit } from "./assistant";
 import { Shelf } from "../../shared/shelf/Shelf";
 import { StartPage } from "../../shared/StartPage";
 import { Split, Findings, Modal } from "../../shared/Desk";
@@ -146,6 +149,7 @@ export default function CarbonWorkspace() {
     [index, setIndex] = useState(-1),
     [jump, signal] = useState(0),
     [rows, R] = useState<number[]>([]);
+  const [view, changeView] = useState<View>({ style: "balanced", width: 52 });
   const [parts, P] = useState<any[]>([]),
     [selected, Y] = useState(0),
     [review, E] = useState<any>({}),
@@ -171,6 +175,7 @@ export default function CarbonWorkspace() {
     [I],
   );
   function accept(v: any, s?: number) {
+    changeView({ style: "balanced", width: 52 });
     set(v);
     plan(v?.draft || v?.plan);
     S(s ?? (v?.result ? 1 : 0));
@@ -322,6 +327,35 @@ export default function CarbonWorkspace() {
     T(4);
     if (left === 1 && rows.length) R([]);
   }
+  async function submitOpinion(payload: ReturnType<typeof opinionEdit>) {
+    const next = await api("opinion", payload);
+    set(next);
+    return next.log.length;
+  }
+  function assistant(id: string) {
+    const subject = carbonSubject(c, id, focus, submitOpinion);
+    return subject ? (
+      <ReviewAssistant
+        key={subject.revision}
+        subject={subject}
+        view={view}
+        change={changeView}
+        disabled={!!busy}
+      />
+    ) : null;
+  }
+  function canUndo(entry: any, i: number) {
+    const target = c.reviewTargets?.[entry.id];
+    return (
+      target &&
+      !target.closed &&
+      entry.collaboration &&
+      !entry.collaboration.undo &&
+      target.revision === entry.collaboration.revision &&
+      entry.opinion === target.before &&
+      !c.log.slice(i + 1).some((r: any) => r.id === entry.id)
+    );
+  }
   function card(x: any) {
     const a = c.reviews[x.id];
     return (
@@ -353,7 +387,8 @@ export default function CarbonWorkspace() {
           <br />
           追加程序　{x.action}
         </p>
-        <div className="between">
+        {a?.opinion && <p className="carbon-opinion">复核意见　{a.opinion}</p>}
+        <div className="between carbon-review-actions">
           <button
             aria-haspopup="dialog"
             onClick={(e) => {
@@ -363,6 +398,7 @@ export default function CarbonWorkspace() {
           >
             风险机理与应对
           </button>
+          {assistant(x.id)}
           <button className="outline" onClick={() => openReview(x)}>
             {a?.status || "待补证"} · 复核
           </button>
@@ -405,7 +441,7 @@ export default function CarbonWorkspace() {
           )}
         </StartPage>
       ) : (
-        <main className="workspace">
+        <main className="workspace" data-density={looks[view.style].density}>
           <div className="between heading">
             <div>
               <button onClick={() => H(true)}>
@@ -483,7 +519,12 @@ export default function CarbonWorkspace() {
               ))}
             </section>
           )}
-          <Split>
+          <Split
+            control={{
+              width: 100 - view.width,
+              setWidth: (value) => changeView({ ...view, width: 100 - value }),
+            }}
+          >
             <section className="card pane evidence" id="evidence">
               <div className="tabs">
                 {["报告原文", "台账", "指标表"].map((x, i) => (
@@ -916,6 +957,19 @@ export default function CarbonWorkspace() {
                     </Findings>
                   ) : tab === 4 ? (
                     <Monthly
+                      review={(month) => {
+                        const id = "MONTH-" + month;
+                        return (
+                          <>
+                            {c.reviews[id]?.opinion && (
+                              <p className="carbon-opinion">
+                                月度复核意见　{c.reviews[id].opinion}
+                              </p>
+                            )}
+                            {assistant(id)}
+                          </>
+                        );
+                      }}
                       coverage={r.coverage}
                       rows={r.rows}
                       chunks={c.chunks}
@@ -966,7 +1020,9 @@ export default function CarbonWorkspace() {
                     导出 PDF 报告
                   </button>
                   <button onClick={() => download("xlsx")}>
-                    下载十二表底稿
+                    {c.log.some((r: any) => r.collaboration)
+                      ? "下载十四表底稿"
+                      : "下载十二表底稿"}
                   </button>
                   <button onClick={() => download("docx")}>
                     导出 Word 报告
@@ -1029,10 +1085,46 @@ export default function CarbonWorkspace() {
                 ))}
                 <h3>复核记录</h3>
                 {c.log.map((x: any, i: number) => (
-                  <p key={i}>
-                    V{x.version} {x.id} · {x.status}　{x.owner}　{x.action}　
-                    {x.opinion}
-                  </p>
+                  <div key={i} className="carbon-record">
+                    <strong>
+                      #{i + 1}　V{x.version} {x.id} · {x.status}
+                    </strong>
+                    {x.collaboration && (
+                      <small>
+                        　
+                        {x.collaboration.undo
+                          ? "撤销 #" + x.collaboration.undo
+                          : "人工确认"}{" "}
+                        · {x.collaboration.source} ·{" "}
+                        {x.collaboration.evidence.join(" / ") || "缺少原行"}
+                      </small>
+                    )}
+                    <p>
+                      {x.owner}　{x.action}　{x.opinion || "暂无意见"}
+                    </p>
+                    {canUndo(x, i) && (
+                      <button
+                        className="outline"
+                        disabled={!!busy}
+                        onClick={() =>
+                          job("撤销意见", async () => {
+                            await submitOpinion(
+                              opinionEdit(
+                                c,
+                                x.id,
+                                x.collaboration.before,
+                                x.collaboration.source,
+                                x.collaboration.intent,
+                                i + 1,
+                              ),
+                            );
+                          })
+                        }
+                      >
+                        撤销意见 #{i + 1}
+                      </button>
+                    )}
+                  </div>
                 ))}
               </section>
             )}
@@ -1162,7 +1254,13 @@ export default function CarbonWorkspace() {
                   className="primary"
                   onClick={() =>
                     job("保存复核", async () => {
-                      set(await api("review", review));
+                      set(
+                        await api("review", {
+                          ...review,
+                          caseVersion: c.version,
+                          cursor: c.log.length,
+                        }),
+                      );
                       M("");
                     })
                   }

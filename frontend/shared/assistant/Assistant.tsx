@@ -36,6 +36,7 @@ type Proposal = {
   subject: string;
   guard: string;
   initial: View;
+  cursor?: number;
   revision: string;
 };
 type Props = {
@@ -124,7 +125,8 @@ function Panel({
   const [justSaved, last] = useState<number>();
   const previous = turns.at(-1)?.action;
   const context = contextFor(s, question.trim(), include, previous);
-  const locked = waiting || disabled;
+  const [saving, persist] = useState(false);
+  const locked = waiting || disabled || saving;
   useEffect(() => {
     const el = dialog.current!;
     el.showModal();
@@ -156,7 +158,7 @@ function Panel({
   useEffect(() => {
     if (feed.current)
       feed.current.scrollTop = history ? 0 : feed.current.scrollHeight;
-  }, [turns, history, preview, pending, waiting, hint]);
+  }, [turns, history, preview, pending, waiting, hint, error]);
   function reset() {
     fail("");
     notify("");
@@ -189,6 +191,7 @@ function Panel({
             initial: view,
             subject: s.id,
             guard: s.guard,
+            cursor: s.cursor,
             revision: s.revision,
           }
         : undefined,
@@ -210,7 +213,7 @@ function Panel({
       write(q);
       propose(undefined);
       check(true);
-    } else proposeFor(q, understand(q, previous), local);
+    } else proposeFor(q, understand(q, previous, s.workspace), local);
   }
   async function send() {
     if (
@@ -250,13 +253,33 @@ function Panel({
       }
     }
   }
-  function apply() {
+  async function saveNote(value: string, entry: Event, undo?: number) {
+    persist(true);
+    fail("");
+    notify("");
+    try {
+      const id = await s.save(value, entry.source.model, entry.intent, undo);
+      if (typeof id === "number") entry.record = id;
+      return true;
+    } catch (e) {
+      fail(
+        e instanceof Error
+          ? e.message
+          : "保存失败，请先查阅最新复核记录再决定是否重试。",
+      );
+      return false;
+    } finally {
+      persist(false);
+    }
+  }
+  async function apply() {
     if (!pending || locked) return;
     const { edit: e, action, source } = pending;
     if (
       s.id !== pending.subject ||
       s.revision !== pending.revision ||
       s.guard !== pending.guard ||
+      s.cursor !== pending.cursor ||
       (e.field === "note"
         ? s.before !== e.before
         : pending.initial.style !== view.style ||
@@ -289,7 +312,7 @@ function Panel({
       ...(e.field === "layout" ? { fromView: view, toView: e.view } : {}),
     };
     if (e.field === "layout") change(e.view);
-    else s.save(value);
+    else if (!(await saveNote(value, entry))) return;
     add(entry);
     reset();
     last(entry.sequence);
@@ -300,16 +323,14 @@ function Panel({
         : "已保存" + s.field + "，请在离开前导出底稿。",
     );
   }
-  function undo(e: Event) {
+  async function undo(e: Event) {
     if (
       locked ||
       !current(e, s, view) ||
       events.some((x) => x.undoOf === e.sequence)
     )
       return;
-    if (e.field === "layout") change(e.fromView);
-    else s.save(e.before);
-    add({
+    const reverse: Event = {
       ...e,
       sequence: events.length + 1,
       when: new Date().toISOString(),
@@ -318,7 +339,10 @@ function Panel({
       fromView: e.toView,
       toView: e.fromView,
       undoOf: e.sequence,
-    });
+    };
+    if (e.field === "layout") change(e.fromView);
+    else if (!(await saveNote(e.before, reverse, e.record))) return;
+    add(reverse);
     reset();
     propose(undefined);
     notify("已撤销操作 " + e.sequence + "，恢复原先内容。");
@@ -332,7 +356,7 @@ function Panel({
       aria-label="审迹助手"
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        if (!saving) close();
       }}
     >
       <div className="assist-top between">
@@ -344,7 +368,7 @@ function Panel({
         <div className="inline">
           <button
             className="assist-link"
-            disabled={waiting}
+            disabled={waiting || saving}
             onClick={() => {
               show(!history);
               reset();
@@ -357,13 +381,13 @@ function Panel({
             )}
             {history ? "返回对话" : "协作记录 · " + events.length}
           </button>
-          <button aria-label="关闭审迹助手" onClick={close}>
+          <button aria-label="关闭审迹助手" disabled={saving} onClick={close}>
             <X size={19} />
           </button>
         </div>
       </div>
       <div className="assist-body">
-        <EvidencePanel s={s} waiting={waiting} close={close} />
+        <EvidencePanel s={s} waiting={waiting || saving} close={close} />
         <div className="assist-main">
           {!history && (
             <div className="assist-mode between">
@@ -402,7 +426,7 @@ function Panel({
                     <h3>这条结果，哪里需要再看一下？</h3>
                     <p>{s.fact}</p>
                     <div>
-                      {ideas.map((idea) => (
+                      {(s.ideas ?? ideas).map((idea) => (
                         <button
                           key={idea}
                           disabled={!canAsk}
@@ -470,6 +494,7 @@ function Panel({
                         <div
                           className="assist-sample"
                           style={{
+                            direction: s.evidenceFirst ? "rtl" : "ltr",
                             gridTemplateColumns:
                               pending.edit.view.width +
                               "fr " +
@@ -477,7 +502,7 @@ function Panel({
                               "fr",
                           }}
                         >
-                          <span>明细</span>
+                          <span>{s.evidenceFirst ? "核查事项" : "明细"}</span>
                           <span>
                             证据 · {looks[pending.edit.view.style].name}
                           </span>
@@ -488,6 +513,7 @@ function Panel({
                         <label htmlFor="assist-draft">改后 · 可编辑</label>
                         <textarea
                           aria-label="建议备注"
+                          disabled={locked}
                           id="assist-draft"
                           rows={3}
                           value={draft}
@@ -511,6 +537,7 @@ function Panel({
                     <div className="between">
                       <button
                         className="outline"
+                        disabled={locked}
                         onClick={() => {
                           propose(undefined);
                           notify("已放弃本次建议，工作台没有变化。");
@@ -531,7 +558,11 @@ function Panel({
                       >
                         {pending.edit.field === "layout"
                           ? "确认应用视图"
-                          : "确认保存备注"}
+                          : saving
+                            ? "正在保存…"
+                            : s.workspace === "carbon"
+                              ? "确认保存意见"
+                              : "确认保存备注"}
                       </button>
                     </div>
                   </section>
@@ -542,7 +573,9 @@ function Panel({
               <div className="between assist-status" role="status">
                 <span>{hint}</span>
                 {lastEvent && current(lastEvent, s, view) && (
-                  <button onClick={() => undo(lastEvent)}>撤销</button>
+                  <button disabled={locked} onClick={() => undo(lastEvent)}>
+                    撤销
+                  </button>
                 )}
               </div>
             )}

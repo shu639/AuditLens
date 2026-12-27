@@ -16,6 +16,11 @@ export function EvidencePanel({
         <b>本机证据</b>
         <span className="assist-tag">{s.label}</span>
       </div>
+      {!s.evidence.length && (
+        <p className="assist-missing">
+          本项缺少对应原行。请先取得独立凭据，不推定为零。
+        </p>
+      )}
       {s.evidence.map((e, i) => (
         <button
           key={e.id}
@@ -40,13 +45,16 @@ export function EvidencePanel({
       )}
       <div className="assist-policy">
         <ShieldCheck size={16} />
-        <small>只提供建议。原表、规则、配对和审计结论保持不变。</small>
+        <small>只提供建议。原件、规则和审计结论保持不变。</small>
       </div>
       <details>
         <summary>数据和开源说明</summary>
         <p>
-          本机建议无需外部服务。协作记录仅保留在当前核查中。仅向 DeepSeek
-          发送你确认的内容。
+          本机建议无需外部服务。
+          {s.workspace === "carbon"
+            ? "已确认和撤销的意见会进入复核记录、复核包和底稿，对话原文不会写入。"
+            : "协作记录仅保留在当前核查中。"}
+          仅向 DeepSeek 发送你确认的内容。
         </p>
         <a
           href="https://github.com/danny-avila/LibreChat/blob/7e4744a7e44ca47492ee78a00e381cfd920ab1e7/packages/api/src/files/citations.ts"
@@ -88,27 +96,34 @@ export function Consent({
       <b>发送预览 · deepseek-flash</b>
       <p>问题　{context.question}</p>
       <small>
-        工作台　{s.workspace === "bank" ? "银行对账" : "总账凭证"}（
-        {context.workspace}）
+        工作台　
+        {s.workspace === "bank"
+          ? "银行对账"
+          : s.workspace === "carbon"
+            ? "碳排放审计"
+            : "总账凭证"}
+        （{context.workspace}）
         {context.previous ? "　上次意图 " + context.previous : ""}
       </small>
       <label>
         <input
           type="checkbox"
           checked={include}
-          disabled={waiting}
+          disabled={waiting || !s.evidence.length}
           onChange={(e) => {
             attach(e.target.checked);
             consent(false);
           }}
         />
-        附上所列原行索引和线索类型
+        {s.workspace === "carbon"
+          ? "附上所列证据索引和线索类型"
+          : "附上所列原行索引和线索类型"}
       </label>
       <p>
         {include
           ? context.refs.join(" / ") +
             " · " +
-            s.label +
+            (s.workspace === "carbon" ? "线索类型" : s.label) +
             "（" +
             context.signal +
             "）"

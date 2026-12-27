@@ -209,3 +209,38 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.carbon-review-actions {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.carbon-review-actions .assist-trigger {
+  margin-left: auto;
+}
+.carbon-opinion,
+.carbon-record p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.carbon-opinion {
+  background: #f5f6f7;
+  padding: 10px 14px;
+  border-left: 2px solid var(--ink);
+}
+.carbon-record {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.carbon-record small {
+  color: var(--muted);
+}
+.carbon .workspace[data-density="reading"] article p {
+  font-size: 15px;
+  line-height: 1.85;
+}
+.carbon .workspace[data-density="compact"] article {
+  padding-block: 10px;
+}
+.carbon .month-detail .assist-trigger {
+  margin: 10px 0;
+}

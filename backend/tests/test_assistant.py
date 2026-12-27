@@ -292,3 +292,80 @@ def test_refuses_echoed_terminal(monkeypatch, capsys):
     monkeypatch.setattr(getpass, "getpass", unavailable)
     assert ask() == ""
     assert "本机" in capsys.readouterr().out
+
+
+def carbon_context():
+    return {
+        "workspace": "carbon",
+        "question": "请列出需要补充的证明材料",
+        "signal": "disclosure",
+        "refs": ["E00024", "T0002", "T0003"],
+        "previous": "factor",
+    }
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"refs": ["B0002"]},
+        {"refs": ["E00000"]},
+        {"refs": ["E30001"]},
+        {"refs": ["T0001"]},
+        {"refs": ["T5002"]},
+        {"refs": ["T0002", "T0002"]},
+        {"signal": "missing"},
+        {"signal": "conflict"},
+        {"previous": "fees"},
+        {"fact": "不传送的本机原文"},
+        {"workspace": "bank"},
+    ],
+)
+def test_scoped_carbon_context(changes):
+    with pytest.raises(ValueError):
+        api.Context.model_validate({**carbon_context(), **changes})
+
+
+def test_carbon_consent_round_trip(stub, monkeypatch):
+    key, calls = stub
+    context = carbon_context()
+    body = {**payload(), "context": context}
+
+    def classify(request):
+        data = json.loads(request.content)
+        calls.append(data)
+        content = json.dumps({"action": "proof", "refs": context["refs"]})
+        return httpx.Response(200, json=reply(content))
+
+    monkeypatch.setattr(
+        api,
+        "provider",
+        lambda: httpx.AsyncClient(transport=httpx.MockTransport(classify)),
+    )
+    assert CLIENT.post(ENDPOINT, json={**body, "consent": False}).status_code == 403
+    assert not calls
+    result = CLIENT.post(ENDPOINT, json=body)
+    assert result.status_code == 200
+    assert result.json()["action"] == "proof"
+    assert len(calls) == 1
+    system, user = calls[0]["messages"]
+    assert system["content"] == api.CARBON_PROMPT
+    assert json.loads(user["content"]) == context
+    assert key not in result.text
+    assert "tools" not in calls[0]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"action": "fees"},
+        {"action": "correct", "value": 516},
+        {"refs": ["E00024"]},
+        {"refs": ["T0003", "E00024", "T0002"]},
+        {"refs": ["E00025", "T0002", "T0003"]},
+    ],
+)
+def test_model_cannot_approve_or_replace_carbon_evidence(change):
+    context = api.Context(**carbon_context())
+    content = json.dumps({"action": "proof", "refs": context.refs, **change})
+    with pytest.raises(ValueError):
+        api.parse(json.dumps(reply(content)).encode(), context)

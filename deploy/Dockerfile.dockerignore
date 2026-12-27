@@ -10,10 +10,14 @@
 !backend/carbon/NOTICE.md
 !backend/carbon/__init__.py
 !backend/carbon/api.py
+!backend/carbon/collaboration.py
 !backend/carbon/data.py
 !backend/carbon/greenwashing.py
 !backend/carbon/greenwashing_rules.json
+!backend/carbon/grounding.py
 !backend/carbon/licenses/climatextract.txt
+!backend/carbon/licenses/deepanalyze.txt
+!backend/carbon/licenses/hermetic.txt
 !backend/carbon/licenses/impact-framework.txt
 !backend/carbon/licenses/ofintech-desk-notice.txt
 !backend/carbon/licenses/ofintech-desk.txt
@@ -73,6 +77,7 @@
 !frontend/features/carbon/RuleEditor.tsx
 !frontend/features/carbon/Statements.tsx
 !frontend/features/carbon/Workspace.tsx
+!frontend/features/carbon/assistant.ts
 !frontend/features/carbon/carbon.css
 !frontend/features/carbon/monthly.css
 !frontend/features/journal/Results.tsx
