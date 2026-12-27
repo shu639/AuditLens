@@ -82,3 +82,15 @@ BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对
 ```
 
 配对明细每组一行，分配明细每条银行与账面的联系一行，只列此次分配金额。整组撤销时从 pairs 中移除一组即可，原行备注独立保存。
+
+## 本机协作
+
+- `GET /api/assistant/status` 仅返回 local、configured、model 三项。configured 只表示本机进程持有符合基本格式的配置，不代表余额或供应商认证成功。
+- `POST /api/assistant/propose` 限 4 KiB。要求回环客户端、回环 Host、同源浏览器标识、Origin、X-Audit 和单次 consent。开发入口可通过本机 Next 代理使用。禁止在请求中提供地址、密钥、工具或原件。复用站点限流与每日预算，禁止同时发起多条供应商请求。请求编号为 32 位小写十六进制随机值，同一进程中 20 分钟内不可复用。
+- 以下是合成请求的字段示意。context.question 限 1 至 240 字符。previous 可省略，仅表示上轮意图。默认 refs 为空数组且不带 signal。选中分享时至多三条索引，首项为当前行，其余来自对侧。signal 仅限已有线索代号或 confirmed。
+
+```json
+{"consent":true,"request_id":"abcdef0123456789abcdef0123456789","context":{"workspace":"bank","question":"请检查手续费","refs":["B0003","L0003"],"signal":"conflict"}}
+```
+
+结果仅含 action、refs、model 和 tokens。动作见 [Action 定义](../backend/assistant/api.py)，引用限原顺序。服务无权保存工作台变更。客户端对既有证据重新计算并生成预览。未授权返回 403，配置、重复或并发问题返回 409，参数不合格返回 422，供应商故障与无效建议返回 502，预算异常返回 503，超时返回 504。错误不包含供应商原文、输入或凭据。

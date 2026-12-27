@@ -11,6 +11,7 @@ export const suites = [
   ["statements", 32],
   ["journal", 22],
   ["reconcile", 44],
+  ["assistant", 20],
 ];
 
 export class ApiTraffic {
