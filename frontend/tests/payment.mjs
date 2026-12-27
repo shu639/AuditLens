@@ -1,9 +1,11 @@
-import { base, browserOptions } from "./setup.mjs";
+import { base, browserOptions, desktopPage, apiGet } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch(browserOptions);
 try {
-  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const p = await desktopPage(browser, {
+    viewport: { width: 1920, height: 1080 },
+  });
   p.setDefaultTimeout(11000);
   p.on("pageerror", (e) => console.log(e.message));
   p.on("console", (e) => {
@@ -90,10 +92,11 @@ try {
   const dl = p.waitForEvent("download");
   await click("导出底稿");
   await (await dl).saveAs("example.xlsx");
-  const pdf = await p.request.get(
+  const pdf = await apiGet(
+    p,
     base + (await p.locator('a[href^="/api/pdf"]').getAttribute("href")),
   );
-  const xl = await p.request.get(base + "/api/template");
+  const xl = await apiGet(p, base + "/api/template");
   await click("删除资料");
   await click("删除并返回首页");
   for (const [i, name, resp] of [

@@ -1,11 +1,11 @@
-import { base, browserOptions } from "./setup.mjs";
+import { base, browserOptions, desktopPage } from "./setup.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const browser = await chromium.launch(browserOptions);
 try {
   for (const width of [1280, 1920]) {
-    const p = await browser.newPage({
+    const p = await desktopPage(browser, {
       viewport: { width, height: width === 1280 ? 720 : 1080 },
     });
     const errors = [];

@@ -39,6 +39,10 @@
 
 前两项无需启动服务。浏览器测试需要 Chrome 以及正在运行的完整网站，可通过 AUDIT_TEST_URL 指向单独的测试端口。仅运行单一业务可用 test:carbon、test:payment、test:journal 或 test:reconcile。测试产物进入 frontend/test-results，不提交到仓库。另可运行 `npm.cmd --prefix frontend run test:reconcile:large`，用根目录 .venv 生成两轮两侧各 5,000 笔的模拟资料，通过浏览器复核一对一与超出推荐范围的拆合分配，导出并逐行回读。
 
+请给完整桌面回归独占一个本地测试站点，避免同时手工操作或并排运行另一套测试。服务对同一来源每自然分钟限制 100 次 API 请求。完整套件统计页面和直接发出的同站 API 请求，按过去 61 秒的实际次数为下一组预留空间，仅在组间按需等待，终端会显示等待时间。单项命令不等待。不同进程之间不共享计数，接连测试请留出一个完整窗口。
+
+收到 HTTP 429 时测试会明确报错并返回非零状态，不会自动重发上传或导出。新增浏览器流程请沿用 `tests/setup.mjs` 中的 `desktopPage` 与 `apiGet`。若实测请求数超出单组预留值，先检查重复请求，再按需调整 `tests/pacing.mjs`。可用 `npm.cmd --prefix frontend run test:pacing` 离线检查时间边界和请求计数，无需启动浏览器或后端。
+
 从旧目录升级时重新运行 npm.cmd --prefix frontend ci。根目录旧 node_modules、out、.next 和旧启动方式不再使用。Python 继续使用根目录 .venv。
 
 ## 数据与配置
