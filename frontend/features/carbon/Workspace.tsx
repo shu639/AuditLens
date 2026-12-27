@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Download,
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   X,
   Plus,
 } from "lucide-react";
+import { Shelf } from "../../shared/shelf/Shelf";
 import { StartPage } from "../../shared/StartPage";
 import { Split, Findings, Modal } from "../../shared/Desk";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
@@ -62,16 +63,63 @@ function Entry({ title, value, set, options, type = "text" }: any) {
     </label>
   );
 }
-function FileField({ title, ext, pick }: any) {
+function FileField({
+  title,
+  ext,
+  file,
+  pick,
+}: {
+  title: string;
+  ext: ".pdf" | ".xlsx" | ".zip";
+  file?: File;
+  pick: (file?: File) => void;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
   return (
-    <label>
-      {title}
-      <input
-        type="file"
-        accept={ext}
-        onChange={(e) => pick(e.target.files?.[0])}
-      />
-    </label>
+    <div className="carbon-file">
+      <label>
+        {title}
+        <input
+          type="file"
+          className="file-picker"
+          ref={picker}
+          accept={ext}
+          onChange={(e) => {
+            const next = e.target.files?.[0];
+            if (next) pick(next);
+            e.target.value = "";
+          }}
+        />
+        <span className="outline">从电脑选择</span>
+      </label>
+      {ext !== ".zip" && (
+        <Shelf
+          target={{
+            title,
+            ext: ext === ".pdf" ? "pdf" : "xlsx",
+            max: ext === ".pdf" ? 50 : 20,
+            current: file,
+            select: pick,
+          }}
+        />
+      )}
+      {file && (
+        <div className="between">
+          <strong title={file.name}>
+            <bdi>{file.name}</bdi>
+          </strong>
+          <button
+            aria-label={"移除" + title}
+            onClick={() => {
+              picker.current?.focus();
+              pick();
+            }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 export default function CarbonWorkspace() {
@@ -979,17 +1027,14 @@ export default function CarbonWorkspace() {
                   选择导出时的原报告、原台账（如有）以及加密
                   ZIP。上传不同版本需明确勾选。
                 </p>
+                <FileField title="原始报告" ext=".pdf" file={pdf} pick={A} />
                 <FileField
-                  title={pdf?.name || "原始报告"}
-                  ext=".pdf"
-                  pick={A}
-                />
-                <FileField
-                  title={ledger?.name || "原始台账（如有）"}
+                  title="原始台账（如有）"
                   ext=".xlsx"
+                  file={ledger}
                   pick={B}
                 />
-                <FileField title="复核包" ext=".zip" pick={C} />
+                <FileField title="复核包" ext=".zip" file={bundle} pick={C} />
                 <Entry
                   title="复核包密码"
                   type="password"
@@ -1035,9 +1080,15 @@ export default function CarbonWorkspace() {
                 <FileField
                   title="新版报告（可选，替换后需重新确认指标）"
                   ext=".pdf"
+                  file={pdf}
                   pick={A}
                 />
-                <FileField title="新版台账（可选）" ext=".xlsx" pick={B} />
+                <FileField
+                  title="新版台账（可选）"
+                  ext=".xlsx"
+                  file={ledger}
+                  pick={B}
+                />
                 <button className="primary" onClick={() => upload("recheck")}>
                   作为新版本核查
                 </button>
@@ -1128,7 +1179,9 @@ export default function CarbonWorkspace() {
               />
             ) : modal === "删除资料" ? (
               <>
-                <p>当前碳审计资料和未导出的处理记录将被清除。</p>
+                <p>
+                  当前碳审计资料和未导出的处理记录将被清除。如有本机暂存副本，请在「资料暂存」单独移除。
+                </p>
                 <button className="primary" onClick={remove}>
                   确认删除
                 </button>

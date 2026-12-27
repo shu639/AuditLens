@@ -1,3 +1,4 @@
+import { Shelf } from "./shelf/Shelf";
 import { Trash2 } from "lucide-react";
 
 type Workspace = "carbon" | "payment" | "journal" | "reconcile";
@@ -59,6 +60,7 @@ export function WorkspaceNav({
           </button>
           <button onClick={onEvaluation}>技术评测</button>
         </div>
+        <Shelf />
         <button className="help" onClick={onGuide}>
           使用指南
         </button>
