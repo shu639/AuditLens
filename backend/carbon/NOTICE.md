@@ -9,3 +9,9 @@
 
 - quantulum3 0.12.0，Copyright (c) 2016 Marco Lagi, nielstron, sohrabtowfighi, grhawk, Rodrigo Castro，[MIT](licenses/quantulum3.txt)。scopes.py 改编 [clean_text](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/quantulum3/parser.py#L586-L601) 对 Unicode 符号和间隔的处理。仅对阅读副本执行，按中文与 Scope 标签、年份和计量单位判断数字角色，保留原始 PDF 片段和坐标。未引入英文数词、分类模型或调试日志。
 - ClimateXtract 0.3.5，Copyright (c) 2026 ClimateXtract Team，[MIT](licenses/climatextract.txt)。[数值、单位和页码匹配](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/climatextract/evaluate_helpers.py#L7-L92)移植至离线脚本 backend/benchmarks/scope_eval.py。按合成资料每一项比较 Decimal 数字、单位、年份、证据页及范围标签。未引入第三方样本、网络请求或模型运行环境。
+
+## 碳审计意见协作
+
+- Hermetic，Copyright (c) 2025 Hermetic Contributors，[MIT](licenses/hermetic.txt)。将 [grounding.ts 数字提取与证据比对](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/grounding.ts#L152-L277)和[测试](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/__tests__/grounding.test.ts)中的科学计数、千分位、百分比等处理改编至 grounding.py 和 test_carbon_review.py。改用 Unicode 规范化和 Decimal，保留单位、年度和小整数，按当前事项的整句和数值顺序严格比对。未引入上游货币量级、相对误差容忍、执行管道及第三方依赖。
+- DeepAnalyze，Copyright (c) 2025 RUC-DataLab，[MIT](licenses/deepanalyze.txt)。参考 [extract_sections_from_history](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/API/utils.py#L254-L338) 改写 collaboration.py 的 review_sections。输入改为已确认或撤销的结构化记录，按记录号生成 Excel 追溯表和依据附表。不收集对话、模型生成的代码或执行结果，不引入模型权重、推理框架和脚本执行器。
+- 浏览器沿用 [LibreChat 引用筛选移植与 MIT 声明](../../frontend/shared/assistant/license.ts)，仅展示当前发现或月份的本机证据，原始出处见[协作设计](../../docs/research/review-assistant.md)。

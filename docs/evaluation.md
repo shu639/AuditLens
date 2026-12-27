@@ -35,3 +35,9 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 ## 原表公式
 
 从根目录运行 `.venv/bin/python -m pytest -q backend/tests/test_workbook.py` 和 `npm --prefix frontend run test:workbook`。Windows 用 .venv 下的 Scripts 解释器和 npm.cmd。浏览器从四个工作台选择本机文件或取用暂存件，核对原件摘要、复核记录、公式文本安全、普通值表导入拦截、两版校园月度核算和 10,003 个公式的工作簿。计时含桌面点击、文件上传、后端分析和响应，不含人工判断。测量仅供回归比较。见[复做资料](research/workbook-audit.md)。
+
+## 碳复核意见回归
+
+运行 `.venv/bin/python -m pytest -q backend/tests/test_carbon_review.py backend/tests/test_assistant.py`、`npm --prefix frontend run test:assistant:unit` 和 `npm --prefix frontend run test:carbon-review`。工作台从排放差异与校园缺月两组模拟资料验证定位、解释、放弃、编辑、保存、撤销、手工更新冲突、错误数字、跨来源响应和导出回读。浏览器用受控响应模拟模型，后端另用 MockTransport 验证请求边界。未调用真实模型。完整 `test:e2e` 也按站点原限流顺序执行此组。
+
+另用 `.venv/bin/python -m backend.benchmarks.carbon_review_eval` 按冻存的 50 个种子恢复模拟报告和台账，对每个发现组合四种核查步骤与长短两种表述，核实确认内容与撤销后的原状态。该脚本不改冻结标签，不测分类准确率，不含浏览器或供应商请求。

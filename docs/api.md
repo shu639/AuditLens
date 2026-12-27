@@ -10,6 +10,19 @@ API 前缀 /api/carbon。POST upload 接收 report 和可选 ledger，demo/0 至
 
 原台账 `ledger` 保留可选字符串 `factorYear`，不回填计划值。`result.rows` 通过 `sourceId` 关联 `coverage.sources` 中本版 EF 编号、title、year、origin、yearOrigin 和 refs。未提供有效来源时不分配编号。refs 和 factorRef 是从零开始的报告 chunks 下标，对应 Excel 的 E 序号需加 1。原行号从工作表第一行算起。月度资格由后端重算，旧复核包无需写入派生结果。
 
+### 碳意见复核
+
+执行后的 `reviewTargets` 按本版发现编号或 `MONTH-YYYY-MM` 列出依据、建议模板、版本标识 revision、原意见和关闭状态。月份仅包含待核项。缺月的 refs、rows 都为空。POST `/api/carbon/opinion` 限 16 KiB，沿用 X-Audit、X-Case 和会话 Cookie。只接受以下字段。
+
+| 字段 | 约束 |
+| --- | --- |
+| target、version、revision、cursor | 当前事项、本次版本、事项的 64 位摘要、当前 log 长度。保存前在会话锁内重查 |
+| confirmed、after | 必须显式为布尔 true。修改后的意见最多 1200 字，按本项证据核验数值原句 |
+| intent、source | 只接受 brief、note、proof、factor、correct 及 本机规则、deepseek-flash。记录的是客户端所报建议来源，不能当作身份认证 |
+| undo | 可选，从 1 开始的原记录号。仅能恢复同一事项当前版本最近一次有效确认，after 必须与改前内容完全一致 |
+
+成功返回更新后的核查对象。记录改变、会话切换或版本过期返回 409，内容无效返回 422。既有人工 POST review 可附 caseVersion、cursor 防止旧界面覆盖。导入复核包会重建会话标识，历史保留，不能以旧版本记录直接撤销。
+
 ## 付款核查接口
 
 Next.js 静态前端使用 Tailwind、ECharts、PDF.js。FastAPI 处理上传和导出。PyMuPDF 读取条款与坐标，openpyxl 读取原始行，XlsxWriter 写底稿。BM25、向量与 RRF 融合后按金额和触发词重排，供脱敏预览及可选 LangGraph 工作流使用。规则草稿直接解析全文。仅启用模型时执行首轮六片段提取、结构校验、引文比对和最多一次扩展到十二片段的重试。模型不负责金额判断。
@@ -91,7 +104,7 @@ BANK-2 兼容一对一的原行写法，旧版本的 revision 需要重新核对
 
 - `GET /api/assistant/status` 仅返回 local、configured、model 三项。configured 只表示本机进程持有符合基本格式的配置，不代表余额或供应商认证成功。
 - `POST /api/assistant/propose` 限 4 KiB。要求回环客户端、回环 Host、同源浏览器标识、Origin、X-Audit 和单次 consent。开发入口可通过本机 Next 代理使用。禁止在请求中提供地址、密钥、工具或原件。复用站点限流与每日预算，禁止同时发起多条供应商请求。请求编号为 32 位小写十六进制随机值，同一进程中 20 分钟内不可复用。
-- 以下是合成请求的字段示意。context.question 限 1 至 240 字符。previous 可省略，仅表示上轮意图。默认 refs 为空数组且不带 signal。选中分享时至多三条索引，首项为当前行，其余来自对侧。signal 仅限已有线索代号或 confirmed。
+- 以下是合成请求的字段示意。context.question 限 1 至 240 字符。previous 可省略，仅表示上轮意图。默认 refs 为空数组且不带 signal。选中分享时至多三条索引。bank 首项为当前行，其余来自对侧，signal 为银行线索代号或 confirmed。carbon 可选报告 E00001–E30000、台账 T0002–T5001，类别限 monthly、narrative、disclosure、consumption、factor。缺月只能分享问题，不附索引和类别。动作和引用按工作台校验。
 
 ```json
 {"consent":true,"request_id":"abcdef0123456789abcdef0123456789","context":{"workspace":"bank","question":"请检查手续费","refs":["B0003","L0003"],"signal":"conflict"}}

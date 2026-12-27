@@ -1,5 +1,6 @@
 import io, json, pyzipper, xlsxwriter, textwrap
 from .greenwashing import DEFAULTS
+from .collaboration import review_sections
 from backend.carbon.data import pdf, fmt, labels, D, dec
 
 
@@ -165,7 +166,11 @@ def excel(c):
                 elif isinstance(x, D):
                     s.write_number(i, j, float(x), num)
                 else:
-                    s.write(i, j, str(x if x != None else ""), body)
+                    # Explicit strings also keep array-like "{=...}" opinions inert.
+                    if x is None or x == "":
+                        s.write_blank(i, j, None, body)
+                    else:
+                        s.write_string(i, j, str(x), body)
         if data:
             s.autofilter(1, 0, len(data) + 1, len(h) - 1)
         return s
@@ -561,6 +566,18 @@ def excel(c):
             for r in rules
         ],
     )
+    changes, appendix = review_sections(c["log"])
+    if changes:
+        sheet(
+            "13 协作追溯",
+            ["记录号", "版本", "编号", "事项", "操作", "建议来源", "意图", "改前", "改后", "时间戳（秒）"],
+            changes,
+        )
+        sheet(
+            "14 协作依据",
+            ["记录号", "版本", "编号", "审计事实", "证据", "报告 SHA-256", "台账 SHA-256"],
+            appendix,
+        )
     w.close()
     return out.getvalue()
 

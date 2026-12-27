@@ -10,6 +10,7 @@ from backend.shared.quota import reserve
 from backend.shared.runtime import pdf_lock as lock, read_metrics
 import httpx
 from .greenwashing import DEFAULTS, configure, version
+from .collaboration import Opinion, apply_opinion, check_restored_log, targets
 from .statements import (
     Decision,
     decision,
@@ -42,7 +43,7 @@ def public(c):
         k: v
         for k, v in c.items()
         if not k.startswith("_") and k not in ("pdf", "xlsx", "expires", "mutex")
-    }
+    } | {"reviewTargets": targets(c)}
 
 
 def current(req):
@@ -291,7 +292,17 @@ def check(req: Request, p: Plan):
         return result
 
 
+@router.post("/opinion")
+def opinion(req: Request, edit: Opinion):
+    c = current(req)
+    with c["mutex"]:
+        apply_opinion(c, edit)
+        return public(c)
+
+
 class Review(BaseModel):
+    cursor: int | None = None
+    caseVersion: int | None = None
     id: str
     status: str
     owner: str = ""
@@ -305,6 +316,10 @@ class Review(BaseModel):
 def review(req: Request, r: Review):
     c = current(req)
     with c["mutex"]:
+        if (r.cursor is not None and r.cursor != len(c["log"])) or (
+            r.caseVersion is not None and r.caseVersion != c["version"]
+        ):
+            raise HTTPException(409, "记录已更新，请刷新后重新核对")
         if not c.get("result") or r.id not in {
             x["id"] for h in [*c["history"], c["result"]] for x in h["items"]
         }:
@@ -313,9 +328,13 @@ def review(req: Request, r: Review):
             r.status == "已关闭" and not r.opinion.strip()
         ):
             raise ValueError("关闭前请记录复核意见")
-        entry = dict(**r.model_dump(), version=c["version"], at=int(time.time()))
+        entry = dict(
+            **r.model_dump(exclude={"cursor", "caseVersion"}),
+            version=c["version"],
+            at=int(time.time()),
+        )
         c["reviews"][r.id] = entry
-        c["log"].append(entry)
+        c["log"].append(entry.copy())
         return public(c)
 
 
@@ -407,6 +426,7 @@ def restore(
     try:
         for k in ("version", "reviews", "history", "log"):
             c[k] = o[k]
+        check_restored_log(c["log"])
         p = Plan.model_validate(o["plan"]).model_dump()
         c["_rules"] = configure(o.get("rules", DEFAULTS))
         c["_versions"] = {version(r): r for r in map(configure, o.get("versions", []))}

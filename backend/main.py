@@ -20,6 +20,7 @@ limits = defaultdict(int)
 slots = asyncio.Semaphore(3)
 POST_LIMITS = {
     "/api/assistant/propose": 4096,
+    "/api/carbon/opinion": 16 * 1024,
     "/api/carbon/upload": 83 * 1024 * 1024,
     "/api/carbon/restore": 83 * 1024 * 1024,
     "/api/carbon/recheck": 83 * 1024 * 1024,
@@ -92,6 +93,8 @@ async def protect(req, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(req, e):
+    if req.url.path == "/api/carbon/opinion":
+        return JSONResponse({"detail": "请核实当前事项、确认状态和意见内容"}, 422)
     if req.url.path.startswith("/api/workbook/"):
         return JSONResponse({"detail": "请提供 XLSX 原件和对应核查版本"}, 422)
     if req.url.path.startswith("/api/assistant/"):

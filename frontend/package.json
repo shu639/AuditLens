@@ -6,6 +6,7 @@
     "prebuild": "node scripts/prepare.mjs",
     "predev": "node scripts/prepare.mjs",
     "test:carbon": "node tests/carbon.mjs",
+    "test:carbon-review": "node tests/carbon-review.mjs",
     "test:months": "node tests/months.mjs",
     "test:scopes": "node tests/scopes.mjs",
     "test:workbook": "node tests/workbook.mjs",

@@ -66,7 +66,7 @@
 
 [OfinTech 财务工具](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/desk_engine/agent/finance_tools.py)把折旧、税额、还款与多解分析交给确定性函数。[边界测试](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/tests/test_finance_edge_cases.py)说明需要单独处理无解等情况。[供应商目录](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/desk_engine/llm/catalog.py#L37-L38)登记 DeepSeek，[兼容层](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/desk_engine/llm/openai_compat.py)读取流式响应并区分上游、传输和响应不完整错误。[审批代码](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/desk_engine/approvals.py)及[测试](https://github.com/OfinTech/ofinTech-Desk/blob/144effa9d1806675e52948d0bfce3847fa5c56da/engine/tests/test_approvals_and_audit.py)把授权和请求参数、范围、有效期关联，执行前再检查。
 
-审迹在[银行对账协作](review-assistant.md)已验证可选模型可以只选动作，证据和数值由本地程序解析。向碳审计延伸时，以当前发现和版本限制上下文。先显示即将发送的有限内容，人工确认后再发送。界面可逐步显示进度，但只有通过结构校验且能关联本地证据的完整建议才可预览。修改建议还要再次人工确认，记录确认及撤销，版本变化后重新核对。网络错误、无密钥或用户拒绝时继续离线工作。不能由模型填写源数据、金额、因子、规则或关闭意见。
+审迹在[银行对账协作](review-assistant.md)已验证可选模型可以只选动作，证据和数值由本地程序解析。[碳审计协作](review-assistant.md#碳审计意见与证据)已按发现、月份和版本限制上下文。先显示即将发送的有限内容，人工确认后再发送。界面可逐步显示进度，但只有通过结构校验且能关联本地证据的完整建议才可预览。修改建议还要再次人工确认，记录确认及撤销，版本变化后重新核对。网络错误、无密钥或用户拒绝时继续离线工作。不能由模型填写源数据、金额、因子、规则或关闭意见。
 
 ## 4　重复验证
 

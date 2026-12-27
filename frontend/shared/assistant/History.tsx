@@ -16,6 +16,7 @@ export type Event = {
   fromView?: View;
   toView?: View;
   undoOf?: number;
+  record?: number;
 };
 export function current(entry: Event, subject: Subject, view: View) {
   if (entry.field === "layout")
@@ -74,7 +75,7 @@ export function History({
         </button>
       </div>
       <p>
-        记录包含已确认的改前改后内容和来源，不含对话原文。离开本次核查时清空。请妥善保管下载件。
+        记录包含已确认的改前改后内容和来源，不含对话原文。本窗口只列出当前操作。请妥善保管下载件。
       </p>
       {!events.length && <p>还没有保存或撤销的建议。</p>}
       {[...events].reverse().map((e) => {
@@ -116,7 +117,7 @@ export function History({
               <small>
                 {e.field === "note" && subject.id !== e.subject
                   ? "回到对应原行后可以复核此操作。"
-                  : "当前内容或配对已改变，无法用旧记录覆盖。"}
+                  : "当前内容或证据已改变，无法用旧记录覆盖。"}
               </small>
             )}
           </section>

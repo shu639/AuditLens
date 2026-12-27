@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, FileSearch, Rows3 } from "lucide-react";
 import "./monthly.css";
 
@@ -114,12 +114,14 @@ function number(value?: string) {
 }
 
 export function Monthly({
+  review,
   coverage: c,
   rows,
   chunks,
   focus,
 }: {
   coverage: Coverage;
+  review: (month: string) => ReactNode;
   rows: Row[];
   chunks: { page: number }[];
   focus: (x: { rows?: number[]; refs?: number[] }) => void;
@@ -245,6 +247,7 @@ export function Monthly({
               </button>
             )}
           </div>
+          {month.issues.length > 0 && review(month.month)}
           {!row && <p>没有对应原行，台账视图保留全部记录供排查。</p>}
           {month.issues.map((item) => (
             <div className="month-task" key={item.code}>

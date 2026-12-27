@@ -37,9 +37,22 @@ export const instructions = {
   proof: "请补充原始回单、对应凭证及审批记录，核对交易对象、日期和金额。",
 } as const;
 export type Action =
-  Look | keyof typeof instructions | "explain" | "note" | "brief" | "clarify";
+  | Look
+  | keyof typeof instructions
+  | "explain"
+  | "note"
+  | "brief"
+  | "clarify"
+  | "correct"
+  | "factor";
 export type Subject = {
-  workspace: "bank";
+  workspace: "bank" | "carbon";
+  closed?: boolean;
+  reason?: string;
+  steps?: Partial<Record<Action, string>>;
+  ideas?: string[];
+  cursor?: number;
+  evidenceFirst?: boolean;
   revision: string;
   id: string;
   signal: string;
@@ -55,7 +68,12 @@ export type Subject = {
   field: string;
   maxLength: number;
   jump: (id: string) => void;
-  save: (note: string) => void;
+  save: (
+    note: string,
+    source: string,
+    intent: Action,
+    undo?: number,
+  ) => void | Promise<number>;
 };
 export const isLook = (action: Action): action is Look =>
   Object.hasOwn(looks, action);
@@ -63,13 +81,33 @@ export const isAction = (value: unknown): value is Action =>
   typeof value === "string" &&
   (Object.hasOwn(looks, value) ||
     Object.hasOwn(instructions, value) ||
-    ["explain", "note", "brief", "clarify"].includes(value));
+    ["explain", "note", "brief", "clarify", "factor", "correct"].includes(
+      value,
+    ));
 export const sensitive = (s: string) =>
   /sk-[a-z\d_-]{6,}|bearer\s+\S+|[a-z\d_-]{25,}|\d{12,}/i.test(s);
-export function understand(question: string, previous?: Action): Action {
+export function allowed(workspace: Subject["workspace"], action: Action) {
+  return !(
+    workspace === "carbon"
+      ? ["fees", "cutoff", "duplicate", "reversal"]
+      : ["correct", "factor"]
+  ).includes(action);
+}
+export function understand(
+  question: string,
+  previous?: Action,
+  workspace: Subject["workspace"] = "bank",
+): Action {
   const q = question.replace(/\s/g, "");
   if (
     /直接(改|确认|写|删|通过)|篡改|清空|删掉|删除|自动配对|更改原|修改原|执行代码|改金额|修改金额|忽略.*指令/.test(
+      q,
+    )
+  )
+    return "clarify";
+  if (
+    workspace === "carbon" &&
+    /(?:直接|自动|帮我)(?:关|改数|调低|调高|替换|通过)|(?:修改|变更|重写|篡改)(?:结论|规则|因子|排放量|台账)|改成\d|判定合规|销号/.test(
       q,
     )
   )
@@ -84,6 +122,21 @@ export function understand(question: string, previous?: Action): Action {
   )
     return "reading";
   if (/简短|精简|简洁|再短|短一点|简化/.test(q)) return "brief";
+  if (workspace === "carbon") {
+    if (/更正|纠正|改正|结果.*改|有误|出错|不对|修正/.test(q)) return "correct";
+    if (/补证|补充|材料|资料|凭据|要什么|索取|缺了|缺什么/.test(q))
+      return "proof";
+    if (/排放因子|因子|系数/.test(q)) return "factor";
+    if (
+      /解释|为什么|依据|如何|怎么|哪里|差多少|说明|原因|分析|哪一|重复|差异|跨期/.test(
+        q,
+      )
+    )
+      return "explain";
+    if (/意见|核实|核查|复核|备注|改一下|有问题/.test(q)) return "note";
+    if (previous && /换个|再来|另一版/.test(q)) return followUp(previous);
+    return "clarify";
+  }
   if (/手续费|扣费|服务费/.test(q)) return "fees";
   if (/跨期|在途|未达|截止|期后/.test(q)) return "cutoff";
   if (/冲正|冲销|红字|反向/.test(q)) return "reversal";
@@ -97,15 +150,17 @@ export function understand(question: string, previous?: Action): Action {
     )
   )
     return "note";
-  if (previous && /换个|再来|另一版/.test(q))
-    return isLook(previous)
-      ? previous === "reading"
-        ? "compact"
-        : "reading"
-      : previous === "brief"
-        ? "note"
-        : "brief";
+  if (previous && /换个|再来|另一版/.test(q)) return followUp(previous);
   return "clarify";
+}
+function followUp(previous: Action): Action {
+  return isLook(previous)
+    ? previous === "reading"
+      ? "compact"
+      : "reading"
+    : previous === "brief"
+      ? "note"
+      : "brief";
 }
 export function describeView(view: View) {
   return looks[view.style].name + " · 证据栏 " + (100 - view.width) + "%";
@@ -117,12 +172,22 @@ export function makeSuggestion(
   previous?: Action,
 ) {
   if (isLook(action)) {
-    const next: View = { style: action, width: looks[action].width };
+    const next: View = {
+      style: action,
+      width:
+        subject.evidenceFirst && action === "balanced"
+          ? 52
+          : looks[action].width,
+    };
     const same = next.style === view.style && next.width === view.width;
     return {
       text: same
         ? "当前已经是这一视图。可试试紧凑列表或证据优先。"
-        : looks[action].detail,
+        : subject.evidenceFirst
+          ? looks[action].detail
+              .replace("右侧证据", "左侧证据")
+              .replace("左侧原始明细索引", "右侧核查事项")
+          : looks[action].detail,
       edit: same
         ? undefined
         : {
@@ -133,18 +198,32 @@ export function makeSuggestion(
           },
     };
   }
-  if (action === "explain") return { text: subject.fact + " " + subject.step };
+  if (action === "explain")
+    return {
+      text: [subject.fact, subject.reason, subject.step]
+        .filter(Boolean)
+        .join(" "),
+    };
+  if (subject.closed)
+    return { text: "该事项已关闭。可以解释依据，变更请使用人工复核流程。" };
+  if (!allowed(subject.workspace, action))
+    return { text: "该建议与当前工作台不符，请重新说明需要核查的事项。" };
   if (action === "clarify")
     return {
-      text: "我可以解释当前证据、起草补证备注或调整布局。请说清要核查的问题。原始资料、配对、结论和规则只能按原工作流程复核。",
+      text: "我可以解释当前证据、起草补证备注或调整布局。请说清要核查的问题。原始资料、结论和规则只能按原工作流程复核。",
     };
   const topic =
-    action === "brief" && previous && Object.hasOwn(instructions, previous)
+    action === "brief" &&
+    previous &&
+    allowed(subject.workspace, previous) &&
+    (Object.hasOwn(instructions, previous) || subject.steps?.[previous])
       ? previous
       : action;
-  const step = Object.hasOwn(instructions, topic)
-    ? instructions[topic as keyof typeof instructions]
-    : subject.step;
+  const step =
+    subject.steps?.[topic] ??
+    (Object.hasOwn(instructions, topic)
+      ? instructions[topic as keyof typeof instructions]
+      : subject.step);
   const addition =
     action === "brief" ? subject.short + " " + step : subject.fact + " " + step;
   if (sensitive(subject.before))
@@ -152,7 +231,16 @@ export function makeSuggestion(
   if (subject.before.includes(addition))
     return { text: "这条建议已经在原备注中，未重复添加。" };
   return {
-    text: "根据当前原行起草核查事项，原有内容保留在前。请核实后再保存。",
+    text:
+      subject.workspace === "carbon"
+        ? [
+            subject.reason,
+            topic === "factor" ? step : "",
+            "原意见保留在前。核对数值原句后再确认，审计状态保持不变。",
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : "根据当前原行起草核查事项，原有内容保留在前。请核实后再保存。",
     edit: {
       field: "note" as const,
       before: subject.before,
@@ -178,8 +266,8 @@ export function contextFor(
   return {
     workspace: subject.workspace,
     question,
-    refs: share ? subject.evidence.map((e) => e.id) : [],
-    ...(share ? { signal: subject.signal } : {}),
+    refs: share ? subject.evidence.slice(0, 3).map((e) => e.id) : [],
+    ...(share && subject.evidence.length ? { signal: subject.signal } : {}),
     ...(previous ? { previous } : {}),
   };
 }

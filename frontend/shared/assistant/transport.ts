@@ -1,4 +1,4 @@
-import { isAction, type Action, type RequestContext } from "./plans";
+import { allowed, isAction, type Action, type RequestContext } from "./plans";
 
 export type Source = { model: string; tokens?: number; shared?: string[] };
 export async function remote(context: RequestContext, signal: AbortSignal) {
@@ -23,6 +23,7 @@ export async function remote(context: RequestContext, signal: AbortSignal) {
     );
   if (
     !isAction(data?.action) ||
+    !allowed(context.workspace, data.action) ||
     data?.model !== "deepseek-flash" ||
     JSON.stringify(data?.refs) !== JSON.stringify(context.refs)
   ) {
