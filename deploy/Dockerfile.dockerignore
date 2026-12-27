@@ -18,6 +18,11 @@
 !backend/*.py
 !backend/carbon/
 !backend/payment/
+!backend/journal/
+!backend/reconcile/
+!backend/reconcile/licenses/
+!backend/reconcile/licenses/*.txt
+!backend/reconcile/NOTICE.md
 !backend/shared/
 !backend/**/*.py
 !backend/benchmarks/

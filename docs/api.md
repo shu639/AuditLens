@@ -33,3 +33,30 @@ curl -H "X-Audit: 1" -F example=0 -F threshold=1200 -F sourceRows=4 http://127.0
 ```
 
 reviews 文件为 UTF-8 JSON 对象，例如 `{"J0002":{"status":"需补证","note":"核对首表第 2 行与银行回单"}}`。键为当前结果返回的凭证索引，状态可选「已解释」「需补证」「确认差异」，依据 1 至 300 字。未复核的凭证不传。revision 用于发现误用旧结果，不是身份认证或签名。上传文件上限 20 MB，复核文件上限 8 MB。首表限制、分组口径与证据要求见[操作指南](usage.md)。
+
+## 银行对账
+
+`/api/reconcile` 供独立工作台 `/?reconcile=1` 使用。POST 通过 multipart/form-data 提交，带请求头 `X-Audit: 1`，不建立 Cookie 会话。工作台只把用户选定的资料发送给当前站点，不连接银行或外部模型。
+
+| 方法和路径 | 输入 | 输出 |
+| --- | --- | --- |
+| GET /info | 无 | 版本、初筛类别和内置案例 |
+| GET /template | side 为 bank 或 book，可选 example，默认 0 | 相应一侧的示例模板 |
+| POST /check | 银行文件 bank 和账面文件 book，或一个内置 example 编号。days 为相差自然日上限，0 至 31，默认 3 | sources、revision、days、bank 与 book 数组 |
+| POST /export | 相同原件、days、revision 及可选的 decisions 文件 | 核对概览、分户核对、配对明细、银行流水、账面收付五表 XLSX |
+
+每份 XLSX 首表上限 20 MB、5,000 行、80 列。必填银行账号、收入金额、支出金额和日期列，银行专用「交易日期」，账面专用「记账日期」。银行账号、流水号、凭证号用文本保留原标识。可选币种、对方户名、摘要，币种存在时必须为人民币。两表均以企业为视角，一侧填正数，另一侧为零或空。文件中金额为元，响应的 amount 为有符号整数分，收入正、支出负。
+
+```sh
+curl -H "X-Audit: 1" -F example=0 -F days=3 http://127.0.0.1:8732/api/reconcile/check
+```
+
+每行 id 由银行 B 或账面 L 加首表行号组成。kind 与 reason 描述初筛，count 为窗口内同账户同向等额的对侧笔数，sameRef 为同账户同号对侧笔数，不扣除人工配对。preview 提供至多六个索引及名称相似度 score，缺户名时为 null。limited 表示预览受限，客户端可从完整的对侧明细查找。初筛、相似度及编号均不表示已确认。
+
+decisions 为 UTF-8 JSON 文件，最多 20 MB。pairs 中每对包含银行与账面索引及复核依据，notes 按任一侧索引写原行备注，每条文字均为 1 至 240 字。示例使用内置案例 0。
+
+```json
+{"pairs":[{"bank":"B0002","book":"L0002","note":"已核对模拟回单及次日入账凭证"}],"notes":{"B0004":"请核查模拟手续费的入账期间"}}
+```
+
+导出时重新读取两份原表和日期窗口，校验版本及索引，不接受调用方传入的金额或结论。改变原件或窗口会返回 409。跨账号、反向、不等额、日期超窗、重复使用原行或无效复核记录均返回 422。revision 用于检测资料变化，不提供身份认证。组件来源和许可见[第三方说明](../backend/reconcile/NOTICE.md)。

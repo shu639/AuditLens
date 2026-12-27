@@ -1,9 +1,9 @@
 """Journal checks on the supplied population. Monetary values are signed integer cents."""
 
-import re
 from collections import defaultdict
-from datetime import date, datetime
-from decimal import Decimal
+from datetime import date
+
+from backend.shared.accounting import amount, ledger_day
 
 VERSION = "JET-1"
 RULES = {
@@ -73,18 +73,6 @@ def columns(headers):
     return positions
 
 
-def amount(value, label):
-    raw = str(value).strip()
-    if not re.fullmatch(
-        r"[+-]?(?:[0-9]{1,13}|[0-9]{1,3}(?:,[0-9]{3}){1,4})(?:\.[0-9]{1,2})?", raw
-    ):
-        raise ValueError(f"{label}须为人民币元，最多两位小数，请检查千分位和数字格式")
-    cents = int(Decimal(raw.replace(",", "")) * 100)
-    if abs(cents) >= 10**15:
-        raise ValueError(f"{label}超出金额范围")
-    return cents
-
-
 def line(index, values, positions):
     def field(key):
         raw = values[positions[key]] if key in positions else None
@@ -109,16 +97,7 @@ def line(index, values, positions):
     ):
         raise ValueError(f"第 {index} 行币种不符，仅支持人民币本币金额")
 
-    raw = values[positions["date"]]
-    try:
-        if isinstance(raw, datetime):
-            day = raw.date()
-        elif isinstance(raw, date):
-            day = raw
-        else:
-            day = datetime.strptime(field("date").replace("/", "-"), "%Y-%m-%d").date()
-    except ValueError:
-        raise ValueError(f"第 {index} 行记账日期无效，请使用 YYYY-MM-DD") from None
+    day = ledger_day(values[positions["date"]], f"第 {index} 行记账日期")
 
     dr = amount(field("debit") or "0", f"第 {index} 行借方")
     cr = amount(field("credit") or "0", f"第 {index} 行贷方")
