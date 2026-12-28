@@ -421,8 +421,15 @@ export default function CarbonWorkspace() {
         <StartPage
           pdf={pdf}
           sheet={ledger}
-          setPdf={A}
-          setSheet={B}
+          busy={!!busy}
+          setPdf={(file) => {
+            A(file);
+            fail("");
+          }}
+          setSheet={(file) => {
+            B(file);
+            fail("");
+          }}
           template={base + "template"}
           restore={() => M("导入复核包")}
           start={() => upload()}
@@ -432,9 +439,9 @@ export default function CarbonWorkspace() {
           }
         >
           {c && (
-            <div className="between quote">
-              <button onClick={() => H(false)}>
-                继续上次核查 · {c.name} <ChevronRight size={15} />
+            <div className="resume">
+              <button onClick={() => H(false)} title={c.name}>
+                <span>继续上次核查 · {c.name}</span> <ChevronRight size={15} />
               </button>
               <small>打开新资料将替换当前会话</small>
             </div>
@@ -549,7 +556,13 @@ export default function CarbonWorkspace() {
                 </a>
               </div>
               {left === 0 ? (
-                <Pdf data={c} index={index} jump={jump} key={c.id} />
+                <Pdf
+                  workspace="carbon"
+                  data={c}
+                  index={index}
+                  jump={jump}
+                  key={c.id}
+                />
               ) : left === 1 ? (
                 <div
                   className={
@@ -1365,14 +1378,14 @@ export default function CarbonWorkspace() {
         )
       )}
       {busy && (
-        <div className="overlay busy">
+        <div className="overlay busy" role="status">
           <LoaderCircle className="spin" />
           {busy}…
         </div>
       )}
       {error && (
         <button className="toast" onClick={() => fail("")}>
-          {error}
+          <span role="alert">{error}</span>
           <X size={15} />
         </button>
       )}

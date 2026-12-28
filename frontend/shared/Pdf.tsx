@@ -8,10 +8,12 @@ import type {
 import { Minus, Plus } from "lucide-react";
 
 export function Pdf({
+  workspace,
   data,
   index,
   jump,
 }: {
+  workspace: "carbon" | "payment";
   data: any;
   index: number;
   jump: number;
@@ -24,7 +26,7 @@ export function Pdf({
   const [target, setTarget] = useState("");
   const c = data.chunks[index];
   const url =
-    (data.hashes ? "/api/carbon/original?id=" : "/api/pdf?id=") +
+    (workspace === "carbon" ? "/api/carbon/original?id=" : "/api/pdf?id=") +
     encodeURIComponent(data.id);
   const pages = doc?.numPages || 0;
   useEffect(() => {

@@ -1,7 +1,3 @@
-.rc .upload {
-  grid-template-rows: auto 1fr auto auto;
-  gap: 16px;
-}
 .rc-window,
 .rc-pages,
 .rc-signals {
@@ -191,18 +187,6 @@
 .rc-review textarea {
   resize: vertical;
   font-size: 14px;
-}
-.rc .samples {
-  grid-template-rows: auto repeat(4, 1fr);
-}
-.rc .sample {
-  padding-block: 11px;
-}
-.rc .sample div {
-  min-width: 0;
-}
-.rc .sample svg {
-  flex: none;
 }
 .rc-group-total,
 .rc-group-line {

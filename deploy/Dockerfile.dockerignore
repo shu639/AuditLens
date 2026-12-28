@@ -124,6 +124,8 @@
 !frontend/shared/shelf/shelf.css
 !frontend/shared/shelf/store.ts
 !frontend/shared/start.css
+!frontend/shared/upload/files.ts
+!frontend/shared/upload/license.ts
 !frontend/shared/workbook/WorkbookCheck.tsx
 !frontend/shared/workbook/workbook.css
 !frontend/tsconfig.json

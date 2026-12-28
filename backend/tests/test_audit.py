@@ -1,3 +1,4 @@
+from hashlib import sha256
 from io import BytesIO
 import time, pytest, openpyxl
 from fastapi.testclient import TestClient
@@ -6,6 +7,7 @@ from backend.payment.api import cases
 from backend.shared.spreadsheets import read_xlsx
 from backend.payment.documents import sample, read_pdf, draft
 from backend.payment.rules import Plan, run
+from backend.payment.report import workbook
 from datetime import date
 
 
@@ -58,7 +60,9 @@ def test_sessions():
         c = a.post("/api/sample/1", headers=h).json()
         h["x-case"] = c["id"]
         assert b.get("/api/pdf?id=" + c["id"]).status_code == 404
-        assert a.get("/api/pdf?id=" + c["id"]).content.startswith(b"%PDF")
+        contract = a.get("/api/pdf?id=" + c["id"]).content
+        assert contract.startswith(b"%PDF")
+        assert c["hashes"][0] == sha256(contract).hexdigest()
         for s in c["initial"]["stages"]:
             s["cap"] = int(s["cap"])
         r = a.post("/api/check", headers=h, json=c["initial"]).json()
@@ -72,6 +76,7 @@ def test_sessions():
         assert len(w.worksheets) == 6 and w.worksheets[4]["I3"].data_type == "s"
         assert w.worksheets[1]["B4"].data_type == "f"
         assert w.worksheets[0]["B12"].value == "无"
+        assert [w.worksheets[0][k].value for k in ("B14", "B15")] == c["hashes"]
         assert (
             a.post("/api/extract", headers=h, json={"confirmed": False}).status_code
             == 422
@@ -128,3 +133,28 @@ def test_reject_bad_files():
             == 422
         )
         assert t.post("/api/sample/1").status_code == 403
+
+
+def test_payment_same_name_replacement_matches_exported_rows():
+    pdf, original = sample(0)
+    changed = openpyxl.load_workbook(BytesIO(original))
+    changed.active["B2"] = 307654
+    updated = BytesIO()
+    changed.save(updated)
+    chunks = read_pdf(pdf)
+    for ledger, expected in [(original, 300000), (updated.getvalue(), 307654)]:
+        sheet, headers, table = read_xlsx(ledger)
+        plan = Plan.model_validate(draft(chunks, headers))
+        case = {
+            "name": "same.pdf",
+            "file": "same.xlsx",
+            "sheet": sheet,
+            "changes": [],
+            "chunks": chunks,
+            "hashes": [sha256(value).hexdigest() for value in (pdf, ledger)],
+        }
+        content = workbook(case, plan, run(table, plan, chunks), {})
+        wb = openpyxl.load_workbook(BytesIO(content))
+        assert [wb["01 核查说明"][k].value for k in ("B14", "B15")] == case["hashes"]
+        assert wb["04 付款核对"]["A3"].value == "2"
+        assert wb["04 付款核对"]["E3"].value == expected

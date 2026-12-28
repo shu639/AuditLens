@@ -45,3 +45,9 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 ## 总账协作回归
 
 `.venv/bin/python -m pytest -q backend/tests/test_journal.py backend/tests/test_journal_review.py backend/tests/test_assistant.py` 核对取数、类型、跨凭证和跨版本保护、操作重放、撤销、标识复用、XLSX 文本与公式。`npm --prefix frontend run test:journal-review` 从默认首页点击总账入口，验证两档桌面尺寸、手工意见隔离、失效的旧建议、逐次授权与模拟错引、全量导出。另生成含 5,000 条分录的单张模拟凭证，从三个引用回到原行 5,001，回读借贷差额、状态及补证事项。测试没有向真实模型发送资料。
+
+## 首屏与证据换版
+
+执行 `npm --prefix frontend run test:entry`。四个桌面入口分别检查 1280×720 与 1920×1080 的标题、模板、必填项、案例、焦点、长文件名、误拖、空件、多件和移除。另测 50 MB 的碳 PDF、20 MB 的 XLSX 及各超一字节。边界文件只测试选择行为，不用于检验解析能力。
+
+在碳与合同入口先选合法资料，触发 Chromium 的原生 cancel 事件，再选错文件并尝试开始。核对未发出业务请求，再从暂存按摘要选同名新版本，验证另一栏原件的 PDF 响应、预览和两份文件的完整摘要。读回底稿，核对原表第 2 行，碳台账为 117,654 kWh，按模拟因子得到 58.827 tCO₂e。合同明细为 307,654 元。另验收选择电脑文件后点击合同示例不会提交该文件。`.venv/bin/python -m pytest -q backend/tests/test_audit.py` 单独验证合同会话与说明表、付款行的对应关系。

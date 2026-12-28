@@ -108,12 +108,6 @@ strong {
   font-size: 16px;
   color: var(--ink);
 }
-.drop div {
-  max-width: 96%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 small {
   font-size: 13px;
   color: var(--muted);

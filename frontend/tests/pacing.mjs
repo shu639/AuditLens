@@ -6,6 +6,7 @@ const windowMs = 61_000;
 
 // Allow for small differences in browser requests on each visit.
 export const suites = [
+  ["entry", 30],
   ["carbon", 32],
   ["payment", 36],
   ["statements", 32],

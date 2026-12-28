@@ -147,6 +147,13 @@ export async function save(file: File) {
   });
 }
 
+// Tie the verified digest to this File object only. Equal names, sizes and
+// modification dates do not imply equal content. A WeakMap retains no copy.
+const verified = new WeakMap<File, string>();
+export function shelfDigest(file: File) {
+  return verified.get(file);
+}
+
 export async function retrieve(entry: Entry) {
   validate(entry);
   const saved = await access<Blob | undefined>((rows, _, data, done) => {
@@ -169,12 +176,14 @@ export async function retrieve(entry: Entry) {
     entry.expires <= Date.now()
   )
     throw new ShelfError(stale);
-  return new File([saved], entry.name, {
+  const file = new File([saved], entry.name, {
     type: /\.pdf$/i.test(entry.name)
       ? "application/pdf"
       : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     lastModified: entry.modified,
   });
+  verified.set(file, entry.digest);
+  return file;
 }
 
 // Only remove the exact IDs the user saw and confirmed, even after a second

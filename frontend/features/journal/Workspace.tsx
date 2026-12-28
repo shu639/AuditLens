@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Download, LoaderCircle } from "lucide-react";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
-import { Drop } from "../../shared/StartPage";
+import { Drop, Entry } from "../../shared/StartPage";
 import { Modal } from "../../shared/Desk";
 import {
   base,
@@ -195,77 +195,48 @@ export default function JournalWorkspace() {
           busy={!!busy}
         />
       ) : (
-        <main className="home">
-          <div className="intro">
-            <h1>总账凭证核查</h1>
-            <p>
-              上传一份人民币序时账，逐张核对借贷、筛查重复分录和异常记账，追溯到原表行号。
-            </p>
+        <Entry
+          title="总账凭证核查"
+          summary="逐张核对人民币序时账的借贷平衡，筛查重复分录与异常记账，追溯到原表行号。"
+          templates={
+            <a href={base + "template"}>
+              <Download size={16} />
+              下载序时账模板
+            </a>
+          }
+          samples={info?.samples}
+          demo={run}
+          busy={!!busy}
+          footer="核查与导出均由本站读取原表。复核意见和补证清单只留在当前页面，离开前请导出底稿。"
+        >
+          <Drop
+            title="总账分录明细"
+            file={file}
+            change={(next) => {
+              pick(next);
+              fail("");
+            }}
+          />
+          <div className="between submit">
+            <button onClick={() => show("核查参数")}>
+              核查参数 ·{" "}
+              {options.threshold
+                ? "门槛 " + options.threshold + " 元"
+                : "大额门槛选填"}
+              <ChevronRight size={15} />
+            </button>
+            <button
+              className="primary"
+              disabled={!file || !info || !!busy}
+              onClick={() => run()}
+            >
+              开始核查
+            </button>
           </div>
-          <div className="start-grid">
-            <section className="card upload">
-              <div className="between">
-                <h2>上传序时账</h2>
-                <a href={base + "template"}>
-                  <Download size={16} />
-                  下载序时账模板
-                </a>
-              </div>
-              <Drop
-                title="总账分录明细"
-                carbon={false}
-                file={file}
-                onInvalid={() => pick(undefined)}
-                change={(next) => {
-                  pick(next);
-                  fail("");
-                }}
-              />
-              <div className="between submit">
-                <button onClick={() => show("核查参数")}>
-                  核查参数 ·{" "}
-                  {options.threshold
-                    ? "门槛 " + options.threshold + " 元"
-                    : "大额门槛选填"}
-                  <ChevronRight size={15} />
-                </button>
-                <button
-                  className="primary"
-                  disabled={!file || !info || !!busy}
-                  onClick={() => run()}
-                >
-                  开始核查
-                </button>
-              </div>
-              <small>
-                首表需含记账日期、凭证号、科目、借方金额和贷方金额。可在核查参数中填写源账控制数。
-              </small>
-            </section>
-            <section className="card samples">
-              <div className="between">
-                <h2>体验示例</h2>
-                <small>内置模拟资料</small>
-              </div>
-              {info?.samples.map(([title, detail], i) => (
-                <button
-                  className="sample"
-                  key={title}
-                  disabled={!!busy}
-                  onClick={() => run(i)}
-                >
-                  <div>
-                    <strong>{title}</strong>
-                    <small>{detail}</small>
-                  </div>
-                  <ChevronRight size={18} />
-                </button>
-              ))}
-            </section>
-          </div>
-          <footer>
-            核查与导出分别读取原表，默认不调用模型。复核意见和补证清单保留在当前页面，离开前请导出底稿。
-          </footer>
-        </main>
+          <small>
+            首表需含记账日期、凭证号、科目、借方金额和贷方金额。可在核查参数中填写源账控制数。
+          </small>
+        </Entry>
       )}
       {modal && (
         <Modal title={modal} dismiss={() => show("")} busy={!!busy}>
