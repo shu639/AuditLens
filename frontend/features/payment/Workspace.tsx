@@ -1,4 +1,5 @@
 "use client";
+import { usePractice, scoped } from "../../shared/practice/context";
 import { useState, useEffect } from "react";
 import {
   Download,
@@ -48,6 +49,7 @@ function Field({ name, value, set, type = "text" }: any) {
 }
 
 export default function Home() {
+  const practice = usePractice();
   const [search, lookup] = useState("");
   function I(n: number) {
     lookup("");
@@ -80,7 +82,7 @@ export default function Home() {
   }, []);
   async function api(path: string, body: any = {}, id = data?.id) {
     const form = body instanceof FormData;
-    const res = await fetch("/api/" + path, {
+    const res = await fetch(scoped("/api/" + path, !!practice), {
       method: path === "current" ? "DELETE" : "POST",
       headers: {
         "x-audit": "1",
@@ -126,6 +128,7 @@ export default function Home() {
         form.append("ledger", b);
       }
       const c = await api(n < 0 ? "upload" : "sample/" + n, n < 0 ? form : {});
+      practice?.markCase(c.id);
       set(c);
       update(c.initial);
       P(c.parts);
@@ -171,7 +174,11 @@ export default function Home() {
       );
       const link = document.createElement("a");
       link.href = url;
-      link.download = "审迹_付款核查_" + plan.number + ".xlsx";
+      link.download =
+        (practice ? "模拟练习_" : "") +
+        "审迹_付款核查_" +
+        plan.number +
+        ".xlsx";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
     });
@@ -233,9 +240,9 @@ export default function Home() {
         <main className="workspace">
           <div className="between heading">
             <div>
-              <button onClick={() => M("删除资料")}>
+              <button onClick={practice ? practice.exit : () => M("删除资料")}>
                 <ArrowLeft size={15} />
-                新建核查
+                {practice ? "退出" : "新建核查"}
               </button>
               <h2>
                 {data.name}{" "}
@@ -299,7 +306,9 @@ export default function Home() {
                     付款流水 {rows.length ? "· " + rows.length : ""}
                   </button>
                 )}
-                <a href={"/api/pdf?id=" + data.id}>下载合同</a>
+                <a href={scoped("/api/pdf?id=" + data.id, !!practice)}>
+                  下载合同
+                </a>
               </div>
               {!left || edit ? (
                 <Pdf
@@ -452,10 +461,12 @@ export default function Home() {
                 </div>
                 <div className="between">
                   <h3>付款计划</h3>
-                  <button onClick={() => M("云端条款提取")}>
-                    <Layers size={16} />
-                    云端条款提取
-                  </button>
+                  {!practice && (
+                    <button onClick={() => M("云端条款提取")}>
+                      <Layers size={16} />
+                      云端条款提取
+                    </button>
+                  )}
                 </div>
                 <small>固定金额请填 0%。缺少验收证明时，最早付款日留空。</small>
                 {plan.stages.map((s: any, i: number) => (

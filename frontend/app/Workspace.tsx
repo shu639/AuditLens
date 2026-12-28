@@ -2,15 +2,32 @@
 
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import { PracticeHost } from "../shared/practice/Practice";
 
-const Carbon = dynamic(() => import("../features/carbon/Workspace"));
-const Reconcile = dynamic(() => import("../features/reconcile/Workspace"));
-const Journal = dynamic(() => import("../features/journal/Workspace"));
-const Payment = dynamic(() => import("../features/payment/Workspace"));
+const desks = {
+  carbon: dynamic(() => import("../features/carbon/Workspace")),
+  reconcile: dynamic(() => import("../features/reconcile/Workspace")),
+  journal: dynamic(() => import("../features/journal/Workspace")),
+  payment: dynamic(() => import("../features/payment/Workspace")),
+};
 
 export default function Workspace() {
   const params = useSearchParams();
-  if (params.has("reconcile")) return <Reconcile />;
-  if (params.has("journal")) return <Journal />;
-  return params.has("payment") ? <Payment /> : <Carbon />;
+  const Project = params.has("reconcile")
+    ? desks.reconcile
+    : params.has("journal")
+      ? desks.journal
+      : params.has("payment")
+        ? desks.payment
+        : desks.carbon;
+  return (
+    <PracticeHost
+      render={(task) => {
+        const Exercise = desks[task.area];
+        return <Exercise />;
+      }}
+    >
+      <Project />
+    </PracticeHost>
+  );
 }

@@ -1,3 +1,5 @@
+import { PracticeBar } from "./practice/Practice";
+import { usePractice } from "./practice/context";
 import { Shelf } from "./shelf/Shelf";
 import { Trash2 } from "lucide-react";
 
@@ -26,6 +28,8 @@ export function WorkspaceNav({
   onGuide: () => void;
   onDelete?: () => void;
 }) {
+  const practice = usePractice();
+  if (practice) return <PracticeBar knowledge={onKnowledge} help={onGuide} />;
   return (
     <header>
       <nav aria-label="主导航">

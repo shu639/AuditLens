@@ -1,5 +1,11 @@
 # 后端接口与数据流
 
+## 模拟体验与普通会话
+
+练习选择由浏览器的固定目录完成，无自由文本查询 API。选定的碳、合同练习从 `POST /api/carbon/demo/{n}?practice=1`、`POST /api/sample/{n}?practice=1` 开始。后续访问原件、执行核查、查看声明、编辑规则、保存意见和导出也带一次 `practice=1`。不带参数沿用普通会话。会话接口收到重复或非 1 的参数会返回 422。
+
+练习使用 `carbon_practice` 或 `audit_practice` 的 HttpOnly Cookie，服务端再次比对会话模式，禁止练习上传、恢复项目或打包为正式复核包。碳练习仅接受内置的模拟整改版本。会话写入继续校验 X-Case。练习退出的 DELETE current 也要求匹配 X-Case，防止旧标签页删除新练习。练习共用既有容量、期限与限流。总账和银行按既有示例编号无状态重算，并在示例来源文件名标出模拟性质。
+
 ## 碳模块接口与评测
 
 API 前缀 /api/carbon。POST upload 接收 report 和可选 ledger，demo/0 至 demo/2 可直接运行案例。GET current、info、original、template 分别获取会话、知识库与评测、原件和模板。POST extract、plan、check、review、recheck、export、restore 对应声明提取、计划、检查、复核、更新资料、导出、恢复。DELETE current 清除碳审计会话。后续写请求带 X-Audit: 1 和 X-Case，复用 HttpOnly 会话 Cookie。碳审计使用独立会话，保留期两小时，默认最多六个并存项目。部署时保持单进程。

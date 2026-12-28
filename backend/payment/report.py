@@ -77,6 +77,7 @@ def workbook(case, p, r, reviews):
             ["收款主体", p.seller],
             ["合同 PDF SHA-256", case["hashes"][0]],
             ["付款明细 XLSX SHA-256", case["hashes"][1]],
+            *([["资料性质", "模拟练习，仅供体验"]] if case.get("practice") else []),
         ],
     )
     n = len(r["rows"]) + 2

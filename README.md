@@ -2,6 +2,8 @@
 
 面向电脑端的碳披露、合同付款、总账凭证与银行对账工作台。支持原文定位、数据复算、风险复核和工作底稿导出。
 
+**没有文件也能试。** 在首页说说想查什么，例如「银行流水和账上对不上」，或直接点「算用电排放」。选定练习后可查证据、复核、导出模拟底稿。无需 API Key。详见[三步体验](docs/usage.md#没有文件先做一次练习)和[问题匹配的复用来源](docs/research/practice-mode.md)。
+
 在「碳排放审计」选「排放数据差异」，打开「月度证据」逐月复算外购电力。选择月份可查看原表行、报告因子、来源及适用年度。缺失项目可在「补充资料」回查。详见[月度核查步骤](docs/usage.md#外购电力月度核查)。
 
 ## 团队协作
@@ -20,7 +22,7 @@
 
 ### 首次使用与更换资料
 
-可直接选右侧的模拟案例查看实际核查和底稿。导入自己的资料时，按必填和选填分栏，从电脑或暂存区取用。选错版本后该栏清空，其他栏保留。核查前按[版本核对说明](docs/research/desktop-entry.md)检查文件身份。
+需要引导时使用「没有文件也能试」。右侧「模拟案例」沿用普通核查流程，打开新案例会替换该工作台原会话。导入自己的资料时，按必填和选填分栏，从电脑或暂存区取用。选错版本后该栏清空，其他栏保留。核查前按[版本核对说明](docs/research/desktop-entry.md)检查文件身份。
 
 ### 暂存与跨工作台取用
 
@@ -72,7 +74,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [118 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [123 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

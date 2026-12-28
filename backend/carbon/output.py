@@ -199,6 +199,7 @@ def excel(c):
                 "表 05 查月度状态与原行，表 07 查待办，表 09 查因子来源。覆盖按月份计数，不能代表排放量覆盖率。",
             ],
             ["计划因子适用年度", m.get("factorYear")],
+            *([["资料性质", "模拟练习，仅供体验"]] if c.get("practice") else []),
         ],
     )
     sheet(
@@ -647,6 +648,8 @@ def report(c, word=False):
             y += 23 if bold else 18
         y += 6
 
+    if c.get("practice"):
+        line("模拟练习，仅供体验", True)
     line(m["company"] + "  /  " + m["year"] + "年度", True)
     line(f"组织边界  {m['boundary']}    核算方法  {m['method']}")
     line(

@@ -58,6 +58,7 @@
 !backend/requirements.txt
 !backend/shared/__init__.py
 !backend/shared/accounting.py
+!backend/shared/practice.py
 !backend/shared/quota.py
 !backend/shared/retrieval.py
 !backend/shared/runtime.py
@@ -120,6 +121,12 @@
 !frontend/shared/assistant/license.ts
 !frontend/shared/assistant/plans.ts
 !frontend/shared/assistant/transport.ts
+!frontend/shared/practice/Launcher.tsx
+!frontend/shared/practice/Practice.tsx
+!frontend/shared/practice/catalog.ts
+!frontend/shared/practice/context.ts
+!frontend/shared/practice/license.ts
+!frontend/shared/practice/practice.css
 !frontend/shared/shelf/Shelf.tsx
 !frontend/shared/shelf/shelf.css
 !frontend/shared/shelf/store.ts

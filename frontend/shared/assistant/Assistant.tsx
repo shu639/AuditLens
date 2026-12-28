@@ -1,3 +1,4 @@
+import { usePractice } from "../practice/context";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -108,6 +109,7 @@ function Panel({
   const text = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
   const [question, write] = useState("");
+  const practice = usePractice();
   const [cloud, choose] = useState(false);
   const [status, setStatus] = useState<{
     local: boolean;
@@ -392,20 +394,22 @@ function Panel({
           {!history && (
             <div className="assist-mode between">
               <div className="inline">
-                {["本机建议", "DeepSeek"].map((name, i) => (
-                  <button
-                    key={name}
-                    disabled={locked}
-                    aria-pressed={cloud === !!i}
-                    onClick={() => {
-                      choose(!!i);
-                      reset();
-                      propose(undefined);
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))}
+                {(practice ? ["本机建议"] : ["本机建议", "DeepSeek"]).map(
+                  (name, i) => (
+                    <button
+                      key={name}
+                      disabled={locked}
+                      aria-pressed={cloud === !!i}
+                      onClick={() => {
+                        choose(!!i);
+                        reset();
+                        propose(undefined);
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ),
+                )}
               </div>
               <small>
                 {cloud

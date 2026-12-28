@@ -51,3 +51,11 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 执行 `npm --prefix frontend run test:entry`。四个桌面入口分别检查 1280×720 与 1920×1080 的标题、模板、必填项、案例、焦点、长文件名、误拖、空件、多件和移除。另测 50 MB 的碳 PDF、20 MB 的 XLSX 及各超一字节。边界文件只测试选择行为，不用于检验解析能力。
 
 在碳与合同入口先选合法资料，触发 Chromium 的原生 cancel 事件，再选错文件并尝试开始。核对未发出业务请求，再从暂存按摘要选同名新版本，验证另一栏原件的 PDF 响应、预览和两份文件的完整摘要。读回底稿，核对原表第 2 行，碳台账为 117,654 kWh，按模拟因子得到 58.827 tCO₂e。合同明细为 307,654 元。另验收选择电脑文件后点击合同示例不会提交该文件。`.venv/bin/python -m pytest -q backend/tests/test_audit.py` 单独验证合同会话与说明表、付款行的对应关系。
+
+## 无文件练习
+
+运行 `.venv/bin/python -m pytest -q backend/tests/test_practice.py`、`npm --prefix frontend run test:practice:unit` 和 `npm --prefix frontend run test:practice`。浏览器组已纳入 `test:e2e`。Windows 用 .venv 下的 Scripts 解释器和 npm.cmd。
+
+- 核对 13 个标题和另写的日常用语、组合输入、全角字、嵌套词、重复词、无匹配、跨业务问题。仅验证这些用例，不据此推算实际口语识别率。
+- 用合成请求验证 Cookie 错槽、模式参数歧义、旧页删除、导入和复核包边界。在 Chromium 中先从空白首页进入，验证原文、助手草稿、人工改写与确认、撤销和导出。再保留普通会话和待上传文件，跨工作台完成四类练习，回读 XLSX 中的模拟标识和明细。模拟配置 GET 中断后主动重载。
+- 检查 1280×720 与 1920×1080。监听测试页面的网络请求，核对首页输入标记和未选用文件不会传出。此项不覆盖第三方输入法、真实客户环境、Windows 语音识别或 Office 渲染。

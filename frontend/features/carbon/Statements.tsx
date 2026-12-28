@@ -1,8 +1,13 @@
+import { scoped } from "../../shared/practice/context";
 import { useState, useEffect } from "react";
 
-export async function readCase(id: string, path: string, signal?: AbortSignal) {
-  const response = await fetch("/api/carbon/" + path, {
-    headers: { "x-case": id },
+export async function readCase(
+  c: { id: string; practice?: boolean },
+  path: string,
+  signal?: AbortSignal,
+) {
+  const response = await fetch(scoped("/api/carbon/" + path, c.practice), {
+    headers: { "x-case": c.id },
     signal,
   });
   const value = await response.json();
@@ -43,7 +48,7 @@ export function Statements({ c, focus, save, openFinding }: any) {
     fail("");
     const timer = setTimeout(
       () =>
-        readCase(c.id, "statements?" + params, ctrl.signal)
+        readCase(c, "statements?" + params, ctrl.signal)
           .then(load)
           .catch((e) => {
             if (!ctrl.signal.aborted) fail(e.message);
@@ -59,7 +64,7 @@ export function Statements({ c, focus, save, openFinding }: any) {
     if (!id) return;
     const ctrl = new AbortController();
     fail("");
-    readCase(c.id, "statements/" + id, ctrl.signal)
+    readCase(c, "statements/" + id, ctrl.signal)
       .then((s) => {
         show(s);
         note(s.review?.opinion || "");

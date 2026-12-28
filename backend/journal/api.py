@@ -65,7 +65,7 @@ def evaluate(
             raise ValueError("序时账不得超过 20 MB")
     else:
         data = template(example)
-        name = SAMPLES[example][0] + ".xlsx"
+        name = "模拟练习-" + SAMPLES[example][0] + ".xlsx"
 
     limit = amount(threshold, "大额门槛") if threshold.strip() else None
     if limit is not None and limit <= 0:
