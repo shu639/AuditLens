@@ -12,6 +12,7 @@
 !backend/carbon/api.py
 !backend/carbon/collaboration.py
 !backend/carbon/data.py
+!backend/carbon/electricity.py
 !backend/carbon/greenwashing.py
 !backend/carbon/greenwashing_rules.json
 !backend/carbon/grounding.py
@@ -21,6 +22,7 @@
 !backend/carbon/licenses/impact-framework.txt
 !backend/carbon/licenses/ofintech-desk-notice.txt
 !backend/carbon/licenses/ofintech-desk.txt
+!backend/carbon/licenses/openscm-units.txt
 !backend/carbon/licenses/quantulum3.txt
 !backend/carbon/monthly.py
 !backend/carbon/output.py

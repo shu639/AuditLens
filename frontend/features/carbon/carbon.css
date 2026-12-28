@@ -244,3 +244,20 @@
 .carbon .month-detail .assist-trigger {
   margin: 10px 0;
 }
+
+.power-basis {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #50545b;
+  border-radius: 6px;
+  background: #f8f9fa;
+}
+.power-basis p {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.power-basis .chips {
+  flex-wrap: wrap;
+}

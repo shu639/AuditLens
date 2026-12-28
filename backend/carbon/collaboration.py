@@ -103,13 +103,16 @@ def targets(case):
             else "disclosure"
         )
         key = finding["id"]
+        calculation = CALCULATIONS.get(key, "")
+        if key == "CAR-10-R" and result.get("electricity", {}).get("gas") == "CO2":
+            calculation = calculation.replace("kgCO₂e/kWh", "kgCO₂/kWh")
         choices[key] = target(
             case,
             key,
             finding["title"],
             category,
             finding["fact"],
-            CALCULATIONS.get(key, "") + finding["reason"],
+            calculation + finding["reason"],
             finding["action"] + "。",
             "请补充" + finding["need"] + "，核实来源和适用期间。",
             finding["refs"],

@@ -15,3 +15,8 @@
 - Hermetic，Copyright (c) 2025 Hermetic Contributors，[MIT](licenses/hermetic.txt)。将 [grounding.ts 数字提取与证据比对](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/grounding.ts#L152-L277)和[测试](https://github.com/achalp/hermetic/blob/c3e03910096cdda32e52f103aa1bc06bc91db0bc/src/lib/pipeline/__tests__/grounding.test.ts)中的科学计数、千分位、百分比等处理改编至 grounding.py 和 test_carbon_review.py。改用 Unicode 规范化和 Decimal，保留单位、年度和小整数，按当前事项的整句和数值顺序严格比对。未引入上游货币量级、相对误差容忍、执行管道及第三方依赖。
 - DeepAnalyze，Copyright (c) 2025 RUC-DataLab，[MIT](licenses/deepanalyze.txt)。参考 [extract_sections_from_history](https://github.com/ruc-datalab/DeepAnalyze/blob/afc697a11675c59683b9f6596c3ab3b3d661182a/API/utils.py#L254-L338) 改写 collaboration.py 的 review_sections。输入改为已确认或撤销的结构化记录，按记录号生成 Excel 追溯表和依据附表。不收集对话、模型生成的代码或执行结果，不引入模型权重、推理框架和脚本执行器。
 - 浏览器沿用 [LibreChat 引用筛选移植与 MIT 声明](../../frontend/shared/assistant/license.ts)，仅展示当前发现或月份的本机证据，原始出处见[协作设计](../../docs/research/review-assistant.md)。
+
+## 外购电力的气体与质量单位
+
+- OpenSCM Units 0.6.4a1，Copyright (c) 2020-2024, Zebedee Nicholls, Sven Willner, Jared Lewis, Robert Gieseke。[BSD-3-Clause 全文](licenses/openscm-units.txt)。electricity.py 和 test_factor_boundaries.py 改编[质量和气体联合注册与别名](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/src/openscm_units/_unit_registry.py#L302-L336)及[复合单位与量纲错误用例](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/tests/unit/test_units.py#L185-L197)。改用封闭单位表、中文计量名称和 Decimal，限定外购电力，不加载换算上下文，不引入 GWP、上游依赖或数据。
+- 江苏地点法与全国产品碳足迹例值分别来自[两份公开附件](../../docs/research/electricity-factors.md)。合成报告中的企业、用电量、适用年度假设与披露值均为测试设定。

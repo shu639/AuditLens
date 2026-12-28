@@ -16,6 +16,8 @@ API 前缀 /api/carbon。POST upload 接收 report 和可选 ledger，demo/0 至
 
 原台账 `ledger` 保留可选字符串 `factorYear`，不回填计划值。`result.rows` 通过 `sourceId` 关联 `coverage.sources` 中本版 EF 编号、title、year、origin、yearOrigin 和 refs。未提供有效来源时不分配编号。refs 和 factorRef 是从零开始的报告 chunks 下标，对应 Excel 的 E 序号需加 1。原行号从工作表第一行算起。月度资格由后端重算，旧复核包无需写入派生结果。
 
+`result.electricity` 中的 `gas` 标记当年启用的电力排放与因子气体口径，混合或未提供时为空。`codes` 是报告层面发现的冲突，`issues` 合并本期台账的冲突提示，`refs` 和 `sourceRefs` 分别指向指标与匹配的来源、年度。`reportMatchesTemplate` 只表示没有识别到与 CO₂e 模板相冲突的报告口径，不能证明项目适用。`rows[].factorConflict` 可含 footprint、gas、approach、vintage。读取 `comparisons[].unit` 和 `metrics[].standard`，不可固定写 tCO2e。
+
 ### 碳意见复核
 
 执行后的 `reviewTargets` 按本版发现编号或 `MONTH-YYYY-MM` 列出依据、建议模板、版本标识 revision、原意见和关闭状态。月份仅包含待核项。缺月的 refs、rows 都为空。POST `/api/carbon/opinion` 限 16 KiB，沿用 X-Audit、X-Case 和会话 Cookie。只接受以下字段。

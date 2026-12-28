@@ -17,14 +17,29 @@ spec = [
     ("s1", "范围一", "tCO2e", r"范围一"),
     ("s2", "范围二", "tCO2e", r"范围二"),
     ("s3", "范围三", "tCO2e", r"范围三"),
-    ("electric", "外购电力排放", "tCO2e", r"(?:外购电力|购电|外购电)排放量?"),
-    ("power", "外购电量", "kWh", r"外购电量|购入电量|外购电力(?!排放)|购电量"),
+    (
+        "electric",
+        "外购电力排放",
+        "tCO2e",
+        r"(?:外购电力|购电|外购电)(?:二氧化碳(?:当量)?|co2e?)?排放(?!因子)量?",
+    ),
+    (
+        "power",
+        "外购电量",
+        "kWh",
+        r"外购电量|购入电量|外购电力(?!(?:平均)?(?:(?:二氧化碳(?:当量)?|co2e?)?排放|因子|碳足迹))|购电量",
+    ),
     ("output", "产品产量", "t", r"产品产量|产量"),
     ("intensity", "单位产品排放", "tCO2e/t", r"单位产品(?:碳)?排放(?:量|强度)?"),
     ("revenue", "单位营收排放", "tCO2e/万元", r"单位营收(?:碳)?排放(?:量|强度)?"),
     ("energy", "综合能耗", "tce", r"综合能耗|综合能源消费量"),
     ("renew", "可再生能源用电", "kWh", r"可再生能源(?:使用量|用电量)|绿电使用量"),
-    ("factor", "电力排放因子", "kgCO2e/kWh", r"(?:电力)?排放因子(?!来源|年度|适用)"),
+    (
+        "factor",
+        "电力排放因子",
+        "kgCO2e/kWh",
+        r"(?:排放|电力(?:平均)?(?:碳足迹)?)因子(?!来源|年度|适用)",
+    ),
     ("rate", "排放同比变化", "%", r"(?:碳)?排放(?:总量)?(?:变化率|同比|增幅)"),
     ("base", "基准年", "年", "基准年"),
     ("target", "目标年", "年", "目标年"),
@@ -209,18 +224,23 @@ def read_report(raw):
     return chunks, pages, skipped
 
 
-unit_pattern = r"(?:万?(?:吨标准煤|tce|千瓦时|兆瓦时|[kmg]wh|度)|(?:万?(?:吨|t)|千克|kg)(?:二氧化碳当量|co2e?)?(?:/(?:吨|t|万元|千瓦时|兆瓦时|[km]wh))?|%|年)"
+unit_pattern = r"(?:万?(?:吨标准煤|tce|千瓦时|兆瓦时|[kmg]wh|度)|(?:万?(?:吨|t)|千克|公斤|kg)(?:二氧化碳(?:当量)?|co2e?)?(?:/(?:吨|t|万元|千瓦时|兆瓦时|[km]wh))?|%|年)"
+
+
+_FACTOR_LABEL = r"(?:(?:外购)?电力(?:平均)?(?:二氧化碳(?:当量)?|CO2e?|碳足迹)?)?(?:排放)?因子"
+_FACTOR_SOURCE = re.compile(_FACTOR_LABEL + r"来源:(.+)", re.I)
 
 
 def factor_labels(chunks):
     """Index explicit labels only. A fuel factor must not supply the electricity plan."""
-    label = r"(?:外购电力|电力)?(?:排放)?因子"
     sources, years = {}, {}
     for i, chunk in enumerate(chunks):
         line = tidy(chunk["text"])
-        if match := re.fullmatch(label + r"来源:(.+)", line):
+        if match := _FACTOR_SOURCE.fullmatch(line):
             sources.setdefault(match[1], []).append(i)
-        if match := re.fullmatch(label + r"(?:适用)?年度:(20[0-9]{2})年?", line):
+        if match := re.fullmatch(
+            _FACTOR_LABEL + r"(?:适用)?年度:(20[0-9]{2})年?", line, re.I
+        ):
             years.setdefault(match[1], []).append(i)
     return sources, years
 
@@ -261,6 +281,10 @@ def extract(chunks):
             t,
         ):
             claims.append(i)
+        # A citation such as “排放因子 表3 江苏” supplies a source, not
+        # a measurement. Preserve its original text and page for provenance.
+        if _FACTOR_SOURCE.fullmatch(t):
+            continue
         for key, _, unit, pattern in spec:
             m = re.search(pattern, t, re.I)
             if not m:
@@ -279,6 +303,10 @@ def extract(chunks):
             if not num or num.start() > 20:
                 continue
             prefix = tail[: num.start()]
+            if key == "factor" and re.search(
+                r"表(?:格)?第?$|附录第?$|第$|公告|来源|见表", prefix
+            ):
+                continue
             if re.search(r"[。;]|范围[一二三]|(?:目标|基准)年", prefix):
                 continue
             if (
@@ -287,7 +315,7 @@ def extract(chunks):
                 and tail[num.end() :].startswith("年")
             ):
                 continue
-            if scope:
+            if scope or key in ("factor", "electric"):
                 # Do not infer tonnes from the t in "location" or "total".
                 unit_rx = rf"(?:{unit_pattern})(?![a-zA-Z/])"
                 um = re.match(unit_rx, tail[num.end() :], re.I) or re.search(

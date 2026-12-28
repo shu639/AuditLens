@@ -884,6 +884,36 @@ export default function CarbonWorkspace() {
                   {tab === 0 ? (
                     <>
                       <CoverageLink coverage={r.coverage} open={openMonths} />
+                      {r.electricity?.note && (
+                        <section
+                          className="power-basis"
+                          aria-label="电力排放口径"
+                        >
+                          <strong>电力排放口径</strong>
+                          <p>{r.electricity.note}</p>
+                          <div className="chips">
+                            {[
+                              ...r.electricity.sourceRefs,
+                              ...r.electricity.refs,
+                            ]
+                              .slice(0, 6)
+                              .map((i: number) => (
+                                <button
+                                  key={i}
+                                  onClick={() => focus({ refs: [i] })}
+                                >
+                                  {r.electricity.sourceRefs.includes(i)
+                                    ? "因子依据"
+                                    : "指标"}{" "}
+                                  · P{c.chunks[i].page} · E{i + 1}
+                                </button>
+                              ))}
+                            {r.rows.some((row: any) => row.factorConflict) && (
+                              <button onClick={openMonths}>核对台账月份</button>
+                            )}
+                          </div>
+                        </section>
+                      )}
                       <Plot r={r} focus={focus} />
                       <h3>需复核的发现</h3>
                       {findings.map((x: any) => (
