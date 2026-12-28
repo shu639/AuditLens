@@ -213,8 +213,15 @@ export default function Home() {
         <StartPage
           pdf={a}
           sheet={b}
-          setPdf={A}
-          setSheet={B}
+          busy={!!busy}
+          setPdf={(file) => {
+            A(file);
+            fail("");
+          }}
+          setSheet={(file) => {
+            B(file);
+            fail("");
+          }}
           template="/api/template"
           start={() =>
             a && b ? open() : fail("请先选择采购合同 PDF 和付款明细 Excel")
@@ -295,7 +302,13 @@ export default function Home() {
                 <a href={"/api/pdf?id=" + data.id}>下载合同</a>
               </div>
               {!left || edit ? (
-                <Pdf data={data} index={index} jump={jump} key={data.id} />
+                <Pdf
+                  workspace="payment"
+                  data={data}
+                  index={index}
+                  jump={jump}
+                  key={data.id}
+                />
               ) : (
                 <>
                   <div className="between pad">
@@ -816,12 +829,12 @@ export default function Home() {
       )}
       {error && (
         <button className="toast" onClick={() => fail("")}>
-          {error}
+          <span role="alert">{error}</span>
           <X size={18} />
         </button>
       )}
       {busy && (
-        <div className="overlay busy">
+        <div className="overlay busy" role="status">
           <LoaderCircle className="spin" />
           {busy}…
         </div>

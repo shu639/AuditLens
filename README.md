@@ -18,6 +18,10 @@
 - 回到窗口按回车，可停止本次启动的服务。已有服务会复用原配置，需在原窗口停止。两个服务均已运行时，重复双击只会打开页面。
 - 默认前端端口为 3000，后端为 8732。端口冲突时不会强制结束其他程序，可在启动前设置环境变量 AUDIT_WEB_PORT 与 AUDIT_API_PORT。
 
+### 首次使用与更换资料
+
+可直接选右侧的模拟案例查看实际核查和底稿。导入自己的资料时，按必填和选填分栏，从电脑或暂存区取用。选错版本后该栏清空，其他栏保留。核查前按[版本核对说明](docs/research/desktop-entry.md)检查文件身份。
+
 ### 暂存与跨工作台取用
 
 点击主导航「资料暂存」添加电脑中的 PDF 或 XLSX。可在四个工作台的文件框下直接取用，也可继续本机选择或拖放。暂存副本在同一浏览器、同一站点保留 24 小时，未加密。请在个人设备使用并保留原件。详见[资料暂存](docs/usage.md#资料暂存)。
@@ -68,7 +72,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [115 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [118 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

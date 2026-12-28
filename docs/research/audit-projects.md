@@ -1,8 +1,8 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 7 个，共 115 个 · 北京时间 2026 年 12 月 28 日更新
+[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 10 个，共 118 个 · 北京时间 2026 年 12 月 28 日更新
 
-按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。项目名称链接到采集时的说明文件，日期为该次默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
+按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。项目名称链接到采集时的说明文件。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
 许可栏只摘录仓库、包或相应目录的声明，供进一步核对，不表示代码、数据、商标和模型可以一并使用。未识别表示未从本次检查的入口确认统一授权。归档表示 GitHub 已标记 archived。日期只用于固定证据，不表示工具经过实测或仍有维护。
 
@@ -180,6 +180,16 @@
 | L01 [gist-sustainability/climatextract](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/README.md) · [实现](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/climatextract/evaluate_helpers.py) · [验证](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/tests/test_acceptance.py)<br>2026-12-15 | 工具 · [MIT](https://github.com/gist-sustainability/climatextract/blob/6aa1690d73701a52ffdfad2304c24cc42c8ab94e/LICENSE) | 从 PDF 抽取排放指标，按数值、单位、页码评价。 | 已移植评测方法，增加年度和证据标签核对。未接入上游云存储、模型和 MLflow。 |
 | L02 [nielstron/quantulum3](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/README.md) · [实现](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/quantulum3/parser.py) · [验证](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/quantulum3/tests/test_parse_ranges.py)<br>2026-12-21 | 工具 · [MIT](https://github.com/nielstron/quantulum3/blob/b4737b5ffb69628f1d0024a99fdd82a330ec1b32/LICENSE) | 把数量和单位从自然语言中分离，追踪原始位置。 | 移植阅读副本的符号与空格规范化。审迹保留 PDF 原始坐标，按范围编号与中文字段处理。 |
 | L03 [phaywang/climate-emissions-tracker](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/README.md) · [实现](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/src/extractors/extraction/helpers.py) · [验证](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/tests/eval/metrics.py)<br>2026-06-10 | 工具 · [MIT](https://github.com/phaywang/climate-emissions-tracker/blob/f3aa9aaaba29c11aa1fc41b9f19e331cd8fa422e/LICENSE) | 检索披露候选页并区分范围二地点法、市场法。 | 同一行同时出现两种方法时保留人工核实。未引入网页抓取、云模型或自动选值。 |
+
+## M 桌面文件交互
+
+[版本核对与迁移细节](desktop-entry.md) · 三项均为通用组件，用于改善审计资料的选择与换件。
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| M01 [react-dropzone/react-dropzone](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/README.md) · [实现](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/src/utils/index.js) · [测试](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/src/utils/index.spec.js)<br>v14.3.8 · 2025-02-24 | 组件 · [MIT](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/LICENSE) | 按容量和数量筛选文件，处理进入、离开和误拖 | 移植单件边界、文件拖放识别、重复事件和反例。结构与内容仍由服务端验证。 |
+| M02 [alphagov/govuk-frontend](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/README.md) · [实现](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/packages/govuk-frontend/src/govuk/components/file-upload/file-upload.mjs) · [测试](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/packages/govuk-frontend/src/govuk/components/file-upload/file-upload.puppeteer.test.js)<br>v5.13.0 · 2025-10-10 | 组件 · [MIT](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/LICENSE.txt) | 关联文件输入的说明、错误与状态播报 | 移植说明与通知逻辑，保留原生选择框。未引入设计系统和品牌。 |
+| M03 [uswds/uswds](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/README.md) · [实现](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/packages/usa-file-input/src/index.js) · [测试](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/packages/usa-file-input/src/test/single-file-input.spec.js)<br>v3.13.0 · 2025-05-22 | 组件 · [公有领域及例外](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/LICENSE.md) | 展示选取结果、限制和替换提示 | 比较键盘流程与单件校验。图标和字体另有许可，未复制代码或资产。 |
 
 ## 许可标注与核查方法
 

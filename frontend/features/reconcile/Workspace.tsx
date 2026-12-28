@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Download, LoaderCircle } from "lucide-react";
 import { WorkspaceNav } from "../../shared/WorkspaceNav";
-import { Drop } from "../../shared/StartPage";
+import { Drop, Entry } from "../../shared/StartPage";
 import { Modal } from "../../shared/Desk";
 import { Results } from "./Results";
 import {
@@ -171,99 +171,67 @@ export default function ReconcileWorkspace() {
             dirty={dirty}
           />
         ) : (
-          <main className="home">
-            <div className="intro">
-              <h1>银行对账</h1>
-              <p>
-                逐笔核对银行流水与账面收付，定位同号差异、重复编号及两侧未确认的收支。
-              </p>
+          <Entry
+            title="银行对账"
+            summary="逐笔核对银行流水与账面收付，定位同号差异、重复编号及两侧未确认的收支。"
+            templates={both.map((s) => (
+              <a
+                key={s}
+                href={origin + "template?side=" + s}
+                aria-label={"下载" + sides[s] + "模板"}
+              >
+                <Download size={16} />
+                {sides[s]}模板
+              </a>
+            ))}
+            samples={info?.examples}
+            demo={check}
+            busy={!!busy}
+            footer="原表由本站处理，不连接网银。候选须人工核对，复核意见只留在当前页面，离开前请导出底稿。"
+          >
+            <div className="drops">
+              {both.map((s) => (
+                <Drop
+                  key={s}
+                  title={sides[s]}
+                  file={files[s]}
+                  change={(f) => {
+                    setFiles((previous) => ({ ...previous, [s]: f }));
+                    fail("");
+                  }}
+                />
+              ))}
             </div>
-            <div className="start-grid">
-              <section className="card upload">
-                <div className="drops">
-                  {both.map((s) => (
-                    <div className="between" key={s}>
-                      <h2>{sides[s]}</h2>
-                      <a
-                        href={origin + "template?side=" + s}
-                        aria-label={"下载" + sides[s] + "模板"}
-                      >
-                        <Download size={15} />
-                        下载模板
-                      </a>
-                    </div>
-                  ))}
-                </div>
-                <div className="drops">
-                  {both.map((s) => (
-                    <Drop
-                      key={s}
-                      title={sides[s]}
-                      carbon={false}
-                      file={files[s]}
-                      change={(f) => {
-                        setFiles({ ...files, [s]: f });
-                        fail("");
-                      }}
-                      onInvalid={() => setFiles({ ...files, [s]: undefined })}
-                    />
-                  ))}
-                </div>
-                <div className="between">
-                  <label className="rc-window">
-                    日期相差不超过
-                    <input
-                      aria-label="日期窗口"
-                      type="number"
-                      min="0"
-                      max="31"
-                      step="1"
-                      value={windowDays}
-                      onChange={(e) => {
-                        setDays(e.target.value);
-                        fail("");
-                      }}
-                    />{" "}
-                    天 <small>0 至 31 个自然日</small>
-                  </label>
-                  <button
-                    className="primary"
-                    disabled={!info || !files.bank || !files.book || !!busy}
-                    onClick={() => check()}
-                  >
-                    开始对账
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-                <small>
-                  两表均按企业视角填收入或支出，只支持人民币。银行账号和流水号请用文本，保留前导零。
-                </small>
-              </section>
-              <section className="card samples">
-                <div className="between">
-                  <h2>体验示例</h2>
-                  <small>内置模拟资料</small>
-                </div>
-                {info?.examples.map(([name, description], i) => (
-                  <button
-                    key={name}
-                    className="sample"
-                    onClick={() => check(i)}
-                    disabled={!!busy}
-                  >
-                    <div>
-                      <strong>{name}</strong>
-                      <small>{description}</small>
-                    </div>
-                    <ChevronRight size={18} />
-                  </button>
-                ))}
-              </section>
+            <div className="between submit">
+              <label className="rc-window">
+                日期相差不超过
+                <input
+                  aria-label="日期窗口"
+                  type="number"
+                  min="0"
+                  max="31"
+                  step="1"
+                  value={windowDays}
+                  onChange={(e) => {
+                    setDays(e.target.value);
+                    fail("");
+                  }}
+                />{" "}
+                天 <small>0 至 31 个自然日</small>
+              </label>
+              <button
+                className="primary"
+                disabled={!info || !files.bank || !files.book || !!busy}
+                onClick={() => check()}
+              >
+                开始对账
+                <ChevronRight size={16} />
+              </button>
             </div>
-            <footer>
-              资料由本站处理，不连接网银或外部模型。候选须人工核对，复核意见只在本页保留，离开前请导出底稿。
-            </footer>
-          </main>
+            <small>
+              两表均按企业视角填收入或支出，只支持人民币。银行账号和流水号请用文本，保留前导零。
+            </small>
+          </Entry>
         )}
         {modal && (
           <Modal title={modal} busy={!!busy} dismiss={() => show("")}>

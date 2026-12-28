@@ -14,6 +14,7 @@
     "test:shelf": "node tests/shelf.mjs",
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:entry": "node tests/entry.mjs",
     "test:assistant:unit": "node --test tests/assistant-unit.mjs",
     "test:assistant": "node tests/assistant.mjs",
     "test:pacing": "node --test tests/pacing.test.mjs",

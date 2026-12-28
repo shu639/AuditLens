@@ -1,4 +1,4 @@
-import os, time, secrets, threading
+import hashlib, os, time, secrets, threading
 from fastapi import APIRouter, Request, Response, UploadFile, HTTPException
 from pydantic import BaseModel, Field
 from backend.shared.runtime import pdf_lock, read_metrics
@@ -48,6 +48,7 @@ def setup(req, res, a, b, name, file, demo=None):
         expires=time.time() + 7200,
         name=name,
         file=file,
+        hashes=[hashlib.sha256(data).hexdigest() for data in (a, b)],
         sheet=sheet,
         headers=headers,
         chunks=chunks,

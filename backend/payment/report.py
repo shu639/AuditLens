@@ -75,6 +75,8 @@ def workbook(case, p, r, reviews):
             ],
             ["人工改动", "、".join(case["changes"]) or "无"],
             ["收款主体", p.seller],
+            ["合同 PDF SHA-256", case["hashes"][0]],
+            ["付款明细 XLSX SHA-256", case["hashes"][1]],
         ],
     )
     n = len(r["rows"]) + 2
