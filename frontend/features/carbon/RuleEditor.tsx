@@ -14,7 +14,7 @@ export function RuleEditor({
   const [busy, wait] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
-    readCase(c.id, "rules", ctrl.signal)
+    readCase(c, "rules", ctrl.signal)
       .then((v) => {
         if (v.version !== c.version || v.ruleVersion !== c.ruleVersion)
           throw Error("版本已变更，请刷新");
@@ -79,7 +79,8 @@ export function RuleEditor({
             <button
               onClick={() => {
                 const a = document.createElement("a");
-                a.download = "AuditLens-rules.json";
+                a.download =
+                  (c.practice ? "模拟练习_" : "") + "AuditLens-rules.json";
                 a.href = URL.createObjectURL(
                   new Blob([JSON.stringify(config.rules, null, 2)], {
                     type: "application/json",
@@ -91,10 +92,11 @@ export function RuleEditor({
             >
               导出规则
             </button>
-            <label>
+            <label hidden={!!c.practice}>
               导入规则
               <input
                 type="file"
+                disabled={!!c.practice}
                 accept=".json"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];

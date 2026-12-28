@@ -1,4 +1,5 @@
 "use client";
+import { scoped } from "./practice/context";
 import { useEffect, useRef, useState } from "react";
 import type {
   PDFDocumentProxy,
@@ -25,9 +26,11 @@ export function Pdf({
   const [zoom, setZoom] = useState(100);
   const [target, setTarget] = useState("");
   const c = data.chunks[index];
-  const url =
+  const url = scoped(
     (workspace === "carbon" ? "/api/carbon/original?id=" : "/api/pdf?id=") +
-    encodeURIComponent(data.id);
+      encodeURIComponent(data.id),
+    data.practice,
+  );
   const pages = doc?.numPages || 0;
   useEffect(() => {
     const controller = new AbortController();

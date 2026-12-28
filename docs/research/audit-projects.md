@@ -1,8 +1,8 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 10 个，共 118 个 · 北京时间 2026 年 12 月 28 日更新
+[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 15 个，共 123 个 · 北京时间 2026 年 12 月 28 日更新
 
-按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。项目名称链接到采集时的说明文件。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
+按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。N 组比较 5 个用于问题匹配、键盘选择和交互引导的项目。项目名称链接到采集时的说明文件。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
 许可栏只摘录仓库、包或相应目录的声明，供进一步核对，不表示代码、数据、商标和模型可以一并使用。未识别表示未从本次检查的入口确认统一授权。归档表示 GitHub 已标记 archived。日期只用于固定证据，不表示工具经过实测或仍有维护。
 
@@ -190,6 +190,18 @@
 | M01 [react-dropzone/react-dropzone](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/README.md) · [实现](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/src/utils/index.js) · [测试](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/src/utils/index.spec.js)<br>v14.3.8 · 2025-02-24 | 组件 · [MIT](https://github.com/react-dropzone/react-dropzone/blob/d6911c991e077151e302b599b92269432ab0472b/LICENSE) | 按容量和数量筛选文件，处理进入、离开和误拖 | 移植单件边界、文件拖放识别、重复事件和反例。结构与内容仍由服务端验证。 |
 | M02 [alphagov/govuk-frontend](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/README.md) · [实现](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/packages/govuk-frontend/src/govuk/components/file-upload/file-upload.mjs) · [测试](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/packages/govuk-frontend/src/govuk/components/file-upload/file-upload.puppeteer.test.js)<br>v5.13.0 · 2025-10-10 | 组件 · [MIT](https://github.com/alphagov/govuk-frontend/blob/5d0d8c33f3e503723761e574ba3da2bb8f4767ba/LICENSE.txt) | 关联文件输入的说明、错误与状态播报 | 移植说明与通知逻辑，保留原生选择框。未引入设计系统和品牌。 |
 | M03 [uswds/uswds](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/README.md) · [实现](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/packages/usa-file-input/src/index.js) · [测试](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/packages/usa-file-input/src/test/single-file-input.spec.js)<br>v3.13.0 · 2025-05-22 | 组件 · [公有领域及例外](https://github.com/uswds/uswds/blob/b2c51533969062a5f025a8e750ac867edbaa6389/LICENSE.md) | 展示选取结果、限制和替换提示 | 比较键盘流程与单件校验。图标和字体另有许可，未复制代码或资产。 |
+
+## N 无文件体验与问题选择
+
+[模拟场景、源码和测试](practice-mode.md) · 仅在内置问题中选择练习，排名不参与业务判断。
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| N01 [lucaong/minisearch](https://github.com/lucaong/minisearch/blob/a8bcf33828a1aa35de8f0334c7396a756f5737ce/README.md) · [实现](https://github.com/lucaong/minisearch/blob/a8bcf33828a1aa35de8f0334c7396a756f5737ce/src/MiniSearch.ts)<br>2026-12-22 | 组件 · [MIT](https://github.com/lucaong/minisearch/blob/a8bcf33828a1aa35de8f0334c7396a756f5737ce/LICENSE.txt) | 用倒排索引和相关性评分检索短文档。 | 移植 BM25+ 评分及参数测试，限定在本机固定问题集合。 |
+| N02 [pacocoursey/cmdk](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/README.md) · [实现](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/cmdk/src/index.tsx)<br>2025-10-29 | 组件 · [MIT](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/LICENSE.md) | 键盘选择、输入法组合状态与列表焦点。 | 适配中文输入法保护与方向键测试，选择后再执行。 |
+| N03 [kamranahmedse/driver.js](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/readme.md) · [实现](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/packages/driver/src/core/engine.ts)<br>2026-11-14 | 组件 · [MIT](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/license) | 按实操进度定位页面元素。 | 参考步骤引导。允许自由查看原文，定位不触发写操作。 |
+| N04 [krisk/Fuse](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/README.md) · [实现](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/src/search/fuzzy/bitap.ts)<br>2026-12-27 | 组件 · [Apache-2.0](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/LICENSE) | 在短文本中做容错检索。 | 未采用模糊匹配，避免相似业务词越界。 |
+| N05 [aceakash/string-similarity](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/README.md) · [实现](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/src/index.js)<br>2023-05-01 | 组件 · [MIT 文件](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/LICENSE) | 按连续字符对比较字符串相似程度。 | 已归档，包和仓库许可标识不一致。未复用。 |
 
 ## 许可标注与核查方法
 

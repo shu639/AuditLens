@@ -1,4 +1,5 @@
 "use client";
+import { usePractice } from "../../shared/practice/context";
 
 import { useEffect, useState } from "react";
 import { ChevronRight, Download, LoaderCircle } from "lucide-react";
@@ -34,6 +35,7 @@ const formFields = {
 } as const;
 
 export default function JournalWorkspace() {
+  const practice = usePractice();
   const [info, setInfo] = useState<Info>();
   const [file, pick] = useState<File>();
   const [example, sample] = useState<number>();
@@ -125,7 +127,11 @@ export default function JournalWorkspace() {
       const response = await send("export", data);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await response.blob());
-      a.download = "审迹_总账凭证核查_" + result.digest.slice(0, 8) + ".xlsx";
+      a.download =
+        (practice ? "模拟练习_" : "") +
+        "审迹_总账凭证核查_" +
+        result.digest.slice(0, 8) +
+        ".xlsx";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       mark(false);
@@ -190,7 +196,7 @@ export default function JournalWorkspace() {
           }}
           edit={edit}
           show={show}
-          back={back}
+          back={practice ? practice.exit : back}
           exportBook={exportBook}
           busy={!!busy}
         />

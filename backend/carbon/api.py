@@ -7,6 +7,7 @@ from backend.carbon.data import demo, read_report, ledger, extract, retrieve, ma
 from backend.carbon.rules import audit, Plan, library, units, labels
 from backend.carbon.output import package, unpack, excel, report
 from backend.shared.quota import reserve
+from backend.shared import practice as training
 from backend.shared.runtime import pdf_lock as lock, read_metrics
 import httpx
 from .greenwashing import DEFAULTS, configure, version
@@ -48,7 +49,7 @@ def public(c):
 
 def current(req):
     purge()
-    c = sessions.get(req.cookies.get("carbon"))
+    c = sessions.get(training.token(req, "carbon", sessions))
     if not c:
         raise HTTPException(404, "当前审计已过期，请重新导入资料")
     if req.method == "POST" and req.headers.get("x-case") != c["id"]:
@@ -58,13 +59,17 @@ def current(req):
 
 def activate(c, req, res):
     token = secrets.token_urlsafe(32)
+    if training.practice(req):
+        if "demo" not in c:
+            raise HTTPException(422, "体验仅使用内置模拟资料")
+        c.update(practice=True, cloud=False)
     with lock:
-        sessions.pop(req.cookies.get("carbon"), None)
+        sessions.pop(training.token(req, "carbon", sessions), None)
         if len(sessions) >= int(os.getenv("MAX_CARBON", "6")):
             raise HTTPException(503, "会话已满，请稍后重试")
         sessions[token] = c
     res.set_cookie(
-        "carbon",
+        training.cookie(req, "carbon"),
         token,
         httponly=True,
         samesite="strict",
@@ -216,17 +221,15 @@ def template():
 @router.get("/current")
 def get_current(req: Request):
     purge()
-    return (
-        public(sessions[req.cookies["carbon"]])
-        if req.cookies.get("carbon") in sessions
-        else None
-    )
+    c = sessions.get(training.token(req, "carbon", sessions))
+    return public(c) if c else None
 
 
 @router.delete("/current")
 def delete(req: Request, res: Response):
-    sessions.pop(req.cookies.get("carbon"), None)
-    res.delete_cookie("carbon")
+    with lock:
+        training.remove(req, "carbon", sessions)
+    res.delete_cookie(training.cookie(req, "carbon"))
     return {}
 
 
@@ -267,6 +270,7 @@ def read(upload, ext, maxmb):
 def upload(
     req: Request, res: Response, report: UploadFile, ledger: UploadFile | None = None
 ):
+    training.require_project(req)
     return activate(
         build(read(report, "pdf", 50), read(ledger, "xlsx", 20), report.filename),
         req,
@@ -347,6 +351,8 @@ def recheck(
     fixed: bool = Form(False),
 ):
     old = current(req)
+    if not fixed or report is not None or ledger is not None:
+        training.require_project(req)
     with old["mutex"]:
         if not old.get("result"):
             raise ValueError("请先执行初次核查")
@@ -397,6 +403,7 @@ def export(req: Request, body: dict):
         if not c.get("result"):
             raise ValueError("请确认并执行核查")
         if kind == "zip":
+            training.require_project(req)
             return file(
                 package(dict(c, index=evidence_index(c)), body.get("password", "")),
                 "zip",
@@ -421,6 +428,7 @@ def restore(
     ledger: UploadFile | None = None,
     newVersion: bool = Form(False),
 ):
+    training.require_project(req)
     o = unpack(read(bundle, "zip", 12), password)
     c = build(read(report, "pdf", 50), read(ledger, "xlsx", 20), report.filename)
     try:

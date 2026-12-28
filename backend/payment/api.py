@@ -3,6 +3,7 @@ from fastapi import APIRouter, Request, Response, UploadFile, HTTPException
 from pydantic import BaseModel, Field
 from backend.shared.runtime import pdf_lock, read_metrics
 from backend.shared.spreadsheets import read_xlsx
+from backend.shared import practice as training
 from .rules import Plan, run, fields
 from .documents import sample, read_pdf, draft, preview
 from .report import workbook
@@ -21,7 +22,7 @@ def purge():
 
 
 def case(req):
-    c = cases.get(req.cookies.get("audit"))
+    c = cases.get(training.token(req, "audit", cases))
     if not c or c["expires"] <= time.time():
         raise HTTPException(404, "会话已过期，请重新上传")
     if req.method == "POST" and req.headers.get("x-case") != c["id"]:
@@ -57,13 +58,17 @@ def setup(req, res, a, b, name, file, demo=None):
         labels={k: v.split("|")[0] for k, v in fields.items()},
         cloud=all(os.getenv(k) for k in ["MODEL_URL", "MODEL_KEY", "MODEL_NAME"]),
     )
+    if training.practice(req):
+        if demo is None:
+            raise HTTPException(422, "体验仅使用内置模拟资料")
+        c.update(practice=True, cloud=False)
     with guard:
-        cases.pop(req.cookies.get("audit"), None)
+        cases.pop(training.token(req, "audit", cases), None)
         if len(cases) >= int(os.getenv("MAX_CASES", "12")):
             raise HTTPException(503, "服务器当前繁忙，请稍后再试")
         cases[key] = dict(**c, pdf=a, table=table, changes=[])
     res.set_cookie(
-        "audit",
+        training.cookie(req, "audit"),
         key,
         httponly=True,
         samesite="strict",
@@ -103,6 +108,7 @@ def template():
 
 @router.post("/api/upload")
 def upload(req: Request, res: Response, contract: UploadFile, ledger: UploadFile):
+    training.require_project(req)
     if not contract.filename.lower().endswith(
         ".pdf"
     ) or not ledger.filename.lower().endswith(".xlsx"):
@@ -131,8 +137,9 @@ def original(req: Request, id: str):
 
 @router.delete("/api/current")
 def delete(req: Request, res: Response):
-    cases.pop(req.cookies.get("audit"), None)
-    res.delete_cookie("audit")
+    with guard:
+        training.remove(req, "audit", cases)
+    res.delete_cookie(training.cookie(req, "audit"))
     return {"deleted": True}
 
 

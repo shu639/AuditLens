@@ -1,0 +1,267 @@
+.try-start {
+  margin-bottom: clamp(22px, 3.8vh, 40px);
+}
+.try-line,
+.try-title,
+.try-examples,
+.try-options button > span,
+.try-tabs,
+.try-progress,
+.try-nav,
+.try-picker .between {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.try-line {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #b8bdc4;
+  box-shadow: 0 2px 5px #00000005;
+  padding: 8px 9px 8px 19px;
+  gap: 16px;
+}
+.try-line:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.try-title {
+  flex: none;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
+  border-right: 1px solid #d4d7dc;
+  padding-right: 20px;
+}
+.try-line input[type="text"] {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 2px;
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: none;
+}
+.try-line input::placeholder,
+.try-picker input::placeholder {
+  color: #606671;
+}
+.try-line button,
+.try-exit .primary {
+  padding: 10px 17px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+}
+.try-line button:hover {
+  background: #343840;
+}
+.try-examples {
+  margin: 11px 3px 0;
+  gap: 22px;
+}
+.try-examples button,
+.try-nav button,
+.try-options button > span {
+  font-size: 13px;
+}
+.try-examples button {
+  gap: 3px;
+  color: #404550;
+}
+.try-examples button:hover,
+.try-nav button:not(.outline):hover,
+.try-hint li button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.try-examples small {
+  margin-left: auto;
+}
+.try-picker,
+.try-exit,
+.try-hint {
+  background: #fff;
+  color: var(--ink);
+  margin: auto;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 80px #0002;
+  border-radius: 14px;
+  padding: 24px 28px;
+  max-height: 90vh;
+  overflow: auto;
+  width: min(740px, 88vw);
+}
+.try-picker::backdrop,
+.try-exit::backdrop,
+.try-hint::backdrop {
+  background: rgb(20 21 25 / 36%);
+}
+.try-picker p,
+.try-exit p,
+.try-hint p {
+  margin: 12px 0 16px;
+}
+.try-picker input[type="text"] {
+  margin: 0;
+  padding: 11px 14px;
+  width: 100%;
+}
+.try-tabs {
+  margin: 14px 0 12px;
+  gap: 6px;
+}
+.try-tabs button {
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.try-tabs button:hover {
+  background: #f1f2f4;
+}
+.try-tabs button[aria-pressed="true"] {
+  font-weight: 600;
+  color: white;
+  background: var(--ink);
+}
+.try-options {
+  display: grid;
+  max-height: 39vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  margin: 10px 0 14px;
+}
+.try-options button {
+  text-align: left;
+  gap: 16px;
+  padding: 15px 10px;
+  justify-content: flex-start;
+  outline-offset: -3px;
+}
+.try-options button:hover {
+  background: #f5f6f7;
+}
+.try-options button + button {
+  border-top: 1px solid var(--line);
+}
+.try-options button > span:first-child {
+  font-weight: 600;
+  min-width: 65px;
+  color: #555a60;
+}
+.try-options small {
+  display: block;
+  margin-top: 3px;
+}
+.try-options button > span:last-child {
+  margin-left: auto;
+  flex: none;
+  gap: 5px;
+}
+.try-picker details {
+  font-size: 13px;
+}
+.home .try-picker details {
+  border: none;
+  padding: 0;
+}
+.try-picker summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.try-picker pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.try-exit {
+  width: 478px;
+}
+.try-hint {
+  width: 580px;
+}
+.try-hint .actions,
+.try-exit .actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.try-hint ol {
+  border-block: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.try-hint li button {
+  padding: 9px 0;
+  text-align: left;
+}
+.try-loading {
+  max-width: 640px;
+  margin: 14vh auto;
+}
+.try-loading button {
+  display: inline-flex;
+  padding: 9px 16px;
+}
+.try-nav {
+  gap: 22px;
+  justify-content: space-between;
+}
+.try-nav b {
+  font-size: 15px;
+}
+.try-nav > button,
+.try-nav > b {
+  flex: none;
+}
+.try-progress {
+  font-size: 14px;
+  gap: 12px;
+  min-width: 0;
+}
+.try-progress button {
+  flex: none;
+  min-height: 30px;
+  min-width: 28px;
+}
+.try-progress span {
+  color: #43474e;
+  white-space: nowrap;
+}
+.try-active .workspace .try-target:focus {
+  outline: 2px solid #121212;
+  outline-offset: -3px;
+}
+.try-nav .outline {
+  font-weight: 600;
+}
+@media (max-height: 800px) {
+  .home:has(.try-start) {
+    padding-top: 16px;
+    padding-bottom: 10px;
+  }
+  .home:has(.try-start) .intro {
+    margin-bottom: 14px;
+  }
+  .home:has(.try-start) .intro p {
+    margin-top: 3px;
+  }
+  .home:has(.try-start) footer {
+    padding-top: 13px;
+  }
+  .try-start {
+    margin-bottom: 15px;
+  }
+  .try-examples {
+    margin-top: 7px;
+  }
+  .try-line {
+    padding-block: 5px;
+  }
+  .try-line button {
+    padding-block: 8px;
+  }
+}

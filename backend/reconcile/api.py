@@ -75,7 +75,7 @@ def get_template(side: str, example: int = 0):
 def source(side, upload, example):
     if upload is None:
         content = template(side, example)
-        name = SAMPLES[example]["title"] + "-" + SIDE[side] + ".xlsx"
+        name = "模拟练习-" + SAMPLES[example]["title"] + "-" + SIDE[side] + ".xlsx"
     else:
         name = (upload.filename or "").replace("\\", "/").split("/")[-1]
         if not name.lower().endswith(".xlsx") or len(name) > 255:

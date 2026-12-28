@@ -1,3 +1,5 @@
+import { Launcher, StartExercise } from "./practice/Launcher";
+import { usePractice } from "./practice/context";
 import "./start.css";
 import { WorkbookCheck } from "./workbook/WorkbookCheck";
 import { Shelf } from "./shelf/Shelf";
@@ -190,6 +192,15 @@ export function Entry({
   footer: string;
 }) {
   useProtectEntry();
+  const practice = usePractice();
+  if (practice)
+    return (
+      <StartExercise
+        ready={!!samples?.[practice.task.index]}
+        run={demo}
+        busy={busy}
+      />
+    );
   return (
     <main className="home">
       <div className="intro between">
@@ -199,6 +210,7 @@ export function Entry({
         </div>
         {actions && <div className="entry-actions">{actions}</div>}
       </div>
+      <Launcher />
       <div className="start-grid">
         <section className="card upload" aria-label="导入资料">
           <div className="between entry-head">

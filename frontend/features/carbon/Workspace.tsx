@@ -1,4 +1,5 @@
 "use client";
+import { usePractice, scoped } from "../../shared/practice/context";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Download,
@@ -127,6 +128,7 @@ function FileField({
   );
 }
 export default function CarbonWorkspace() {
+  const practice = usePractice();
   const [info, init] = useState<any>({
       library: [],
       labels: {},
@@ -174,7 +176,10 @@ export default function CarbonWorkspace() {
     },
     [I],
   );
+  const sessionChosen = useRef(false);
   function accept(v: any, s?: number) {
+    sessionChosen.current = true;
+    if (v?.id) practice?.markCase(v.id);
     changeView({ style: "balanced", width: 52 });
     set(v);
     plan(v?.draft || v?.plan);
@@ -196,15 +201,23 @@ export default function CarbonWorkspace() {
       .then((r) => r.json())
       .then((v) => v && init(v))
       .catch(() => fail("无法加载核查配置"));
-    fetch(base + "current")
+    if (practice || sessionChosen.current) return;
+    const controller = new AbortController();
+    fetch(base + "current", { signal: controller.signal })
       .then((r) => r.json())
       .then((v) => {
-        if (v?.id) {
-          accept(v);
+        // Resume only the saved case. Delayed GETs and remounted effects
+        // must never discard a file the user has just selected.
+        if (v?.id && !controller.signal.aborted && !sessionChosen.current) {
+          sessionChosen.current = true;
+          set(v);
+          plan(v.draft || v.plan);
+          S(v.result ? 1 : 0);
           H(true);
         }
       })
       .catch(() => {});
+    return () => controller.abort();
   }, []);
   useEffect(() => {
     pw("");
@@ -224,7 +237,7 @@ export default function CarbonWorkspace() {
   }
   async function api(path: string, body: any = {}, method = "POST") {
     const form = body instanceof FormData;
-    const response = await fetch(base + path, {
+    const response = await fetch(scoped(base + path, !!practice), {
       method,
       headers: {
         "x-audit": "1",
@@ -264,6 +277,7 @@ export default function CarbonWorkspace() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download =
+        (practice ? "模拟练习_" : "") +
         "审迹_" +
         c.version +
         "_" +
@@ -306,7 +320,7 @@ export default function CarbonWorkspace() {
       P([]);
     });
   }
-  const original = base + "original?id=" + c?.id;
+  const original = scoped(base + "original?id=" + c?.id, !!practice);
   const all: any[] = r
     ? Array.from(
         new Map<string, any>(
@@ -451,9 +465,9 @@ export default function CarbonWorkspace() {
         <main className="workspace" data-density={looks[view.style].density}>
           <div className="between heading">
             <div>
-              <button onClick={() => H(true)}>
+              <button onClick={practice ? practice.exit : () => H(true)}>
                 <ArrowLeft size={15} />
-                首页
+                {practice ? "退出" : "首页"}
               </button>
               <h2>
                 {m.company || c.name} · {m.year} 年度{" "}
@@ -465,9 +479,11 @@ export default function CarbonWorkspace() {
             <div className="actions">
               {r && (
                 <>
-                  <button className="outline" onClick={() => M("下载复核包")}>
-                    下载复核包
-                  </button>
+                  {!practice && (
+                    <button className="outline" onClick={() => M("下载复核包")}>
+                      下载复核包
+                    </button>
+                  )}
                   <button
                     className={stage === 1 ? "primary" : "outline"}
                     onClick={() => download("xlsx")}
@@ -812,7 +828,9 @@ export default function CarbonWorkspace() {
                   </details>
                 ))}
                 <p>
-                  本地规则复算，云端模型{c.cloud ? "可选" : "未配置"}
+                  {practice
+                    ? "模拟练习仅使用本地规则复算"
+                    : "本地规则复算，云端模型" + (c.cloud ? "可选" : "未配置")}
                   。请复核图像、未识别的表格和跨期数据。已有结果时，重新执行前导出仍为上次版本。
                 </p>
                 <div className="between editor-actions">
@@ -1057,19 +1075,23 @@ export default function CarbonWorkspace() {
                   }
                 />
                 <p>
-                  上传新证据后重新执行程序，原始发现和处理意见仍可追溯。只有人工复核才可关闭事项。
+                  {practice
+                    ? "使用模拟整改资料复算并对照历史版本。只有人工复核才可关闭事项。"
+                    : "上传新证据后重新执行程序，原始发现和处理意见仍可追溯。只有人工复核才可关闭事项。"}
                 </p>
                 <div className="actions">
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      A(undefined);
-                      B(undefined);
-                      M("追加整改资料");
-                    }}
-                  >
-                    追加整改资料
-                  </button>
+                  {!practice && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        A(undefined);
+                        B(undefined);
+                        M("追加整改资料");
+                      }}
+                    >
+                      追加整改资料
+                    </button>
+                  )}
                   {c.demo != null && (
                     <button onClick={() => upload("recheck", true)}>
                       演示整改后核查
@@ -1284,9 +1306,9 @@ export default function CarbonWorkspace() {
             ) : modal === "检索与声明拆解" ? (
               <>
                 <p>
-                  仅发送下列片段和索引。请删除敏感信息或使用 █
-                  遮挡。台账不发送。
-                  {!c.cloud && "未配置云端模型，仅展示本地检索结果。"}
+                  {c.cloud
+                    ? "仅发送下列片段和索引。请删除敏感信息或使用 █ 遮挡。台账不发送。"
+                    : "仅展示本地检索结果，不发送资料。"}
                 </p>
                 {c.ai.map((x: any, i: number) => (
                   <p key={i}>

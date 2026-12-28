@@ -1,4 +1,5 @@
 "use client";
+import { usePractice } from "../../shared/practice/context";
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Download, LoaderCircle } from "lucide-react";
@@ -23,6 +24,7 @@ import {
 import "./bank.css";
 
 export default function ReconcileWorkspace() {
+  const practice = usePractice();
   const [info, setInfo] = useState<Info>();
   const [files, setFiles] = useState<Files>({});
   const [windowDays, setDays] = useState("3");
@@ -115,7 +117,11 @@ export default function ReconcileWorkspace() {
       );
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await r.blob());
-      a.download = "审迹_银行对账_" + result.revision.slice(0, 8) + ".xlsx";
+      a.download =
+        (practice ? "模拟练习_" : "") +
+        "审迹_银行对账_" +
+        result.revision.slice(0, 8) +
+        ".xlsx";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       changed(false);
@@ -164,7 +170,7 @@ export default function ReconcileWorkspace() {
             info={info}
             decisions={decisions}
             save={save}
-            back={back}
+            back={practice ? practice.exit : back}
             find={find}
             exportBook={exportBook}
             busy={!!busy}
