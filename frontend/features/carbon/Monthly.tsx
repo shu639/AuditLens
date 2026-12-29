@@ -179,7 +179,7 @@ export function Monthly({
       <div className="month-stats">
         {[
           ["已有台账", c.supplied],
-          ["口径一致", c.aligned],
+          ["边界与方法一致", c.aligned],
           ["已复算", paused ? "—" : c.calculated],
           ["逐月对比", paused ? "—" : c.compared],
         ].map(([name, n]) => (

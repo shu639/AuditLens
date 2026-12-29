@@ -74,7 +74,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [123 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [外购电力因子取证与适用边界](docs/research/electricity-factors.md) · [125 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

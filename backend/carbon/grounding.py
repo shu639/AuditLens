@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation
 # in this workflow t means tonnes. Never match by a relative tolerance.
 NUMBER = re.compile(
     r"([-+]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:[eE][-+]?\d+)?)"
-    r"\s*(kgCO2e/kWh|tCO2e/t|kgCO2e|tCO2e|MWh|kWh|t|%|年|月|行|页)?"
+    r"\s*(kgCO2e?/kWh|tCO2e/t|kgCO2e?|tCO2e?|MWh|kWh|t|%|年|月|行|页)?"
 )
 SENTENCES = re.compile(r"[。！？\n\r]+")
 

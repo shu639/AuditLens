@@ -1,6 +1,6 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 15 个，共 123 个 · 北京时间 2026 年 12 月 28 日更新
+[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 17 个，共 125 个 · 北京时间 2026 年 12 月 28 日更新
 
 按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。N 组比较 5 个用于问题匹配、键盘选择和交互引导的项目。项目名称链接到采集时的说明文件。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
@@ -202,6 +202,15 @@
 | N03 [kamranahmedse/driver.js](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/readme.md) · [实现](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/packages/driver/src/core/engine.ts)<br>2026-11-14 | 组件 · [MIT](https://github.com/kamranahmedse/driver.js/blob/7c442ae7e2722585de297ffe97b6e3e99e951b45/license) | 按实操进度定位页面元素。 | 参考步骤引导。允许自由查看原文，定位不触发写操作。 |
 | N04 [krisk/Fuse](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/README.md) · [实现](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/src/search/fuzzy/bitap.ts)<br>2026-12-27 | 组件 · [Apache-2.0](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/LICENSE) | 在短文本中做容错检索。 | 未采用模糊匹配，避免相似业务词越界。 |
 | N05 [aceakash/string-similarity](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/README.md) · [实现](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/src/index.js)<br>2023-05-01 | 组件 · [MIT 文件](https://github.com/aceakash/string-similarity/blob/41b2e0682f32cbd3c64eda62070fd2fdbddab381/LICENSE) | 按连续字符对比较字符串相似程度。 | 已归档，包和仓库许可标识不一致。未复用。 |
+
+## O 外购电力与排放单位
+
+[公开原表、取证与适用边界](electricity-factors.md) · 国际单位库提供实现参考，项目依据来自适用文件。
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| O01 [openscm/openscm-units](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/pyproject.toml) · [实现](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/src/openscm_units/_unit_registry.py#L302-L336)<br>2025-12-16 | 组件 · [BSD-3-Clause](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/LICENCE) | 注册带气体种类的联合质量单位。 | 改编联合注册及量纲隔离测试，仅限外购电力的已知单位。 |
+| O02 [hgrecco/pint](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pyproject.toml) · [实现](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pint/facets/plain/registry.py#L1152-L1188)<br>2026-12-13 | 组件 · [BSD 类三项条件，含文档](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/LICENSE) | 校验量纲后换算单位。 | 对照异常与 Decimal 行为，未引入解析器。 |
 
 ## 许可标注与核查方法
 

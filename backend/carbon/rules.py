@@ -1,5 +1,12 @@
+from backend.carbon import electricity
 from backend.carbon.data import D, tidy, dec, fmt, units, scale, labels
-from backend.carbon.monthly import assess, out_of_tolerance, text, valid_plan_factor
+from backend.carbon.monthly import (
+    assess,
+    out_of_tolerance,
+    plan_references,
+    text,
+    valid_plan_factor,
+)
 import re, statistics
 from collections import defaultdict
 from pydantic import BaseModel, Field
@@ -189,6 +196,7 @@ def audit(case, plan):
     ]
     defs = defaultdict(list)
     metrics = []
+    standards = defaultdict(set)
     for x in p.metrics:
         if x.ref >= len(chunks) or x.key not in units:
             raise ValueError("请检查指标证据或类型")
@@ -196,7 +204,8 @@ def audit(case, plan):
             raise ValueError(
                 "请核实原文并补充年度、数值、单位，或排除该项：" + labels[x.key]
             )
-        f = scale(x.unit, units[x.key])
+        resolved = electricity.electricity_unit(x.key, x.unit)
+        standard, f = resolved or (units[x.key], scale(x.unit, units[x.key]))
         if x.enabled and (not f or not re.fullmatch("20[0-9]{2}", x.year)):
             raise ValueError("请核实或排除单位、年度无法识别的指标：" + labels[x.key])
         v = dec(x.raw) * f if x.raw.strip() else None
@@ -205,10 +214,11 @@ def audit(case, plan):
         obj = dict(
             **x.model_dump(),
             value=str(v) if f and v is not None else None,
-            standard=units[x.key],
+            standard=standard,
         )
         metrics.append(obj)
         if x.enabled:
+            standards[x.year, x.key].add(standard)
             defs[x.year, x.key].append(
                 (v, x.ref, D(1).scaleb(dec(x.raw).as_tuple().exponent) * f / 2)
             )
@@ -261,6 +271,8 @@ def audit(case, plan):
 
     def get(k, year=y):
         a = defs.get((year, k), [])
+        if len(standards[year, k]) > 1:
+            return None
         return (
             a[0]
             if a and all(abs(x[0] - a[0][0]) <= x[2] + a[0][2] for x in a)
@@ -268,7 +280,7 @@ def audit(case, plan):
         )
 
     for (yr, k), a in defs.items():
-        if len(a) > 1 and agreed:
+        if len(a) > 1 and agreed and len(standards[yr, k]) == 1:
             done(6, "同年度重复项已核对")
             if not get(k, yr):
                 flag(
@@ -393,8 +405,12 @@ def audit(case, plan):
                     reason="减排表述与总量方向相反",
                 )
     f = get("factor")
-    plan_factor_valid = valid_plan_factor(m)
-    monthly = assess(case, p, agreed, f)
+    anchors = plan_references(chunks, m)
+    report = electricity.basis(m, metrics, chunks, anchors["source"])
+    report["sourceRefs"] = anchors["source"] + anchors["year"]
+    plan_factor_valid = valid_plan_factor(m) and not report["codes"]
+    ledger_compatible = not report["codes"] and report["gas"] != "CO2"
+    monthly = assess(case, p, agreed, f if ledger_compatible else None, report)
     rows = monthly.rows
     months = monthly.comparable
     calc = monthly.calculated
@@ -405,15 +421,27 @@ def audit(case, plan):
         )
     pw = get("power")
     el = get("electric")
-    if f or months:
-        missing = monthly.factor_issues
-        if missing or (f and (not plan_factor_valid or not f[0])):
+    conflicts = dict.fromkeys(
+        report["codes"]
+        + [code for row in rows for code in row.get("factorConflict", [])]
+    )
+    if f or months or conflicts:
+        missing = monthly.factor_issues + [
+            row["row"] for row in rows if row.get("factorConflict")
+        ]
+        if conflicts or missing or (f and (not plan_factor_valid or not f[0])):
+            detail = "".join(
+                electricity.CHECKS[code][0] + "。" + electricity.CHECKS[code][1]
+                for code in conflicts
+            )
             flag(
                 9,
                 "A",
-                "排放因子的数值、来源或适用年度需复核。",
-                ([f[1]] if f else []) + find("因子来源|因子适用年度"),
+                detail or "排放因子的数值、来源或适用年度需复核。",
+                (report["refs"] if conflicts else [f[1]] if f else [])
+                + report["sourceRefs"],
                 missing,
+                reason="排放口径需复核" if conflicts else "需核实披露依据",
             )
         else:
             done(9, "已核对所列因子、来源及适用年度，来源真实性仍需核实")
@@ -453,24 +481,19 @@ def audit(case, plan):
             if 10 not in p.disabled:
                 items[-1]["title"] = label + "差异"
 
-    if (
-        agreed
-        and pw
-        and f
-        and el
-        and f[0]
-        and plan_factor_valid
-    ):
+    if agreed and pw and f and el and f[0] and plan_factor_valid:
         compare(
             "R",
             "报告电力排放",
             pw[0] * f[0] / 1000,
             el[0],
             el[2] + (pw[0] * f[2] + pw[2] * f[0]) / 1000,
-            [pw[1], f[1], el[1]],
+            [pw[1], f[1], el[1]]
+            + (report["sourceRefs"] if report["gas"] == "CO2" else []),
             [],
+            unit="t" + report["gas"],
         )
-    if len(calc) == 12 and el:
+    if ledger_compatible and len(calc) == 12 and el:
         compare(
             "L",
             "台账电力排放",
@@ -482,7 +505,8 @@ def audit(case, plan):
         )
     breakdown = []
     if (
-        len(calc) == 12
+        ledger_compatible
+        and len(calc) == 12
         and len({r["month"] for r in calc}) == 12
         and pw
         and f
@@ -520,6 +544,11 @@ def audit(case, plan):
             ("output", "t", "O"),
             ("electric", "tCO2e", "E"),
         ]:
+            if key == "electric" and (
+                not ledger_compatible
+                or any(row.get("factorConflict") for row in months)
+            ):
+                continue
             target = get(key)
             if target and all(r[key] for r in months):
                 compare(
@@ -579,14 +608,35 @@ def audit(case, plan):
                     [a["row"], b["row"]],
                 )
     for i, a in enumerate(procedures, 1):
+        if i == 10 and conflicts:
+            a["note"] += "。不作跨口径排放比较，请核对" + "、".join(
+                electricity.CHECKS[k][0] for k in conflicts
+            )
+            if a["status"] != "发现异常":
+                a["status"] = "证据不足"
         if i == 10 and rows and len(calc) < 12:
             a["note"] += f"。可复算 {len(calc)}/12 个月，未按完整台账核对全年"
             if a["status"] != "发现异常":
                 a["status"] = "证据不足"
         if i in p.disabled:
             a.update(status="不适用", note="人工排除")
+    note = ""
+    if report["gas"] == "CO2":
+        note = "报告按 CO2 单独核对，不与 CO2e 范围合计或月度模板合并。"
+    if conflicts:
+        note += (
+            "需复核"
+            + "、".join(electricity.CHECKS[k][0] for k in conflicts)
+            + "。已暂停不相容的排放比较。"
+        )
     return dict(
         metrics=metrics,
+        electricity={
+            "note": note,
+            **report,
+            "issues": [electricity.CHECKS[k][0] for k in conflicts],
+            "reportMatchesTemplate": ledger_compatible,
+        },
         procedures=procedures,
         items=items,
         rows=rows,

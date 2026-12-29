@@ -6,6 +6,7 @@ from decimal import localcontext
 from math import prod
 
 from .data import D, dec, factor_labels, tidy
+from . import electricity
 
 
 # Modified from OfinTech Desk SourceBook (Apache-2.0, Copyright 2026 OFIN INC).
@@ -94,6 +95,7 @@ def out_of_tolerance(row):
 # Labels are distinct from follow-up procedures. A warning does not invalidate
 # a multiplication, e.g. a missing monthly disclosure prevents only comparison.
 CHECKS = {
+    **electricity.CHECKS,
     "month": ("缺少月份", "补该月用电台账和结算单。停产或零用电也需说明。"),
     "scope": ("未确认可比口径", "在审计计划核实组织边界、期间和核算方法并确认可比。"),
     "boundary": ("组织边界不一致", "核实纳入主体和计量点，按相同边界补充台账。"),
@@ -118,7 +120,15 @@ CHECKS = {
     "reported": ("缺月度披露值", "如需逐月对比，请补企业披露的本月排放量。"),
     "difference": ("月度排放差异", "对照结算电量、适用因子和披露精度，核实本月差异。"),
 }
-FACTOR_BLOCKS = {"factor", "zero", "source", "year", "period", "conflict"}
+FACTOR_BLOCKS = {
+    *electricity.CHECKS,
+    "factor",
+    "zero",
+    "source",
+    "year",
+    "period",
+    "conflict",
+}
 
 
 def plan_references(chunks, meta):
@@ -134,7 +144,7 @@ def plan_references(chunks, meta):
     }
 
 
-def provenance(row, meta, refs, book, blocked):
+def provenance(row, meta, refs, book, blocked, report):
     raw = text(row["source"])
     plan_source = source_name(meta.get("source"))
     source = source_name(raw) if raw else plan_source
@@ -151,6 +161,16 @@ def provenance(row, meta, refs, book, blocked):
     elif not raw and explicit_year and plan_year != year:
         blocked.append("conflict")
 
+    # This template explicitly declares CO2e. A CO2 report cannot
+    # silently supply its units or factor to an unlabelled ledger.
+    codes = electricity.source_issues(source, meta.get("method"), meta["year"], "CO2e")
+    if same_source:
+        codes.extend(report["codes"])
+        if report["gas"] == "CO2":
+            codes.append("gas")
+    if codes:
+        row["factorConflict"] = list(dict.fromkeys(codes))
+        blocked.extend(row["factorConflict"])
     origin = "台账" if raw else "计划"
     year_origin = "台账" if explicit_year else "计划" if year else "未提供"
     ids = list(refs["source"]) if same_source else []
@@ -194,7 +214,7 @@ class Review:
     coverage: dict = field(default_factory=dict)
 
 
-def assess(case, plan, agreed, report_factor):
+def assess(case, plan, agreed, report_factor, report):
     meta = plan.meta
     year = meta["year"]
     review = Review()
@@ -230,13 +250,16 @@ def assess(case, plan, agreed, report_factor):
             blocked.append("factor")
         elif dec(row["factor"]) == 0:
             blocked.append("zero")
-        elif (
+        provenance(row, meta, refs, book, blocked, report)
+        if (
             aligned
+            and not row.get("factorConflict")
             and report_factor
+            and row["factor"]
+            and dec(row["factor"])
             and abs(dec(row["factor"]) - report_factor[0]) > report_factor[2]
         ):
             warnings.append("different")
-        provenance(row, meta, refs, book, blocked)
         if aligned and (FACTOR_BLOCKS.intersection(blocked) or "different" in warnings):
             review.factor_issues.append(row["row"])
         if aligned and row["power"] and row["output"] and dec(row["output"]):

@@ -23,6 +23,7 @@ RUNTIME = {
     "backend/carbon/licenses/deepanalyze.txt",
     "backend/carbon/licenses/quantulum3.txt",
     "backend/carbon/licenses/impact-framework.txt",
+    "backend/carbon/licenses/openscm-units.txt",
     "backend/carbon/licenses/ofintech-desk.txt",
     "backend/carbon/licenses/ofintech-desk-notice.txt",
     "backend/benchmarks/results/carbon_metrics.json",

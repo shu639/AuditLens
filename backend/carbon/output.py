@@ -64,7 +64,7 @@ def monthly_summary(coverage):
     else:
         calc = f"已复算 {coverage['calculated']}/12 个月，逐月对比 {coverage['compared']} 个月"
     return (
-        f"{coverage['year']} 年台账覆盖 {coverage['supplied']}/12 个月，口径一致 {coverage['aligned']} 个月。"
+        f"{coverage['year']} 年台账覆盖 {coverage['supplied']}/12 个月，边界与方法一致 {coverage['aligned']} 个月。"
         f"{calc}。另有 {coverage['excluded']} 行不在本年。"
     )
 
@@ -199,6 +199,11 @@ def excel(c):
                 "表 05 查月度状态与原行，表 07 查待办，表 09 查因子来源。覆盖按月份计数，不能代表排放量覆盖率。",
             ],
             ["计划因子适用年度", m.get("factorYear")],
+            *(
+                [["电力排放口径", r["electricity"]["note"]]]
+                if r.get("electricity", {}).get("note")
+                else []
+            ),
             *([["资料性质", "模拟练习，仅供体验"]] if c.get("practice") else []),
         ],
     )
@@ -664,6 +669,14 @@ def report(c, word=False):
     )
     line(f"声明核验 {c.get('statementCount', 0)} 条 · 规则 {c.get('ruleVersion', '')}")
     coverage = r["coverage"]
+    if r.get("electricity", {}).get("note"):
+        line("电力排放口径　" + r["electricity"]["note"])
+        line(
+            "因子来源　"
+            + str(m.get("source") or "待核")
+            + "　适用年度　"
+            + str(m.get("factorYear") or "待核")
+        )
     line("外购电力月度证据", True)
     line(monthly_summary(coverage))
     if not coverage["supplied"]:
