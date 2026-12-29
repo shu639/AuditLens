@@ -68,7 +68,7 @@ _LOCATION = re.compile(
     r"电力平均(?:二氧化碳|co2)排放因子|地点法|位置法|location[-‐]?based"
 )
 _MARKET = re.compile(r"市场法|市场化交易|market[-‐]?based")
-_CO2_ONLY = re.compile(r"(?:二氧化碳(?!当量)|co2(?!e))排放因子")
+_CO2_ONLY = re.compile(r"(?:二氧化碳(?!当量)|co2(?![a-z]))")
 _YEAR = re.compile(
     r"(20[0-9]{2})年(?:全国|区域|省级)?电力(?:平均)?(?:二氧化碳|co2)排放因子"
 )
@@ -114,11 +114,9 @@ def basis(meta, metrics, chunks, source_refs):
     # A product label tied to the actual reading must not be lost if a
     # separate plan label is generic. Do not search unrelated narrative.
     for index in [x["ref"] for x in fields] + source_refs:
-        label = tidy(chunks[index]["text"]).casefold()
-        if _FOOTPRINT.search(label):
-            codes.append("footprint")
-        if gas == "CO2e" and _CO2_ONLY.search(label):
-            codes.append("gas")
+        codes.extend(
+            source_issues(chunks[index]["text"], meta.get("method"), meta["year"], gas)
+        )
     return {
         "gas": gas,
         "codes": list(dict.fromkeys(codes)),

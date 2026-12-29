@@ -64,7 +64,7 @@ def monthly_summary(coverage):
     else:
         calc = f"已复算 {coverage['calculated']}/12 个月，逐月对比 {coverage['compared']} 个月"
     return (
-        f"{coverage['year']} 年台账覆盖 {coverage['supplied']}/12 个月，口径一致 {coverage['aligned']} 个月。"
+        f"{coverage['year']} 年台账覆盖 {coverage['supplied']}/12 个月，边界与方法一致 {coverage['aligned']} 个月。"
         f"{calc}。另有 {coverage['excluded']} 行不在本年。"
     )
 

@@ -227,7 +227,9 @@ def read_report(raw):
 unit_pattern = r"(?:万?(?:吨标准煤|tce|千瓦时|兆瓦时|[kmg]wh|度)|(?:万?(?:吨|t)|千克|公斤|kg)(?:二氧化碳(?:当量)?|co2e?)?(?:/(?:吨|t|万元|千瓦时|兆瓦时|[km]wh))?|%|年)"
 
 
-_FACTOR_LABEL = r"(?:(?:外购)?电力(?:平均)?(?:二氧化碳(?:当量)?|CO2e?|碳足迹)?)?(?:排放)?因子"
+_FACTOR_LABEL = (
+    r"(?:(?:外购)?电力(?:平均)?(?:二氧化碳(?:当量)?|CO2e?|碳足迹)?)?(?:排放)?因子"
+)
 _FACTOR_SOURCE = re.compile(_FACTOR_LABEL + r"来源:(.+)", re.I)
 
 
@@ -304,7 +306,7 @@ def extract(chunks):
                 continue
             prefix = tail[: num.start()]
             if key == "factor" and re.search(
-                r"表(?:格)?第?$|附录第?$|第$|公告|来源|见表", prefix
+                r"(?:表格?|附录|附件|第)(?:第)?[:(【\[、.-]*$|公告|来源|见表", prefix
             ):
                 continue
             if re.search(r"[。;]|范围[一二三]|(?:目标|基准)年", prefix):

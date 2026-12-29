@@ -21,7 +21,12 @@ from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 from backend.tests.test_factor_boundaries import cases, book, PRODUCT
 for name,data in cases().items(): Path("factor-"+name+".pdf").write_bytes(data)
-Path("factor-months.xlsx").write_bytes(book(PRODUCT,2024))
+from io import BytesIO
+from openpyxl import load_workbook
+w=load_workbook(BytesIO(book(PRODUCT,2024)))
+w.active["F8"]="模拟表3（kgCO2/kWh）"
+w.save("factor-months.xlsx")
+w.close()
 `,
   root,
 ]);
@@ -172,7 +177,14 @@ try {
     .waitFor();
   await p.locator(".ledger tbody tr").first().waitFor();
   assert.equal(await p.locator(".ledger tbody tr td").first().innerText(), "7");
+  assert.match(await p.locator(".month-stats").innerText(), /边界与方法一致/);
   await layout("ledger");
+  await click("2024-07 · 待补证");
+  await p
+    .locator(".month-detail")
+    .filter({ hasText: "CO2 与 CO2e 口径待核" })
+    .waitFor();
+  assert.equal(await p.locator(".ledger tbody tr td").first().innerText(), "8");
   await download("导出底稿", "factor-ledger.xlsx");
   await clear();
 
@@ -194,7 +206,9 @@ assert "产品碳足迹口径" in str(sheet("product",1))
 assert not any(row[0]=="报告电力排放" for row in sheet("product",5))
 assert "产品碳足迹口径" in str(sheet("product",3))
 assert "产品碳足迹口径" in str(sheet("product",6))
-assert all(r[6] is None and "产品碳足迹口径" in str(r) for r in sheet("ledger",5)[2:14])
+for i,r in enumerate(sheet("ledger",5)[2:14],1):
+    label="CO2 与 CO2e 口径待核" if i==7 else "产品碳足迹口径"
+    assert r[6] is None and label in str(r),r
 word="".join(x.text for x in docx.Document("factor-js.docx").paragraphs)
 with pymupdf.open("factor-js-result.pdf") as pdf:
     text="".join(page.get_text() for page in pdf)

@@ -290,3 +290,44 @@ def test_electricity_source_label_can_carry_the_only_boundary(prefix, code):
     r = audit(c, p)
     assert code in r["electricity"]["codes"] and not r["comparisons"]
     assert r["electricity"]["sourceRefs"] == [5, 6]
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["（kgCO2/kWh） 表：3", "见附表（3）", "见附件3", "附录第【3】页", "（见表 3）"],
+)
+def test_citation_markers_do_not_supply_a_factor(suffix):
+    assert not extract([{"text": "电力排放因子" + suffix, "kind": "文本"}])[1]
+
+
+@pytest.mark.parametrize("unit", ["kgCO₂/kWh", "tCO2/MWh", "千克二氧化碳/千瓦时"])
+def test_ledger_source_unit_conflicts_with_template(unit):
+    c, p = scenario(source=TEST, gas="CO2e", factor="0.5000", amount="60", power=120000)
+    c["ledger"] = ledger(book(f"江苏省 表3（{unit}）"))
+    r = audit(c, p)
+    assert r["coverage"]["calculated"] == 0
+    assert all(row["factorConflict"] == ["gas"] for row in r["rows"])
+    assert {x["label"] for x in r["comparisons"]} == {
+        "报告电力排放",
+        "月度汇总外购电量",
+    }
+
+
+@pytest.mark.parametrize("heading", ["二氧化碳当量", "CO2e"])
+def test_co2e_label_cannot_be_reinterpreted_as_co2(heading):
+    c, p = scenario(source=TEST, gas="CO2", amount="50")
+    c["chunks"][5]["text"] = f"电力{heading}排放因子来源：模拟表3"
+    meta, p["metrics"], _ = extract(c["chunks"])
+    p["meta"].update(meta, comparable=True)
+    r = audit(c, p)
+    assert not r["comparisons"] and "gas" in r["electricity"]["codes"]
+    assert 5 in r["items"][0]["refs"]
+
+
+def test_method_on_reading_overrides_generic_title():
+    c, p = scenario(source=TEST, gas="CO2e", factor="0.5000", amount="50")
+    c["chunks"][7]["text"] = "电力排放因子（市场法） 0.5000 kgCO2e/kWh"
+    p["metrics"] = extract(c["chunks"])[1]
+    r = audit(c, p)
+    assert r["electricity"]["codes"] == ["approach"]
+    assert not r["comparisons"]
