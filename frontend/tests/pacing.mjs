@@ -23,6 +23,7 @@ export const suites = [
   ["practice", 53],
   ["factors", 32],
   ["trial", 20],
+  ["meter", 16],
 ];
 
 export class ApiTraffic {

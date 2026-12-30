@@ -125,10 +125,12 @@
 !frontend/shared/assistant/transport.ts
 !frontend/shared/practice/ElectricityTrial.tsx
 !frontend/shared/practice/Launcher.tsx
+!frontend/shared/practice/MeterCheck.tsx
 !frontend/shared/practice/Practice.tsx
 !frontend/shared/practice/catalog.ts
 !frontend/shared/practice/context.ts
 !frontend/shared/practice/license.ts
+!frontend/shared/practice/meter.css
 !frontend/shared/practice/meter.ts
 !frontend/shared/practice/meterLicense.ts
 !frontend/shared/practice/meterWords.ts

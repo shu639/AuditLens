@@ -63,6 +63,7 @@ test("the measured suites and their full budgets fit every starting second", () 
     practice: 48,
     factors: 23,
     trial: 8,
+    meter: 5,
   };
   const batches = suites.map(([name, reserve]) => {
     assert.ok(measured[name] <= reserve);

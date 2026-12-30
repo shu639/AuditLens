@@ -16,6 +16,7 @@
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:entry": "node tests/entry.mjs",
+    "test:meter": "node tests/meter.mjs",
     "test:meter:unit": "node --test tests/meter-unit.mjs tests/meter-words.mjs",
     "test:trial": "node tests/trial.mjs",
     "test:trial:unit": "node --test tests/quantity-unit.mjs tests/trial-unit.mjs",

@@ -64,6 +64,10 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 
 运行 `npm --prefix frontend run test:trial:unit` 检查数词、单位、公式、地域与年度、来源页和 CSV 字段。启动配套后端、构建前端后运行 `npm --prefix frontend run test:trial`，该组也纳入 `test:e2e`。在 1280×720 和 1920×1080 检查试算窗口，使用四个工作台入口，检查中英文输入、补填、拒绝混用、确认和撤销。在浏览器下载 CSV 后用 Python 的 csv 和 Decimal 逐行回读并重算。试算期间监听异常请求，退出后实际提交预选的合成 PDF 并核对摘要。来源及人工复核步骤见[试算说明](research/electricity-trial.md)。
 
+## 电表与账单核对
+
+运行 `npm --prefix frontend run test:meter:unit` 检查口语、日历、精度、单位、负差和撤销。构建前端并启动配套后端，再运行 `npm --prefix frontend run test:meter` 或完整的 `test:e2e`。前者在 1280×720 从首页输入四个数字，在 1920×1080 用点选和校园交接表实测。导出的两份 CSV 用 Python Decimal 按行比对。先以口语和逐格输入验证同量错期被阻止，再核实同量同期可确认。监听试算期间的请求，核对退出后正式提交的合成 PDF 摘要和原值。
+
 ## 电力排放口径回归
 
 执行 `.venv/bin/python -m pytest -q backend/tests/test_factor_boundaries.py` 与 `npm --prefix frontend run test:factors`。浏览器分别载入江苏地点法、产品碳足迹、同口径差异及独立台账，检查原表号和高亮、助手单位、冲突月份原行与三种导出。底稿 01、03、06 留下不兼容原因，05 中不得产生跨口径差额。原表和限制见[因子取证说明](research/electricity-factors.md)。
