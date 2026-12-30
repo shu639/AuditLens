@@ -1,0 +1,258 @@
+.power-dialog {
+  margin: auto;
+  width: min(940px, 92vw);
+  max-height: 94vh;
+  overflow: auto;
+  border: 1px solid #d7dbe0;
+  border-radius: 16px;
+  box-shadow: 0 22px 90px #11182726;
+  color: var(--ink);
+  padding: 22px 26px 18px;
+  background: white;
+  font-size: 14px;
+}
+.power-dialog::backdrop {
+  background: rgb(20 24 30 / 38%);
+}
+.power-dialog header,
+.power-dialog header > div,
+.power-prompt,
+.power-shortcuts,
+.power-units,
+.power-actions,
+.power-source > div,
+.power-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.power-dialog header,
+.power-dialog footer {
+  justify-content: space-between;
+}
+.power-dialog h2 {
+  font-size: 19px;
+  font-weight: 670;
+}
+.power-dialog small,
+.power-actions span,
+.power-dialog footer,
+.power-shortcuts {
+  font-size: 13px;
+  color: #5e6670;
+  line-height: 1.55;
+}
+.power-prompt {
+  border: 1px solid #adb4bd;
+  border-radius: 9px;
+  padding: 5px 7px 5px 12px;
+  margin: 16px 0 8px;
+}
+.power-prompt:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.power-dialog .power-prompt input[type="text"] {
+  border: 0;
+  outline: none;
+  margin: 0;
+  padding: 4px 2px;
+  box-shadow: none;
+  flex: 1;
+  font-size: 15px;
+}
+.power-prompt button {
+  background: #242930;
+  color: white;
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+.power-shortcuts {
+  gap: 18px;
+}
+.power-shortcuts button {
+  flex: none;
+}
+.power-shortcuts span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.power-grid {
+  display: grid;
+  grid-template-columns: 0.89fr 1.21fr;
+  gap: 26px;
+  margin: 20px 0 16px;
+}
+.power-dialog fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.power-dialog legend {
+  font-size: 15px;
+  font-weight: 630;
+  margin-bottom: 7px;
+}
+.power-dialog label {
+  display: block;
+  font-size: 13px;
+  color: #3a4049;
+}
+.power-dialog fieldset input[type="text"],
+.power-dialog select {
+  font-size: 14px;
+  height: 37px;
+  margin: 4px 0 0;
+}
+.power-dialog button:focus-visible,
+.power-dialog input[type="text"]:focus-visible,
+.power-dialog select:focus-visible,
+.power-dialog summary:focus-visible {
+  outline: 2px solid #495567;
+  outline-offset: 2px;
+}
+.power-dialog .power-prompt input:focus-visible {
+  outline: 0;
+}
+.power-units {
+  gap: 6px;
+  margin: 6px 0 12px;
+  flex-wrap: wrap;
+}
+.power-units button {
+  border-radius: 4px;
+  background: #f2f3f5;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.power-units small {
+  max-width: 100%;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.power-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+.power-preview {
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: #f5f6f8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.power-preview b {
+  font-weight: 640;
+}
+.power-result {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.power-result strong {
+  letter-spacing: -0.025em;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 650;
+}
+.power-math {
+  font-variant-numeric: tabular-nums;
+  margin-top: -4px;
+}
+.power-source {
+  border-block: 1px solid #dce0e5;
+  padding: 11px 0;
+  line-height: 1.75;
+  font-size: 13px;
+}
+.power-source > div {
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.power-dialog a,
+.power-dialog summary,
+.power-dialog footer button {
+  gap: 3px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #353e49;
+}
+.power-dialog a {
+  justify-content: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.power-help {
+  line-height: 1.7;
+  max-width: 380px;
+}
+.power-help b {
+  font-size: 18px;
+}
+.power-help p {
+  margin: 6px 0 14px;
+}
+.power-actions {
+  gap: 10px;
+  justify-content: flex-end;
+}
+.power-actions span {
+  margin-right: auto;
+}
+.power-actions button {
+  flex: none;
+  padding: 10px 14px;
+  gap: 7px;
+  min-width: auto;
+}
+.power-dialog footer,
+.power-log {
+  padding: 12px 0 0;
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+  align-items: flex-start;
+}
+.power-dialog footer button {
+  flex: none;
+}
+.power-dialog details {
+  min-width: 0;
+}
+.power-dialog details p,
+.power-log ol {
+  margin: 10px 0;
+  line-height: 1.7;
+}
+.power-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin-top: 10px;
+}
+@media (max-height: 780px) {
+  .power-dialog {
+    padding: 17px 22px 13px;
+  }
+  .power-prompt {
+    margin-top: 12px;
+  }
+  .power-grid {
+    margin: 12px 0;
+    gap: 22px;
+  }
+  .power-preview {
+    gap: 6px;
+    padding: 14px 17px;
+  }
+  .power-dialog footer {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+}

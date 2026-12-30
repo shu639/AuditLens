@@ -214,7 +214,7 @@ book.close()`,
     await p.locator(".drop").first().innerText(),
     /exercise-local.pdf/,
   );
-  await click("算用电排放");
+  await click("查报告差额");
   await active.locator(".paper canvas[width]:visible").first().waitFor();
   assert.notEqual((await current(true)).id, project.id);
   await exit();

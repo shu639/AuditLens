@@ -16,6 +16,8 @@
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:entry": "node tests/entry.mjs",
+    "test:trial": "node tests/trial.mjs",
+    "test:trial:unit": "node --test tests/quantity-unit.mjs tests/trial-unit.mjs",
     "test:practice": "node tests/practice.mjs",
     "test:practice:unit": "node --test tests/practice-unit.mjs",
     "test:assistant:unit": "node --test tests/assistant-unit.mjs",
