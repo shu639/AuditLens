@@ -149,7 +149,8 @@ try {
     ["账期结束", "2024-06-30"],
   ]) {
     await label(key).fill(v);
-    await basis.selectOption("ok");
+    assert.ok(await basis.isDisabled());
+    assert.equal(await basis.inputValue(), "");
     await blocked();
   }
   assert.match(await d.innerText(), /账期不同/);

@@ -6,6 +6,7 @@ import {
   meterExample,
   meterWarning,
   meterRows,
+  periodError,
   followUp,
   boundary,
   type MeterEntry,
@@ -52,6 +53,7 @@ export function MeterCheck({
   const stack = activeRecords(history);
   const verified = history.at(-1)?.value;
   const pending = !!prompt.trim();
+  const invalidPeriod = !!periodError(draft);
   const checked = checkMeter(draft, basis === "ok", parseQuantity);
   const exception = exceptions[basis as keyof typeof exceptions];
   const issue = pending
@@ -248,7 +250,7 @@ export function MeterCheck({
             <label htmlFor="meter-basis">人工核对前提</label>
             <p>{boundary}</p>
             <select
-              disabled={pending || !!error}
+              disabled={pending || !!error || invalidPeriod}
               value={basis}
               id="meter-basis"
               onChange={(e) => {
@@ -256,7 +258,9 @@ export function MeterCheck({
                 tell("");
               }}
             >
-              <option value="">请核实以上条件</option>
+              <option value="">
+                {invalidPeriod ? "请先核实两边起止日" : "请核实以上条件"}
+              </option>
               <option value="ok">已核实，满足全部条件</option>
               <option value="period">账期不同</option>
               <option value="boundary">不同表或边界不一致</option>
