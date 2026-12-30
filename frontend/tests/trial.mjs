@@ -123,6 +123,7 @@ try {
     /100000 kWh × 0.5827 kgCO₂\/kWh ÷ 1000/,
   );
   assert.match(await trial.innerText(), /2025-12-31/);
+  assert.match(await trial.innerText(), /58270 kgCO₂/);
   const pdf = trial.locator(".power-source a").first();
   assert.match(
     await pdf.getAttribute("href"),
@@ -209,6 +210,9 @@ assert rows[1][4:6]==["十万度","度"]`,
   for (const text of [
     "改为十万度或十二万度",
     "江苏和浙江",
+    "江苏按区域平均用电十万度",
+    "改成区域平均，十二万度",
+    "2023年华东省级按地点法用电10万度",
     "西藏用电十万度",
     "2024年",
     "2023年和2024年",
@@ -231,6 +235,12 @@ assert rows[1][4:6]==["十万度","度"]`,
   }
   await submit("地点法");
   await result("58.27");
+  await submit("改成华东区域平均，十万度");
+  await result("55");
+  assert.match(await trial.innerText(), /0.5500 kgCO₂/);
+  await edit.fill("江苏十万度" + " ".repeat(240) + "或十二万度");
+  await blocked();
+  await click("填入江苏示例");
   await amount.fill("0度");
   await result("0");
   await amount.fill("");

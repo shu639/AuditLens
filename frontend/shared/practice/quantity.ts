@@ -110,12 +110,20 @@ export function parseQuantity(raw: string): {
   return { kwh: decimal(value, 6), expression, unit };
 }
 
-export function tonnes(kwh: string, factor: string): string {
+function scaledKg(kwh: string, factor: string): bigint {
   const parts = /^(0|[1-9]\d{0,12})(?:\.(\d{1,6}))?$/.exec(kwh);
   if (!parts || !/^0\.\d{4}$/.test(factor))
     throw new RangeError("请核对用电量和排放因子");
   const value = millionths(parts[1], parts[2]);
   if (value > maxKwh) throw new RangeError("用电量超出试算范围");
-  // Six kWh decimal places + four kg CO2/kWh places + kg to tonnes.
-  return decimal(value * BigInt(factor.replace(".", "")), 13);
+  return value * BigInt(factor.replace(".", ""));
+}
+
+// Six kWh decimal places + four kg CO2/kWh places, plus three for tonnes.
+export function kilograms(kwh: string, factor: string): string {
+  return decimal(scaledKg(kwh, factor), 10);
+}
+
+export function tonnes(kwh: string, factor: string): string {
+  return decimal(scaledKg(kwh, factor), 13);
 }

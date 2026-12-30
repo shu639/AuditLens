@@ -9,7 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { sensitive } from "../assistant/plans";
-import { parseQuantity, tonnes } from "./quantity";
+import { kilograms, parseQuantity, tonnes } from "./quantity";
 import { quantityLicense } from "./quantityLicense";
 import {
   empty,
@@ -343,7 +343,10 @@ export function ElectricityTrial({
           {estimate ? (
             <>
               <div className="power-result">
-                <strong>{estimate.result}</strong> tCO₂
+                <strong>{estimate.result}</strong> tCO₂{" "}
+                <small>
+                  　折合 {kilograms(estimate.kwh, estimate.factor)} kgCO₂
+                </small>
               </div>
               <p className="power-math">
                 {estimate.kwh} kWh × {estimate.factor} kgCO₂/kWh ÷ 1000

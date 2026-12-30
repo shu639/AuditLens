@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseQuantity, tonnes } from "../shared/practice/quantity.ts";
+import {
+  kilograms,
+  parseQuantity,
+  tonnes,
+} from "../shared/practice/quantity.ts";
 
 // Adapted from cn2an/cn2an_test.py (Ailln/cn2an 0.5.24, MIT).
 // See shared/practice/quantityLicense.ts for the pinned source and license.
@@ -125,6 +129,8 @@ test("reject extra quantities, unsupported units, formulas and truncation", () =
 });
 
 test("multiply as decimals, including amounts beyond Number precision", () => {
+  assert.equal(kilograms("1000", "0.5827"), "582.7");
+  assert.equal(kilograms("0.000001", "0.5827"), "0.0000005827");
   assert.equal(tonnes("100000", "0.5827"), "58.27");
   assert.equal(tonnes("100000", "0.5500"), "55");
   assert.equal(tonnes("100000", "0.1333"), "13.33");

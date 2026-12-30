@@ -157,12 +157,26 @@ export function interpret(raw: string, previous: Assumptions = empty) {
     return reject(
       "请先核实期间和唯一的非负电量，不能按区间、相对日期或推测值计算。",
     );
+  text = text.replace(
+    /广西壮族自治区|新疆维吾尔自治区|宁夏回族自治区/g,
+    (name) => name.slice(0, 2) + "自治区",
+  );
   const loc = text.match(regionPattern) ?? [];
   if (loc.length > 1) return reject(badRegion);
   if (loc.length) {
     draft.region = loc[0];
     text = text.replace(regionPattern, " ");
   }
+  // A province is not a proxy for its electrical region. Check an
+  // explicit level even when a later edit only changes the quantity.
+  const level = factors.find((f) => f.region === draft.region)?.table;
+  if (
+    (/区域|按地区|地区平均/.test(text) && level !== 2) ||
+    (/(?:省|市|自治区)/.test(text) && level !== 3) ||
+    (/市/.test(text) &&
+      !["北京", "上海", "天津", "重庆"].includes(draft.region))
+  )
+    return reject("地名和因子层级不一致。请明确选择全国、区域或省级中的一项。");
   const methodGiven = /地点法|位置法|地理位置法/.test(text);
   if (methodGiven) {
     draft.method = purpose;
@@ -194,7 +208,7 @@ export function interpret(raw: string, previous: Assumptions = empty) {
     text = text.replace(token, " ");
   }
   const rest = text.replace(
-    /二氧化碳|碳排放量?|排放量?|外购电力|外购电|电力消费|用电量?|用了|用掉|消耗|耗电量?|耗用|电量|电力|多少|千克|公斤|吨|地理位置|核算方法|核算|间接|的|为|是|有|了|在|按|用|省级|省|地区|区域|市|自治区|全国平均|平均|这笔|这次|本次|我们|我|帮忙|请问|请|帮|想知道|想|可以|能|把|一下|改为|改成|换成|改到|换到|改|换|调整|总计|合计|共计|共|全年|年|来|试算|计算|算算|算|怎么|等于|产生|对应|多少|呢|吗|啊|[？?！!,。:、\s]/g,
+    /二氧化碳|碳排放量?|排放量?|外?购电力|外?购电量?|电力消费|用电量?|用了|用掉|消耗|耗电量?|耗用|电量|电力|多少|千克|公斤|吨|地理位置|核算方法|核算|间接|的|为|是|有|了|在|按|用|省级|省|地区|区域级?|市|自治区|平均|这笔|这次|本次|我们|我|帮忙|请问|请|帮|想知道|想|可以|能|把|一下|改为|改成|换成|改到|换到|改|换|调整|一共|总计|合计|共计|共|全年|年|来|试算|计算|算算|算|怎么|等于|产生|对应|多少|呢|吗|啊|[？?！!,。:、\s]/g,
     "",
   );
   if (
