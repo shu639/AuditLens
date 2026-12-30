@@ -27,6 +27,7 @@ import {
   type Entry,
   type Estimate,
 } from "./trial";
+import { activeRecords, saveCsv } from "./records";
 import "./trial.css";
 
 function parameters(value: Estimate | null): Assumptions {
@@ -97,12 +98,7 @@ export function ElectricityTrial({
     !!estimate &&
     current?.region === estimate.region &&
     current.expression === estimate.expression;
-  const undoIds = new Set(
-    history.filter((e) => e.action === "撤销").map((e) => e.target),
-  );
-  const stack = history
-    .map((e, i) => ({ ...e, id: i + 1 }))
-    .filter((e) => e.action === "确认" && !undoIds.has(e.id));
+  const stack = activeRecords(history);
   useEffect(() => {
     const el = modal.current!;
     const trigger = document.activeElement;
@@ -167,14 +163,7 @@ export function ElectricityTrial({
   }
   function save() {
     if (!same) return;
-    const url = URL.createObjectURL(
-      new Blob([trialCsv(history)], { type: "text/csv;charset=utf-8" }),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "模拟试算_用电排放_2023.csv";
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    saveCsv("模拟试算_用电排放_2023.csv", trialCsv(history));
     tell("已生成本机 CSV，包含确认和撤销记录，未导出对话原文。");
   }
   return (
