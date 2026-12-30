@@ -16,6 +16,8 @@
     "test:payment": "node tests/payment.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:entry": "node tests/entry.mjs",
+    "test:meter": "node tests/meter.mjs",
+    "test:meter:unit": "node --test tests/meter-unit.mjs tests/meter-words.mjs",
     "test:trial": "node tests/trial.mjs",
     "test:trial:unit": "node --test tests/quantity-unit.mjs tests/trial-unit.mjs",
     "test:practice": "node tests/practice.mjs",
@@ -30,6 +32,7 @@
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4",
+    "big.js": "7.0.1",
     "echarts": "^6",
     "lucide-react": "^0.577.0",
     "next": "^16.2.0",
@@ -39,6 +42,7 @@
     "tailwindcss": "^4"
   },
   "devDependencies": {
+    "@types/big.js": "7.0.0",
     "@types/node": "^24",
     "@types/react": "^19",
     "playwright": "^1.55",

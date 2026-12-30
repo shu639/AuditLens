@@ -19,6 +19,8 @@ import { LaunchContext, usePractice } from "./context";
 import { notices } from "./license";
 import { ElectricityTrial } from "./ElectricityTrial";
 import { trialIntent } from "./trial";
+import { meterIntent } from "./meterWords";
+import { MeterCheck } from "./MeterCheck";
 import "./practice.css";
 
 export function Launcher() {
@@ -30,7 +32,9 @@ export function Launcher() {
   const [topic, filter] = useState<Area>();
   const [error, fail] = useState("");
   const [trial, showTrial] = useState(false);
-  const direct = trialIntent(question);
+  const [meter, showMeter] = useState(false);
+  const isMeter = meterIntent(question);
+  const direct = isMeter || trialIntent(question);
   const results = recommend(question);
   const options = topic
     ? exercises.filter((task) => task.area === topic)
@@ -56,7 +60,8 @@ export function Launcher() {
     if (error) return;
     if (direct) {
       dialog.current?.close();
-      showTrial(true);
+      if (isMeter) showMeter(true);
+      else showTrial(true);
       return;
     }
     dialog.current?.showModal();
@@ -116,13 +121,17 @@ export function Launcher() {
         </span>
         {field(false)}
         <button onClick={open} aria-haspopup="dialog">
-          {direct ? "用电试算" : "帮我选个练习"} <ArrowRight size={16} />
+          {isMeter ? "电表核对" : direct ? "用电试算" : "帮我选个练习"}{" "}
+          <ArrowRight size={16} />
         </button>
       </div>
       <div className="try-examples">
         <button onClick={() => showTrial(true)} aria-haspopup="dialog">
           按用电量试算
           <ChevronRight size={13} />
+        </button>
+        <button onClick={() => showMeter(true)} aria-haspopup="dialog">
+          核对电表和账单 <ChevronRight size={13} />
         </button>
         {starters.map((t, i) => (
           <button key={t.area} onClick={() => start(t)}>
@@ -136,6 +145,15 @@ export function Launcher() {
           <small>本机处理 · 无需文件或密钥</small>
         )}
       </div>
+      {meter && (
+        <MeterCheck
+          initial={question}
+          exit={() => {
+            showMeter(false);
+            revise("");
+          }}
+        />
+      )}
       {trial && (
         <ElectricityTrial
           initial={question}
@@ -170,7 +188,7 @@ export function Launcher() {
         {field(true)}
         {direct && (
           <button className="outline" onClick={open}>
-            按这句话试算用电排放
+            {isMeter ? "按这句话核对电表" : "按这句话试算用电排放"}
           </button>
         )}
         <div className="try-tabs">

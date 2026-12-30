@@ -294,10 +294,14 @@ export function trialCsv(records: Entry[]) {
       : Array(18).fill("")),
     missing,
   ]);
-  // Only validated quantities and fixed labels. No question, free text or executable cells.
+  return practiceCsv([header, ...data]);
+}
+
+// Only validated quantities and fixed labels. No question, free text or executable cells.
+export function practiceCsv(rows: (string | number)[][]) {
   return (
     "\uFEFF" +
-    [header, ...data]
+    rows
       .map((row) =>
         row
           .map((field) => {

@@ -1,0 +1,79 @@
+.meter-dialog {
+  width: min(1000px, 94vw);
+}
+.meter-dialog .power-grid {
+  grid-template-columns: 1fr 1.1fr;
+  align-items: stretch;
+}
+.meter-dialog fieldset > p,
+.meter-basis p,
+.meter-result p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 5px 0;
+}
+.meter-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+.meter-dialog fieldset > p {
+  margin: 12px 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  color: #5e6670;
+}
+.meter-dialog input[type="text"],
+.meter-dialog select {
+  min-width: 0;
+  width: 100%;
+}
+.meter-dialog .power-help p {
+  margin-bottom: 2px;
+}
+.meter-dialog .power-result strong {
+  font-size: 36px;
+}
+.meter-basis {
+  border-top: 1px solid #dce0e5;
+  padding-top: 9px;
+}
+.meter-basis label {
+  font-weight: 650;
+}
+.meter-basis select {
+  padding-block: 0;
+  line-height: normal;
+  margin-bottom: 6px;
+}
+.meter-result {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 780px) {
+  .meter-dialog .power-grid {
+    gap: 18px;
+    margin: 10px 0;
+  }
+  .meter-dialog .power-preview {
+    padding: 11px 16px;
+    gap: 5px;
+  }
+  .meter-dialog .power-result strong {
+    font-size: 30px;
+  }
+  .meter-dialog .power-help p,
+  .meter-basis p,
+  .meter-result p {
+    margin: 3px 0;
+  }
+  .meter-dialog fieldset input[type="text"],
+  .meter-dialog select {
+    height: 34px;
+  }
+  .meter-dialog .power-log,
+  .meter-dialog footer {
+    margin-top: 9px;
+    padding-top: 8px;
+  }
+}
