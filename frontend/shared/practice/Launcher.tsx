@@ -17,6 +17,8 @@ import {
 } from "./catalog";
 import { LaunchContext, usePractice } from "./context";
 import { notices } from "./license";
+import { ElectricityTrial } from "./ElectricityTrial";
+import { trialIntent } from "./trial";
 import "./practice.css";
 
 export function Launcher() {
@@ -27,6 +29,8 @@ export function Launcher() {
   const [question, type] = useState("");
   const [topic, filter] = useState<Area>();
   const [error, fail] = useState("");
+  const [trial, showTrial] = useState(false);
+  const direct = trialIntent(question);
   const results = recommend(question);
   const options = topic
     ? exercises.filter((task) => task.area === topic)
@@ -35,7 +39,12 @@ export function Launcher() {
       : starters;
   function revise(value: string) {
     filter(undefined);
-    if (sensitive(value)) {
+    if (value.length > 240) {
+      type("");
+      fail("请缩短问题后重试。");
+      return;
+    }
+    if (sensitive(value.normalize("NFKC"))) {
       type("");
       fail("请只说想核对的问题，不要填写密钥或账号。");
       return;
@@ -45,6 +54,11 @@ export function Launcher() {
   }
   function open() {
     if (error) return;
+    if (direct) {
+      dialog.current?.close();
+      showTrial(true);
+      return;
+    }
     dialog.current?.showModal();
     search.current?.focus();
   }
@@ -58,7 +72,10 @@ export function Launcher() {
   function navigate(e: KeyboardEvent, inside: boolean) {
     if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229)
       return;
-    if (!inside && e.key === "Enter") {
+    if (
+      (!inside || (direct && e.target === search.current)) &&
+      e.key === "Enter"
+    ) {
       e.preventDefault();
       open();
       return;
@@ -83,9 +100,8 @@ export function Launcher() {
       type="text"
       autoComplete="off"
       spellCheck={false}
-      maxLength={240}
       aria-label={inside ? "修改体验问题" : "想查什么"}
-      placeholder="例如，银行流水和账上对不上，该从哪儿查？"
+      placeholder="例如，2023年江苏用电十万度，排放是多少？"
       value={question}
       onChange={(e) => revise(e.target.value)}
       onKeyDown={(e) => navigate(e, inside)}
@@ -100,22 +116,39 @@ export function Launcher() {
         </span>
         {field(false)}
         <button onClick={open} aria-haspopup="dialog">
-          帮我选个练习 <ArrowRight size={16} />
+          {direct ? "用电试算" : "帮我选个练习"} <ArrowRight size={16} />
         </button>
       </div>
       <div className="try-examples">
+        <button onClick={() => showTrial(true)} aria-haspopup="dialog">
+          按用电量试算
+          <ChevronRight size={13} />
+        </button>
         {starters.map((t, i) => (
           <button key={t.area} onClick={() => start(t)}>
-            {["算用电排放", "查多付款", "找不平凭证", "核对银行差额"][i]}
+            {["查报告差额", "查多付款", "找不平凭证", "核对银行差额"][i]}
             <ChevronRight size={13} />
           </button>
         ))}
         {error ? (
           <small role="alert">{error}</small>
         ) : (
-          <small>本机匹配 · 使用模拟资料 · 无需密钥</small>
+          <small>本机处理 · 无需文件或密钥</small>
         )}
       </div>
+      {trial && (
+        <ElectricityTrial
+          initial={question}
+          exit={() => {
+            showTrial(false);
+            revise("");
+          }}
+          practice={() => {
+            showTrial(false);
+            start(starters[0]);
+          }}
+        />
+      )}
       <dialog
         ref={dialog}
         className="try-picker"
@@ -135,6 +168,11 @@ export function Launcher() {
           我会准备模拟资料。你的问题只在本机选练习，输入的数字不会作为证据，也不会带入已选文件。
         </p>
         {field(true)}
+        {direct && (
+          <button className="outline" onClick={open}>
+            按这句话试算用电排放
+          </button>
+        )}
         <div className="try-tabs">
           <button aria-pressed={!topic} onClick={() => filter(undefined)}>
             推荐

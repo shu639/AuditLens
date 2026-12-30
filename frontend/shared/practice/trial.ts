@@ -88,6 +88,8 @@ export function trialIntent(s: string) {
   const v = s.normalize("NFKC");
   return (
     /用电试算|电力试算|电量试算|按用电量试算/.test(v) ||
+    (/(?:用电|电量|外购电|电力)/.test(v) &&
+      /(?:排放|地点法|市场法|碳足迹|试算)/.test(v)) ||
     (symbol.test(v) &&
       /(?:\d|[零〇一二两三四五六七八九十百千万亿])\s*度|瓦时|[kmg]wh|用电|电量|外购电|电力|地点法|市场法|碳足迹/i.test(
         v,
@@ -166,7 +168,7 @@ export function interpret(raw: string, previous: Assumptions = empty) {
     draft.method = purpose;
     text = text.replace(/地理位置法|地点法|位置法/g, " ");
   }
-  text = text.replace(/二[零〇]二三/g, "2023");
+  text = text.replace(/二[零〇]二三(?=\s*年|$)/g, "2023");
   const years = Array.from(text.matchAll(/(?<!\d)(\d{4})\s*年(?:度)?/g));
   if (years.length > 1) return reject(badYear);
   if (years.length) {
@@ -192,7 +194,7 @@ export function interpret(raw: string, previous: Assumptions = empty) {
     text = text.replace(token, " ");
   }
   const rest = text.replace(
-    /二氧化碳|碳排放量?|排放量?|外购电力|外购电|电力消费|用电量?|用了|用掉|耗电量?|耗用|电量|电力|多少|千克|公斤|吨|地理位置|核算方法|核算|间接|的|为|是|有|了|在|按|用|省级|省|地区|区域|市|自治区|全国平均|平均|这笔|这次|本次|我们|我|帮忙|请问|请|帮|可以|能|把|一下|改为|改成|换成|改到|换到|改|换|调整|总计|合计|共计|共|全年|年|来|试算|计算|算算|算|怎么|等于|产生|对应|多少|呢|吗|啊|[？?！!,。:、\s]/g,
+    /二氧化碳|碳排放量?|排放量?|外购电力|外购电|电力消费|用电量?|用了|用掉|消耗|耗电量?|耗用|电量|电力|多少|千克|公斤|吨|地理位置|核算方法|核算|间接|的|为|是|有|了|在|按|用|省级|省|地区|区域|市|自治区|全国平均|平均|这笔|这次|本次|我们|我|帮忙|请问|请|帮|想知道|想|可以|能|把|一下|改为|改成|换成|改到|换到|改|换|调整|总计|合计|共计|共|全年|年|来|试算|计算|算算|算|怎么|等于|产生|对应|多少|呢|吗|啊|[？?！!,。:、\s]/g,
     "",
   );
   if (

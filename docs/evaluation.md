@@ -60,6 +60,10 @@ carbon_cases.json 按种子重建 50 套模拟资料，前 30 套为开发集，
 - 用合成请求验证 Cookie 错槽、模式参数歧义、旧页删除、导入和复核包边界。在 Chromium 中先从空白首页进入，验证原文、助手草稿、人工改写与确认、撤销和导出。再保留普通会话和待上传文件，跨工作台完成四类练习，回读 XLSX 中的模拟标识和明细。模拟配置 GET 中断后主动重载。
 - 检查 1280×720 与 1920×1080。监听测试页面的网络请求，核对首页输入标记和未选用文件不会传出。此项不覆盖第三方输入法、真实客户环境、Windows 语音识别或 Office 渲染。
 
+## 无文件用电试算
+
+运行 `npm --prefix frontend run test:trial:unit` 检查数词、单位、公式、地域与年度、来源页和 CSV 字段。启动配套后端、构建前端后运行 `npm --prefix frontend run test:trial`，该组也纳入 `test:e2e`。在 1280×720 和 1920×1080 检查试算窗口，使用四个工作台入口，检查中英文输入、补填、拒绝混用、确认和撤销。在浏览器下载 CSV 后用 Python 的 csv 和 Decimal 逐行回读并重算。试算期间监听异常请求，退出后实际提交预选的合成 PDF 并核对摘要。来源及人工复核步骤见[试算说明](research/electricity-trial.md)。
+
 ## 电力排放口径回归
 
 执行 `.venv/bin/python -m pytest -q backend/tests/test_factor_boundaries.py` 与 `npm --prefix frontend run test:factors`。浏览器分别载入江苏地点法、产品碳足迹、同口径差异及独立台账，检查原表号和高亮、助手单位、冲突月份原行与三种导出。底稿 01、03、06 留下不兼容原因，05 中不得产生跨口径差额。原表和限制见[因子取证说明](research/electricity-factors.md)。

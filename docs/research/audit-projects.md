@@ -1,8 +1,8 @@
 # GitHub 审计工具证据索引
 
-[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 17 个，共 125 个 · 北京时间 2026 年 12 月 28 日更新
+[返回选型报告](audit-landscape.md) · 首批 108 个公开仓库，补充 21 个，共 129 个 · 北京时间 2026 年 12 月 30 日更新
 
-按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。N 组比较 5 个用于问题匹配、键盘选择和交互引导的项目。项目名称链接到采集时的说明文件。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
+按业务问题选择项目。A 至 I 组共 100 项，含独立工具、依赖库、教学代码、规范和上游业务系统。J 组 8 项仅供需求比较。L 组补充数字、单位和排放范围提取的 3 个实现。K 组新增 4 项，与 G10、I07 的源码、许可和测试一起见[审计实务与碳审计](practice.md)。M 组补充 3 个与证据导入有关的组件。N 组比较 5 个用于问题匹配、键盘选择和交互引导的项目。O 组核对 2 个排放单位库。P 组比较 4 个中文数字与电量换算实现。项目名称链接到采集时的说明文件或包清单。M 组日期为固定标签指向提交的 UTC 日期，其他组为采集时默认分支提交的 UTC 日期。部分项目另列实现或规则页。末列是对 AuditLens 的工程判断。
 
 许可栏只摘录仓库、包或相应目录的声明，供进一步核对，不表示代码、数据、商标和模型可以一并使用。未识别表示未从本次检查的入口确认统一授权。归档表示 GitHub 已标记 archived。日期只用于固定证据，不表示工具经过实测或仍有维护。
 
@@ -211,6 +211,17 @@
 | --- | --- | --- | --- |
 | O01 [openscm/openscm-units](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/pyproject.toml) · [实现](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/src/openscm_units/_unit_registry.py#L302-L336)<br>2025-12-16 | 组件 · [BSD-3-Clause](https://github.com/openscm/openscm-units/blob/c183647b146b06d99fb851a6f8a621dfaa27231f/LICENCE) | 注册带气体种类的联合质量单位。 | 改编联合注册及量纲隔离测试，仅限外购电力的已知单位。 |
 | O02 [hgrecco/pint](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pyproject.toml) · [实现](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pint/facets/plain/registry.py#L1152-L1188)<br>2026-12-13 | 组件 · [BSD 类三项条件，含文档](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/LICENSE) | 校验量纲后换算单位。 | 对照异常与 Decimal 行为，未引入解析器。 |
+
+## P 中文电量与情景试算
+
+[电量复算、原表校验和及上游测试](electricity-trial.md) · 仅改编 P01。因子来自生态环境部、国家统计局公告。
+
+| 项目与版本 | 类型与许可 | 解决的问题 | 对审迹的启发与限制 |
+| --- | --- | --- | --- |
+| P01 [Ailln/cn2an](https://github.com/Ailln/cn2an/blob/7c9ba0770b129960d9b6e6c6b2b46c00ec580778/README.md) · [实现](https://github.com/Ailln/cn2an/blob/7c9ba0770b129960d9b6e6c6b2b46c00ec580778/cn2an/cn2an.py#L271-L302)<br>0.5.24 · 2026-04-23 | 程序库 · [MIT](https://github.com/Ailln/cn2an/blob/7c9ba0770b129960d9b6e6c6b2b46c00ec580778/LICENSE) | 校验中文数词并按位权转成数字。 | 移植严格整数语法、逆序换算和部分测试。省位有歧义时请用户补填。 |
+| P02 [cnwhy/nzh](https://github.com/cnwhy/nzh/blob/71f536cd4ef1cb37bc68cdc3a45b3ea61fcc7153/README.md) · [实现](https://github.com/cnwhy/nzh/blob/71f536cd4ef1cb37bc68cdc3a45b3ea61fcc7153/src/index.js#L94-L149)<br>1.0.14 · 2024-10-09 | 程序库 · [包声明 BSD-2-Clause](https://github.com/cnwhy/nzh/blob/71f536cd4ef1cb37bc68cdc3a45b3ea61fcc7153/package.json#L63) | 中文数字与字符串互转。 | 默认转为浮点数，固定提交未见独立许可文件。仅作对照。 |
+| P03 [convert-units/convert-units](https://github.com/convert-units/convert-units/blob/3de065f71126eb0c1d82f9f154d309012fcdf8ee/package.json) · [实现](https://github.com/convert-units/convert-units/blob/3de065f71126eb0c1d82f9f154d309012fcdf8ee/src/definitions/energy.ts#L25-L59)<br>3.0.0-beta.8 · 2026-12-03 | 程序库 · [MIT 条款](https://github.com/convert-units/convert-units/blob/3de065f71126eb0c1d82f9f154d309012fcdf8ee/LICENSE) | 将不同能量单位折算至同一基准。 | 核对 mWh 与 MWh 的数量级，未引入通用换算器。 |
+| P04 [MikeMcl/big.js](https://github.com/MikeMcl/big.js/blob/cdbc06f1d5ae9be429b97f433ee884cf9ad28072/package.json) · [实现](https://github.com/MikeMcl/big.js/blob/cdbc06f1d5ae9be429b97f433ee884cf9ad28072/big.mjs#L838-L900)<br>7.0.1 · 2025-04-22 | 程序库 · [MIT](https://github.com/MikeMcl/big.js/blob/cdbc06f1d5ae9be429b97f433ee884cf9ad28072/LICENCE.md) | 用十进制系数和指数计算乘积。 | 本题精度固定，原生 BigInt 足够。仅对照乘法和精度边界。 |
 
 ## 许可标注与核查方法
 

@@ -123,12 +123,17 @@
 !frontend/shared/assistant/license.ts
 !frontend/shared/assistant/plans.ts
 !frontend/shared/assistant/transport.ts
+!frontend/shared/practice/ElectricityTrial.tsx
 !frontend/shared/practice/Launcher.tsx
 !frontend/shared/practice/Practice.tsx
 !frontend/shared/practice/catalog.ts
 !frontend/shared/practice/context.ts
 !frontend/shared/practice/license.ts
 !frontend/shared/practice/practice.css
+!frontend/shared/practice/quantity.ts
+!frontend/shared/practice/quantityLicense.ts
+!frontend/shared/practice/trial.css
+!frontend/shared/practice/trial.ts
 !frontend/shared/shelf/Shelf.tsx
 !frontend/shared/shelf/shelf.css
 !frontend/shared/shelf/store.ts

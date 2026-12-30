@@ -2,7 +2,9 @@
 
 面向电脑端的碳披露、合同付款、总账凭证与银行对账工作台。支持原文定位、数据复算、风险复核和工作底稿导出。
 
-**没有文件也能试。** 在首页说说想查什么，例如「银行流水和账上对不上」，或直接点「算用电排放」。选定练习后可查证据、复核、导出模拟底稿。无需 API Key。详见[三步体验](docs/usage.md#没有文件先做一次练习)和[问题匹配的复用来源](docs/research/practice-mode.md)。
+**没有文件也能试。** 在首页说说想查什么，例如「银行流水和账上对不上」，或直接点「查报告差额」。选定练习后可查证据、复核、导出模拟底稿。无需 API Key。详见[三步体验](docs/usage.md#没有文件先做一次练习)和[问题匹配的复用来源](docs/research/practice-mode.md)。
+
+**有个数字就能算。** 在任一首页输入「2023年江苏用电十万度，排放是多少」，核对条件后选地点法，可预览 58.27 吨 CO₂、查看原表、改数、撤销和导出。见[用电试算步骤](docs/usage.md#用一句话试算用电排放)与[因子来源及中文数词处理](docs/research/electricity-trial.md)。
 
 在「碳排放审计」选「排放数据差异」，打开「月度证据」逐月复算外购电力。选择月份可查看原表行、报告因子、来源及适用年度。缺失项目可在「补充资料」回查。详见[月度核查步骤](docs/usage.md#外购电力月度核查)。
 
@@ -74,7 +76,7 @@
 
 ## 进一步阅读
 
-[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [外购电力因子取证与适用边界](docs/research/electricity-factors.md) · [125 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
+[开源审计工具调研与总账核查设计](docs/research/audit-landscape.md) · [外购电力因子取证与适用边界](docs/research/electricity-factors.md) · [129 个项目索引](docs/research/audit-projects.md) · [审计实务与碳审计复用细节](docs/research/practice.md) · [银行对账的复用依据与验证](docs/research/bank-reconciliation.md) · [协作流程与六个开源实现](docs/research/review-assistant.md)
 
 [操作指南](docs/usage.md) · [接口说明](docs/api.md) · [测试与评测](docs/evaluation.md) · [部署与模型配置](docs/deployment.md)
 

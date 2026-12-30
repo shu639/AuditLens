@@ -22,6 +22,7 @@ export const suites = [
   ["journal-review", 18],
   ["practice", 53],
   ["factors", 32],
+  ["trial", 20],
 ];
 
 export class ApiTraffic {

@@ -79,6 +79,8 @@ test("explicit edits keep other parameters; missing method never assumed", () =>
   assert.equal(interpret("江苏用电十万度").draft.year, "");
   assert.equal(interpret("2023年江苏地点法").draft.amount, "");
   assert.ok(!trialIntent("核对银行差额 100 元"));
+  assert.ok(trialIntent("我想知道用电排放是多少"));
+  assert.equal(interpret("我想知道用电排放是多少").draft.amount, "");
 });
 test("unsafe or ambiguous requests cannot confirm a previous scenario", () => {
   for (const q of [
